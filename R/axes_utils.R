@@ -26,12 +26,20 @@ as_axis_config <- function(value) {
   if (is.null(value)) {
     return(NULL)
   }
+  # An axis titled in plotmath, as `labs(x = expression(x[1]))` titles it,
+  # is read by its title as written (`plotmath_text()`). Neither a string
+  # nor a list, it stopped the reading here, and no page was written. A
+  # list passes unchanged, and its `label` is read below.
+  value <- plotmath_text(value)
   if (is.list(value)) {
     # An axis with nothing to say is not emitted at all: an empty list
     # serializes as `[]`, and a key holding it would claim an axis config
     # that carries neither a label nor a navigation grid.
     if (length(value) == 0) {
       return(NULL)
+    }
+    if (!is.null(value$label)) {
+      value$label <- plotmath_text(value$label)
     }
     return(value)
   }
@@ -60,11 +68,11 @@ extract_axis_label <- function(value, default = "") {
   }
   if (is.list(value)) {
     if (!is.null(value$label)) {
-      return(as.character(value$label))
+      return(as.character(plotmath_text(value$label)))
     }
     return(default)
   }
-  as.character(value)
+  as.character(plotmath_text(value))
 }
 
 #' Build a single AxisConfig
@@ -81,7 +89,7 @@ extract_axis_label <- function(value, default = "") {
 #' @keywords internal
 build_axis_config <- function(label = NULL, min = NULL, max = NULL, tickStep = NULL) {
   cfg <- structure(list(), names = character(0))
-  if (!is.null(label)) cfg$label <- as.character(label)
+  if (!is.null(label)) cfg$label <- as.character(plotmath_text(label))
   if (!is.null(min)) cfg$min <- min
   if (!is.null(max)) cfg$max <- max
   if (!is.null(tickStep)) cfg$tickStep <- tickStep
@@ -153,10 +161,13 @@ resolve_legend_label <- function(plot, built = NULL, aes_names = "fill",
   # the next in turn.
   #
   # ggplot2 3.5 and later also take a function, or a formula for one, as the
-  # scale's name or the guide's title (`legend_title_value()`).
+  # scale's name or the guide's title (`legend_title_value()`). Any of them
+  # may be plotmath, read as written (`plotmath_text()`).
   for (aes_name in aes_names) {
     scale <- tryCatch(built$plot$scales$get_scales(aes_name), error = function(e) NULL)
-    name <- if (!is.null(scale)) legend_title_value(scale$name, labels[[aes_name]])
+    name <- if (!is.null(scale)) {
+      plotmath_text(legend_title_value(scale$name, labels[[aes_name]]))
+    }
     if (!legend_title_given(name)) {
       name <- NULL
     }
@@ -170,7 +181,7 @@ resolve_legend_label <- function(plot, built = NULL, aes_names = "fill",
   }
 
   for (aes_name in aes_names) {
-    label <- labels[[aes_name]]
+    label <- plotmath_text(labels[[aes_name]])
     if (!is.null(label) && length(label) == 1L && !is.na(label) &&
       nzchar(as.character(label))) {
       return(as.character(label))
@@ -218,6 +229,12 @@ legend_title_given <- function(title) {
 #' so far. Coerced as a string, the function stopped the reading with
 #' "cannot coerce type 'closure' to vector of type 'character'".
 #'
+#' A formula is a function only as ggplot2 takes one (its `allow_lambda()`):
+#' one-sided, and made by evaluating `~`. A two-sided one, as
+#' `bquote(Delta ~ .(n) ~ m)` makes, and any call to `~` that `quote()` or
+#' `bquote()` returns, are plotmath, drawn as written, `~` being plotmath's
+#' space: taken for a function, they failed and the title was dropped.
+#'
 #' @param title A guide's title or a scale's name
 #' @param default The title it is handed
 #' @return What the function returns, NULL where it fails, or `title` where
@@ -225,7 +242,7 @@ legend_title_given <- function(title) {
 #' @keywords internal
 #' @noRd
 legend_title_value <- function(title, default) {
-  if (rlang::is_formula(title)) {
+  if (rlang::is_formula(title, lhs = FALSE) && !inherits(title, "call")) {
     title <- tryCatch(rlang::as_function(title), error = function(e) NULL)
   }
   if (is.function(title)) {
@@ -279,13 +296,32 @@ legend_guide_title <- function(built, aes_name, scale, default = NULL) {
   if (is.null(title) && is.list(guide) && !inherits(guide, "ggproto")) {
     title <- guide$title
   }
-  title <- legend_title_value(title, default)
-  # A plotmath title given as a call, as `bquote(alpha^2)` makes one, is one
-  # title, read as it is written; taken apart it was three, and dropped.
-  if (is.call(title) || is.name(title)) {
-    title <- paste(deparse(title), collapse = "")
-  }
+  title <- plotmath_text(legend_title_value(title, default))
   if (legend_title_given(title)) as.character(title)
+}
+
+#' A title written in plotmath, as the text it is written in
+#'
+#' ggplot2 draws a title given as plotmath -- an `expression()`, or a call
+#' as `quote(alpha^2)` and `bquote()` make one -- as mathematics. Its text is
+#' the expression as written, "alpha^2", and a string inside it is its own
+#' text, unquoted. Coerced to text, a call is one string per part, "^",
+#' "alpha" and "2", and was taken for no title, as an expression of several
+#' was: ggplot2 draws those one over another, and they are read one after
+#' another.
+#'
+#' @param title A title: a string, plotmath, or NULL
+#' @return The text of a plotmath title, or `title` as it is
+#' @keywords internal
+#' @noRd
+plotmath_text <- function(title) {
+  if (is.call(title) || is.name(title)) {
+    title <- as.expression(title)
+  }
+  if (is.expression(title)) {
+    return(paste(as.character(title), collapse = " "))
+  }
+  title
 }
 
 #' Resolve the printed label for a positional axis
@@ -335,9 +371,15 @@ positional_axis_label <- function(plot, built = NULL, aes_name = "x",
 #' ggplot2 3.5 and later also take a function as the name, or a formula for
 #' one, as `scale_x_continuous(toupper)` or `~ paste(.x, "(kg)")`: the axis
 #' is titled by what it returns for the title the axis would otherwise have.
-#' It is called on that title here too. Coerced as a string, the function
-#' stopped the reading with "cannot coerce type 'closure' to vector of type
+#' It is called on that title here too, as a legend's is
+#' (`legend_title_value()`). Coerced as a string, the function stopped the
+#' reading with "cannot coerce type 'closure' to vector of type
 #' 'character'". One that fails leaves the title to `labs()` and the mapping.
+#'
+#' A name written in plotmath, as `quote(alpha^2)` or
+#' `bquote(Delta ~ .(n) ~ m)`, is read as written (`plotmath_text()`): coerced
+#' to text, a call was one string per part, and a two-sided formula was taken
+#' for a function, and either was dropped for the title from `labs()`.
 #'
 #' @param built The built ggplot2 object, or NULL
 #' @param aes_name `"x"` or `"y"`
@@ -345,18 +387,14 @@ positional_axis_label <- function(plot, built = NULL, aes_name = "x",
 #' @keywords internal
 axis_scale_title <- function(built, aes_name) {
   scale <- tryCatch(built$plot$scales$get_scales(aes_name), error = function(e) NULL)
-  name <- if (!is.null(scale)) scale$name
-  if (rlang::is_formula(name)) {
-    name <- tryCatch(rlang::as_function(name), error = function(e) NULL)
-  }
-  if (is.function(name)) {
-    name <- tryCatch(name(built$plot$labels[[aes_name]]), error = function(e) NULL)
-  }
-  title <- tryCatch(as.character(name), error = function(e) NULL)
-  if (inherits(name, "waiver") || length(title) != 1L || is.na(title) || !nzchar(title)) {
+  if (is.null(scale)) {
     return(NULL)
   }
-  title
+  name <- plotmath_text(legend_title_value(scale$name, built$plot$labels[[aes_name]]))
+  if (!legend_title_given(name)) {
+    return(NULL)
+  }
+  as.character(name)
 }
 
 #' A mapped expression as ggplot2 names it
@@ -472,6 +510,31 @@ mapping_label <- function(mapping) {
     gsub("\n.*$", "...", rlang::expr_text(expr)),
     error = function(e) NULL
   )
+}
+
+#' The data column a mapping names
+#'
+#' A bare name, `aes(fill = group)`, names its column, and `factor()` of
+#' one, `aes(fill = factor(cyl))`, names the column it converts. Any other
+#' mapping is an expression of the data, as `aes(fill = factor(wt %% 2))`,
+#' and is named as a whole, as ggplot2 labels it: one string, which names
+#' no column of the data. Unwrapped, the expression inside `factor()` was
+#' one string per part, "%%", "wt" and "2", and testing them against the
+#' data's names stopped the reading with "'length = 3' in coercion to
+#' 'logical(1)'".
+#'
+#' @param mapping A quosure or expression from `aes()`, or NULL
+#' @return One string, or NULL when there is no mapping
+#' @keywords internal
+mapping_column <- function(mapping) {
+  if (is.null(mapping)) {
+    return(NULL)
+  }
+  expr <- if (rlang::is_quosure(mapping)) rlang::quo_get_expr(mapping) else mapping
+  if (rlang::is_call(expr, "factor") && length(expr) >= 2L && is.symbol(expr[[2]])) {
+    return(as.character(expr[[2]]))
+  }
+  rlang::as_label(expr)
 }
 
 #' Whether two mappings plot the same thing, as a string

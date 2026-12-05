@@ -942,6 +942,101 @@
   scale's name replaces it on the chart. A name given as a function, as
   ggplot2 3.5 and later allow with `scale_x_continuous(toupper)`, is read as
   the title it returns.
+* A legend titled in plotmath is read by its title as it is written:
+  `labs(fill = quote(alpha^2))` as "alpha^2", and
+  `scale_fill_gradient(name = bquote(Delta ~ .(n) ~ m))` as "Delta ~ 2 ~ m".
+  A title given to `labs()` or a scale as a call was taken for no title, and
+  the values were read under the mapped column, as was a two-sided formula,
+  taken for a function, and an `expression()` of two. An `expression()` of
+  one, and a guide's plotmath title, were already read as written.
+* A heatmap filled by categories is read by the names its legend shows:
+  `aes(fill = grade)` is read "grade is low", "grade is high", where every
+  tile was read "grade is missing". Each cell holds its category's place in
+  the legend, in the order the legend lists them -- a factor's levels, or a
+  scale's `limits` -- and the layer's z axis names each place as the legend
+  does, by a scale's `labels` where it gives them, so the lowest cell is the
+  legend's first category and the highest its last. Categories named by
+  numbers, as `factor(score * 10)`, are read by those numbers, as before,
+  unless a scale relabels them. An NA is read as missing. The description's
+  "Min value" and "Max value" still read the first and last places, 1 and
+  the number of categories: maidr.js states those two without the axis's
+  format.
+* A chart whose axes or title are written in plotmath is read, with each
+  title as it is written: `labs(x = expression(x^2))` as "x^2", and
+  `labs(title = quote(alpha^2))` as "alpha^2", in every kind of layer, each
+  facet panel and each plot of a patchwork. An axis titled in plotmath, by
+  `labs()`, `xlab()` or `ylab()`, stopped `show()` and `save_html()` with
+  "Axis value must be a list, string, numeric, or NULL", and no page was
+  written. A title, subtitle or caption in plotmath drew the chart as a
+  picture, with "Plot could not be rendered interactively" ("'length = 3'
+  in coercion to 'logical(1)'" for a call, "No method asJSON S3 class:
+  expression" for an `expression()`). A scale's name or a patchwork's
+  `plot_annotation()` title given in plotmath was dropped for `labs()` or
+  the mapped column.
+* A histogram over dates or times is read by the dates and times it bins.
+  `geom_histogram()` over a `Date` read a bin as "d is 20,457.5 through
+  20,464.5", in the days since 1970 ggplot2 bins dates in, and now reads
+  it "d is 2026-01-04 through 2026-01-11". One over `POSIXct` date-times
+  read seconds since 1970, and one over `hms` clock times seconds since
+  midnight, "h is 300 through 900", now "h is 00:05:00 through 00:15:00".
+  The bins' axis draws each number as an ISO date, as a date and time in
+  the scale's time zone -- the data's, or the one
+  `scale_x_datetime(timezone = )` gives -- or as hh:mm:ss, as each bin is
+  read, in the description's bin range and modal bin, and in the data
+  table. A bin edge at noon, where ggplot2 puts the edges of bins centred
+  on days, is read as the day it falls on, as R prints it. The axis also
+  says what one of its numbers counts, a day or a second, so a maidr.js
+  that reads that (xability/maidr#1695) reads the bin width as a span of
+  time, "constant 1 week"; maidr.js 4.17.0 still reads it as a number,
+  "constant 7".
+* A stacked, filled or counted bar chart, or a stacked area chart, grouped
+  by an expression of the data, as `aes(fill = factor(wt %% 2))`, is read,
+  each group by the name its legend shows. The expression was taken for a
+  column's name, and `show()` and `save_html()` stopped with "'length = 3'
+  in coercion to 'logical(1)'", for an expression on `x` too. A stack
+  grouped by any other expression, as `fill = wt %% 2 == 1`, was read, but
+  each move could highlight another group's bar; its rects are now drawn in
+  the order its groups are read. A mapping that names a column, as
+  `fill = group` or `fill = factor(cyl)`, is read as before.
+* A stacked area chart names each band by the level it is drawn in.
+  ggplot2 numbers the bands by the levels the data holds, and a factor
+  level no row held named the band after it: of levels a, b and c with no
+  row of b, the c band was read as "b".
+* A date-time at midnight is read with its time. A line, step, point or bar
+  layer over `POSIXct` read its midnight point as "t is 2026-01-01" beside
+  "t is 2026-01-01 01:00:00", in the data table too, and a series all at
+  midnight read as dates: `format()` leaves the time off when every value
+  it is given falls at midnight, and each value was given alone. Every
+  date-time is now written "2026-01-01 00:00:00", in its own time zone, in
+  each layer alike, so a move between layers still finds the same x. A
+  candlestick chart's date-times keep their time too. A `Date` is still
+  read as a date.
+* A scatter over dates or date-times is read in time order. `geom_point()`
+  over a `Date` or `POSIXct` sent its x as text, where maidr.js reads a
+  scatter's positions as numbers: its points were walked in the order of
+  their y values, `[` and `]` found no extreme ("No maximum value to go to
+  in this layer"), the description lost the correlation and the x range,
+  and its tones raised errors in the browser. The points now send the
+  axis's own numbers, days or seconds since 1970, and the axis a format
+  that draws them as dates or date-times in the scale's time zone, so they
+  are read as before and walked in time order, and `[`, `]`, the
+  correlation and the tones work. The description's x range is still
+  stated in those numbers, and a move from the points to a line over the
+  same column does not land on the same x: maidr.js states the range
+  without the format, and matches no number to a line's text.
+* An area over dates or date-times is read by them. `geom_area()` read a
+  band over `POSIXct` as "t is 1,767,243,600", the seconds since 1970
+  ggplot2 builds the axis in, and one over `Date` as "d is 20,454", where a
+  line over the same column read the date. The band's x is now read back
+  through the scale and written as the line writes it, "t is 2026-01-01
+  00:00:00" and "d is 2026-01-01", in the description's range and the data
+  table too, so a move between an area and a line over the same column
+  lands on the same x. An area over an expression of the data, as
+  `aes(x = d + 0)` or `aes(x = year / 2)`, or over date-times with
+  fractions of a second, is read at the data's x alone. It also read the
+  vertices ggplot2 adds to align the bands of a stack, a few minutes either
+  side of each day as stops of their own: three stops a day under one
+  date, with totals that counted them.
 
 ### Base R
 
@@ -1383,6 +1478,28 @@
   page whose only plot is `graphics-plot-1`, so no move highlighted
   anything: the computing call, made from the drawing call's arguments,
   took the plot the drawing call started (#408).
+* In a figure of several Base R panels, as `par(mfrow = c(2, 2))` draws, a
+  panel R framed with `box()`, as `plot()` and `boxplot()` do, is outlined
+  in the lobby along its frame. A box plot's panel had no outline: the
+  frontend outlines the one element holding a panel's marks, and a box
+  plot's boxes, whiskers and outliers are several, held together only with
+  every other panel's marks.
+* `hist()` of dates or date-times is read by the dates and times it bins:
+  `hist(days, "weeks")` read a bin as "days is 20,458 through 20,465", in
+  days since 1970, and now reads it "days is 2026-01-05 through
+  2026-01-12"; `hist(times, "hours")` read seconds since 1970. The bins'
+  axis draws each number as an ISO date, or as a date and time in the
+  values' own time zone, else the session's, and says what one of its
+  numbers counts, as a ggplot2 histogram's does (see ggplot2 above).
+* A line over `POSIXct`, as `plot(times, y, type = "l")` draws it, reads its
+  midnight point with its time, "2026-01-01 00:00:00", where it read
+  "2026-01-01" beside "2026-01-01 01:00:00" (see ggplot2 above). So does a
+  candlestick chart over date-times.
+* `plot(times, y)` over `POSIXct` or `Date` reads its points as the
+  date-times or dates they are: it read "t is 1,767,243,600", the seconds
+  since 1970. The points keep those numbers, so they are still walked in
+  time order, and the axis draws them, in the values' own time zone (see
+  ggplot2 above).
 
 ## Documentation
 
