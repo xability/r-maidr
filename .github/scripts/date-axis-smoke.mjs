@@ -87,7 +87,10 @@ for (const zone of zones) {
     await page.waitForTimeout(settle);
 
     const read = () => page.evaluate(() => {
-      const live = document.querySelector('#maidr-text-container, [aria-live]');
+      // The text container first: a selector list would take whichever live
+      // region comes first in the document.
+      const live = document.querySelector('#maidr-text-container')
+        ?? document.querySelector('[aria-live]');
       return live ? live.textContent.trim() : '';
     });
 

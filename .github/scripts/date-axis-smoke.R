@@ -96,8 +96,9 @@ geoms <- list(
   area = function() geom_area()
 )
 
-# The zone ggplot2 draws a date-time axis in: the scale's own, else the one
-# the data carries, else UTC. A date has none.
+# The zone ggplot2 draws a date-time axis in: the scale's own `timezone`
+# when the chart sets one; else the zone the data carries, which a default
+# scale (whose `timezone` is NULL) draws in; else UTC. A date has none.
 drawn_zone <- function(scale, x) {
   if (inherits(x, "Date")) {
     return(NULL)
