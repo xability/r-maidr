@@ -65,9 +65,13 @@ Ggplot2HeatmapLayerProcessor <- R6::R6Class(
       # as missing under no title: `stat_summary_2d(fill = "steelblue")` was
       # read under "value", the title its stat would have given a legend.
       layer_index <- self$get_layer_index()
+      # `coord_flip()` draws x up the side and y along the bottom, and the
+      # cells are turned round to match (`heat_flip_grid()`), so each axis
+      # is titled by the aesthetic drawn along it.
+      flipped <- inherits(plot$coordinates, "CoordFlip")
       axes <- build_axes(
-        x = positional_axis_label(plot, built, "x", layer_index),
-        y = positional_axis_label(plot, built, "y", layer_index),
+        x = positional_axis_label(plot, built, if (flipped) "y" else "x", layer_index),
+        y = positional_axis_label(plot, built, if (flipped) "x" else "y", layer_index),
         z = if (!is.null(fill_label)) {
           resolve_legend_label(plot, built, "fill", layer_index) %||% fill_label
         }
@@ -350,8 +354,13 @@ Ggplot2HeatmapLayerProcessor <- R6::R6Class(
       # *centre* that matches none of them -- a complete, well-formed and
       # entirely empty grid, 200x200 of missing against 18 drawn tiles
       # (#136).
+      # Under `coord_flip()` the grid is turned round once read: x runs up
+      # the side and y along the bottom (`heat_flip_grid()`).
+      flipped <- inherits(plot$coordinates, "CoordFlip")
+
       if (computed) {
-        return(self$extract_computed_grid(built_data, fill$label))
+        grid <- self$extract_computed_grid(built_data, fill$label)
+        return(if (flipped) heat_flip_grid(grid) else grid)
       }
 
       # The values each tile was drawn from, evaluated as ggplot2 evaluates
@@ -456,7 +465,10 @@ Ggplot2HeatmapLayerProcessor <- R6::R6Class(
         score_matrix, panel_source, x_col, y_col, fill_col,
         x_values, y_values, built_x, built_y
       )
-      cells <- heat_drawn_cells(built_data, built_x, built_y, x_values, y_values)
+      cells <- heat_drawn_cells(
+        built_data, built_x, built_y, x_values, y_values,
+        keep_single = !flipped
+      )
 
       # Reverse y_values to match DOM order (bottom row first)
       y_values_reversed <- rev(y_values)
@@ -468,14 +480,15 @@ Ggplot2HeatmapLayerProcessor <- R6::R6Class(
       # Reverse points array to match reversed y_values
       points <- rev(points)
 
-      return(list(
+      grid <- list(
         points = points,
         x = as.character(x_values),
         y = as.character(y_values_reversed),
         fill_label = source$fill_label,
         fill_levels = source$fill_levels,
         cells = cells
-      ))
+      )
+      if (flipped) heat_flip_grid(grid) else grid
     },
     #' @description Selectors for the tiles, scoped to the panel
     #' @param plot The ggplot2 object
@@ -956,12 +969,15 @@ heat_drawn_levels <- function(levels, scale) {
 #' @param built_data This panel's built data
 #' @param built_x,built_y Each row's level index on x and y
 #' @param x_values,y_values The levels, in drawn order
+#' @param keep_single `FALSE` to name each cell even where the rects already
+#'   pair with the cells, as a grid turned round by `heat_flip_grid()` needs
 #' @return NULL where the rects already pair with the cells, else per-row
 #'   lists of the rect each cell is, bottom row first, `NA` where no tile is
 #'   drawn
 #' @keywords internal
 #' @noRd
-heat_drawn_cells <- function(built_data, built_x, built_y, x_values, y_values) {
+heat_drawn_cells <- function(built_data, built_x, built_y, x_values, y_values,
+                             keep_single = TRUE) {
   if (length(x_values) == 0L || length(y_values) == 0L) {
     return(NULL)
   }
@@ -982,10 +998,44 @@ heat_drawn_cells <- function(built_data, built_x, built_y, x_values, y_values) {
 
   paired <- sum(drawn) == length(rows_of) && !anyNA(rows_of) &&
     identical(as.vector(rows_of), seq_along(rows_of))
-  if (paired) {
+  if (keep_single && paired) {
     return(NULL)
   }
   lapply(seq_len(nrow(rows_of)), function(i) as.integer(rows_of[i, ]))
+}
+
+#' A heatmap's grid turned round for `coord_flip()`
+#'
+#' `coord_flip()` draws a heatmap's x up the side and its y along the
+#' bottom, and leaves the data as it was. Read as the data lies, the grid's
+#' rows were the drawn columns: the right arrow moved up a tile and the up
+#' arrow right. Turned round, the rows are the x levels, the top one first,
+#' and the columns the y levels, left to right; each cell keeps its value
+#' and its tile.
+#'
+#' @param grid A heatmap's `points`, `x`, `y` and `cells`, read unflipped:
+#'   `points` and `y` top row first, `cells` bottom row first
+#' @return `grid`, turned round
+#' @keywords internal
+#' @noRd
+heat_flip_grid <- function(grid) {
+  rows <- length(grid$y)
+  cols <- length(grid$x)
+  if (rows == 0L || cols == 0L || length(grid$points) != rows) {
+    return(grid)
+  }
+  # values[i, j]: y level i from the bottom, x level j from the left.
+  values <- matrix(unlist(lapply(grid$points, as.numeric)), nrow = rows, byrow = TRUE)
+  values <- values[rev(seq_len(rows)), , drop = FALSE]
+  old_x <- grid$x
+  grid$points <- lapply(rev(seq_len(cols)), function(j) as.numeric(values[, j]))
+  grid$x <- rev(grid$y)
+  grid$y <- rev(old_x)
+  if (length(grid$cells) == rows) {
+    tiles <- matrix(unlist(grid$cells), nrow = rows, byrow = TRUE)
+    grid$cells <- lapply(seq_len(cols), function(j) as.integer(tiles[, j]))
+  }
+  grid
 }
 
 #' Where a heatmap layer takes its x and y from, in the plot's data
