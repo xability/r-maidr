@@ -437,22 +437,39 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
     #' numbers no group, so the levels are read from those values -- a
     #' column, or an expression such as `factor(wt %% 2)` -- and never from
     #' the scale.
+    #'
+    #' The values are those of the layer, as ggplot2 evaluates them: the
+    #' layer's own fill mapping, else the plot's unless
+    #' `inherit.aes = FALSE`, on the data the layer draws
+    #' (`Layer$layer_data()`): its own `data`, the plot's data passed through
+    #' a `data` function, or else the plot's data. Read from the plot's data
+    #' and mapping, a layer with data or a fill of its own named its series
+    #' after levels it does not draw, or named none (#449).
     #' @param built Built plot data
     #' @return A character vector of levels, possibly empty
     fill_levels = function(built) {
       plot <- built$plot
-      if (is.null(plot) || !is.data.frame(plot$data) || nrow(plot$data) == 0) {
+      layer <- self$get_own_layer(plot)
+      if (is.null(layer)) {
         return(character(0))
       }
-      mapping <- plot$mapping$fill
+      mapping <- layer$mapping$fill
+      if (is.null(mapping) && !isFALSE(layer$inherit.aes)) {
+        mapping <- plot$mapping$fill
+      }
       if (is.null(mapping)) {
+        return(character(0))
+      }
+
+      data <- tryCatch(layer$layer_data(plot$data), error = function(e) NULL)
+      if (!is.data.frame(data) || nrow(data) == 0) {
         return(character(0))
       }
 
       # A mapping that cannot be evaluated on the data names no series, as
       # a layer with no fill names none.
       values <- tryCatch(
-        rlang::eval_tidy(mapping, data = plot$data),
+        rlang::eval_tidy(mapping, data = data),
         error = function(e) NULL
       )
       if (is.null(values)) {
