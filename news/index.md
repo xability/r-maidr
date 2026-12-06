@@ -1777,6 +1777,16 @@
   `title` when it has one, and highlighted through its own points.
   Points in a colour no legend names are read as before
   ([\#413](https://github.com/xability/r-maidr/issues/413)).
+- Points added with
+  [`points()`](https://r.maidr.ai/reference/base-r-wrappers.md) to a
+  Base R plot are outlined as the points being read. A point layer took
+  its plot’s first points, so in `plot(x, y); points(x2, y2)` moving
+  through the second layer outlined the first layer’s points. A layer
+  drawn by [`plot()`](https://r.maidr.ai/reference/base-r-wrappers.md)
+  or [`points()`](https://r.maidr.ai/reference/base-r-wrappers.md) now
+  names the points drawn at its own coordinates; where none are, it
+  names the plot’s first points, as before
+  ([\#466](https://github.com/xability/r-maidr/issues/466)).
 - Each group of a
   [`stripchart()`](https://r.maidr.ai/reference/base-r-wrappers.md) is a
   layer named after it, so the layers read “A” to “F” in the description
