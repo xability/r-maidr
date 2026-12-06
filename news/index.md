@@ -1439,6 +1439,20 @@
 
 #### Base R
 
+- Each [`abline()`](https://r.maidr.ai/reference/base-r-wrappers.md) on
+  a Base R plot is outlined by its own line. A layer drawn by
+  [`abline()`](https://r.maidr.ai/reference/base-r-wrappers.md) or
+  [`qqline()`](https://r.maidr.ai/reference/base-r-wrappers.md) named
+  every line
+  [`abline()`](https://r.maidr.ai/reference/base-r-wrappers.md) drew on
+  its plot, one selector each for its one series, so beside a second
+  [`abline()`](https://r.maidr.ai/reference/base-r-wrappers.md), beside
+  a [`qqline()`](https://r.maidr.ai/reference/base-r-wrappers.md), or
+  with both `h` and `v` given, maidr.js, which pairs selectors with
+  series, outlined none of them. Each now names the line it reads: the
+  `h` or `v` values it was given, or the line through its two endpoints.
+  Where no line drawn matches, the selectors are what they were
+  ([\#465](https://github.com/xability/r-maidr/issues/465)).
 - A [`vioplot()`](https://r.maidr.ai/reference/base-r-wrappers.md)
   violin’s curve is read as the density it is. Each point’s
   [`sm.density()`](https://rdrr.io/pkg/sm/man/sm.density.html) estimate
