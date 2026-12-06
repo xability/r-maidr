@@ -1073,7 +1073,7 @@
   in the order its scale draws it, and where the tiles are not drawn in the
   order maidr.js pairs one selector's rects with the cells in -- a reversed
   axis, or tiles drawn from data of their own -- each cell is named by its
-  own tile, as a binned heatmap's are.
+  own tile, as a binned heatmap's are (#461).
 
 * An area under a transformed y scale reads each band in data units.
   ggplot2 transforms y before it stacks, so a band's height is in the
