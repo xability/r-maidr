@@ -67,6 +67,24 @@ test_that("a stacked bar over UTC date-times on a Tokyo axis is read in Tokyo ti
   testthat::expect_identical(series_xs(layer), list(tokyo_text, tokyo_text))
 })
 
+test_that("a horizontal dodged bar over UTC date-times on a Tokyo axis is read in Tokyo time", {
+  testthat::skip_if_not_installed("ggplot2")
+
+  plot <- ggplot2::ggplot(grouped_frame(), ggplot2::aes(x = y, y = t, fill = g)) +
+    ggplot2::geom_col(position = "dodge", width = 3000, orientation = "y") +
+    ggplot2::scale_y_datetime(timezone = "Asia/Tokyo")
+  layer <- grouped_maidr(plot)$subplots[[1]][[1]]$layers[[1]]
+
+  # A horizontal bar carries its category, the date-time, in `y`.
+  testthat::expect_identical(layer$orientation, "horz")
+  testthat::expect_identical(
+    lapply(layer$data, function(series) {
+      vapply(series, function(point) as.character(point$y), character(1))
+    }),
+    list(tokyo_text, tokyo_text)
+  )
+})
+
 test_that("a dodged bar and a line over the same date-times write the same x", {
   testthat::skip_if_not_installed("ggplot2")
 
