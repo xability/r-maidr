@@ -93,7 +93,8 @@ scenarios <- list(
 # Each builds its chart from the frame of one scenario. The dodged and
 # stacked bars draw two groups with the same heights, so whichever group
 # the keyboard walks, each x has one y; a stacked group's values are read
-# per segment. A candlestick opens at y, the value it is read at first (#456).
+# per segment. A candlestick closes at y: maidr.js reads a candle's close
+# first ("close value is 3, trend is bull") (#456).
 geoms <- list(
   line = function(frame, width) ggplot(frame, aes(x, y)) + geom_line(),
   point = function(frame, width) ggplot(frame, aes(x, y)) + geom_point(),
@@ -108,10 +109,10 @@ geoms <- list(
       geom_col(position = "stack", width = width)
   },
   candlestick = function(frame, width) {
-    frame$open <- frame$y
+    frame$open <- frame$y - 0.2
     frame$high <- frame$y + 0.4
     frame$low <- frame$y - 0.4
-    frame$close <- frame$y + 0.2
+    frame$close <- frame$y
     ggplot(frame, aes(x = x, open = open, high = high, low = low, close = close)) +
       tidyquant::geom_candlestick()
   }
