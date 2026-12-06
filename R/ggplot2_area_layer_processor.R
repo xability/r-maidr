@@ -74,14 +74,50 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
 
       axes <- self$extract_layer_axes(plot, layout)
       axes <- self$attach_fill_axis(plot, built, axes, panel_id)
+      type <- self$resolve_area_type(plot, series)
+      if (identical(type, "stacked_area")) {
+        self$warn_nonadditive_stack(built, panel_id)
+      }
 
       list(
         data = series,
         selectors = self$generate_selectors(plot, gt, panel_ctx, length(series)),
         title = if (!is.null(layout$title)) layout$title else "",
         axes = axes,
-        type = self$resolve_area_type(plot, series)
+        type = type
       )
+    },
+
+    #' @description Warn when a stack's drawn top is not the sum of its bands.
+    #'
+    #' ggplot2 stacks bands after the y scale transforms them. Under
+    #' `scale_y_log10()`, bands of 10 and 100 stack as 1 + 2 = 3, so the top
+    #' is drawn at 1000, their product. MAIDR computes the total itself and
+    #' announces the sum, 110, which is the data's total. The warning tells
+    #' the author that the drawing and the total differ, and names
+    #' `coord_transform()`, which stacks in data units. A scale that adds,
+    #' such as `scale_y_reverse()`, does not warn.
+    #'
+    #' @param built Built plot data
+    #' @param panel_id Panel ID for faceted plots (optional)
+    #' @return NULL, invisibly
+    warn_nonadditive_stack = function(built, panel_id = NULL) {
+      transformation <- panel_transformation(built, "y", panel_id)
+      if (!transformation_adds(transformation)) {
+        name <- transformation$name
+        named <- if (is.character(name) && length(name) == 1L) paste0(" (", name, ")") else ""
+        rlang::warn(
+          paste0(
+            "A stacked area is drawn under a y scale that does not add", named,
+            ": ggplot2 stacks the bands after transforming them, so the top of ",
+            "the stack is not drawn at their total. MAIDR reads each band's value ",
+            "and their sum. Use `coord_transform(y = ...)` instead of the scale ",
+            "to draw the stack at its total."
+          ),
+          class = "maidr_nonadditive_stack"
+        )
+      }
+      invisible(NULL)
     },
 
     #' @description One selector per band, so navigation highlights a band.

@@ -56,6 +56,37 @@ panel_transformation <- function(built, axis = "x", panel_id = NULL) {
   transformation
 }
 
+#' Whether a transformation adds
+#'
+#' A stack drawn under a transformation is drawn at the sum of its parts
+#' only when the transformation adds: t(a) + t(b) = t(a + b), and t(0) = 0.
+#' `identity` and `reverse` do; `log10` and `sqrt` do not. Checked on a few
+#' values, so a custom transformation is judged by what it does.
+#'
+#' @param transformation A transformation object, or NULL for none
+#' @return TRUE when the transformation adds, or cannot be evaluated on
+#'   numbers (a date or time scale); FALSE otherwise
+#' @noRd
+transformation_adds <- function(transformation) {
+  if (is.null(transformation) || !is.function(transformation$transform)) {
+    return(TRUE)
+  }
+  probe <- c(0, 1, 2, 3, 5)
+  t <- tryCatch(
+    suppressWarnings(transformation$transform(probe)),
+    error = function(e) NULL
+  )
+  if (!is.numeric(t) || length(t) != length(probe)) {
+    return(TRUE)
+  }
+  if (any(!is.finite(t))) {
+    return(FALSE)
+  }
+  scale <- max(abs(t), 1)
+  close <- function(a, b) abs(a - b) <= 1e-9 * scale
+  close(t[1], 0) && close(t[2] + t[3], t[4]) && close(t[3] + t[4], t[5])
+}
+
 #' Put built positions back into the space the reader sees
 #'
 #' ggplot2 applies a scale transformation \emph{before} the stat runs, so

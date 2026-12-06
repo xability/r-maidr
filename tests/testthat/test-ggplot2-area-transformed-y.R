@@ -10,7 +10,17 @@
 # needs; the tests over negative values guard that.
 
 area_layer <- function(plot, row = 1L, col = 1L) {
-  schema <- maidr:::Ggplot2PlotOrchestrator$new(plot)$generate_maidr_data()
+  # A stack under log10 or sqrt warns that its top is not drawn at its
+  # total; test-ggplot2-area-nonadditive-stack.R tests that warning. Only
+  # that one is muffled here, so any other warning still fails loudly.
+  schema <- withCallingHandlers(
+    maidr:::Ggplot2PlotOrchestrator$new(plot)$generate_maidr_data(),
+    warning = function(w) {
+      if (inherits(w, "maidr_nonadditive_stack")) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
   schema$subplots[[row]][[col]]$layers[[1]]
 }
 
