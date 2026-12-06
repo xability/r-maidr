@@ -76,16 +76,16 @@ test_that("a layer whose data is a function reads the rows it keeps", {
   testthat::expect_equal(fill_layer_labels(result), c("b", "c"))
 })
 
-test_that("a layer that does not inherit the plot's fill names no series by it", {
+test_that("a layer that does not inherit the plot's fill names no series", {
   df <- fill_layer_data()
   plot <- ggplot(df, aes(year, val, fill = grp)) +
     geom_area(aes(year, val, group = kind), inherit.aes = FALSE)
 
   result <- fill_layer_process(plot)
 
-  # Three bands, grouped by `kind`, none of them filled by `grp`.
+  # Three bands, grouped by `kind`, none of them filled: no band is named.
   testthat::expect_length(result$data, 3)
-  testthat::expect_false(any(fill_layer_labels(result) %in% c("a", "b", "c")))
+  testthat::expect_true(all(is.na(fill_layer_labels(result))))
 })
 
 test_that("a second area layer reads its own fill, not the first layer's", {

@@ -442,9 +442,9 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
     #' layer's own fill mapping, else the plot's unless
     #' `inherit.aes = FALSE`, on the data the layer draws
     #' (`Layer$layer_data()`): its own `data`, the plot's data passed through
-    #' a `data` function, or else the plot's data. Read from the plot's data and mapping, a layer with data
-    #' or a fill of its own named its series after levels it does not draw,
-    #' or named none (#449).
+    #' a `data` function, or else the plot's data. Read from the plot's data
+    #' and mapping, a layer with data or a fill of its own named its series
+    #' after levels it does not draw, or named none (#449).
     #' @param built Built plot data
     #' @return A character vector of levels, possibly empty
     fill_levels = function(built) {
