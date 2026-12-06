@@ -147,3 +147,42 @@ test_that("an area under no transformation reads as before", {
     list(c(1, 2, 4, 8, 16, 32, 64), c(2, 4, 8, 16, 32))
   )
 })
+
+test_that("a value the transformation drops is not looked for", {
+  testthat::skip_if_not_installed("ggplot2")
+
+  # log10(0) is -Inf, a row ggplot2 removes before the stat, so the area
+  # reads the other three and nothing at the axis's end.
+  frame <- data.frame(x = c(0, 1, 10, 100), y = c(1, 2, 3, 4))
+  xs <- suppressWarnings(series_xs(area_layer(
+    ggplot2::ggplot(frame, ggplot2::aes(x, y)) +
+      ggplot2::geom_area() +
+      ggplot2::scale_x_log10()
+  )))
+
+  testthat::expect_equal(xs, list(c(1, 10, 100)), tolerance = 1e-9)
+})
+
+test_that("an area under a transformation of the author's own reads the data's x", {
+  testthat::skip_if_not_installed("ggplot2")
+  testthat::skip_if_not_installed("scales")
+
+  # Nothing here is specific to the named scales: the panel's own
+  # transformation is the one applied.
+  cube <- scales::new_transform(
+    "cube",
+    transform = function(x) x^3,
+    inverse = function(x) sign(x) * abs(x)^(1 / 3)
+  )
+  plain <- series_xs(area_layer(
+    ggplot2::ggplot(stacked, ggplot2::aes(x, y, fill = g)) +
+      ggplot2::geom_area()
+  ))
+  cubed <- series_xs(area_layer(
+    ggplot2::ggplot(stacked, ggplot2::aes(x, y, fill = g)) +
+      ggplot2::geom_area() +
+      ggplot2::scale_x_continuous(transform = cube)
+  ))
+
+  testthat::expect_equal(cubed, plain, tolerance = 1e-9)
+})
