@@ -17,6 +17,9 @@ image_call <- function(...) {
     type = "heat",
     function_name = "image",
     group_index = 1,
+    # As the orchestrator records it: without `group`, `layer_info$group`
+    # would partially match `group_index`.
+    group = list(low_calls = list()),
     plot_call = list(function_name = "image", args = args)
   )
 }
