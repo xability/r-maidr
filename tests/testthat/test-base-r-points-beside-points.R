@@ -149,11 +149,12 @@ test_that("drawn, points() over plot() outlines its own points", {
     vapply(chart$layers, function(layer) layer$type, character(1)),
     c("point", "point")
   )
+  # Read back from the page's JSON, one selector is a character vector.
   testthat::expect_identical(
     lapply(chart$layers, function(layer) layer$selectors),
     list(
-      list("g#graphics-plot-1-points-1\\.1 > use"),
-      list("g#graphics-plot-1-points-2\\.1 > use")
+      "g#graphics-plot-1-points-1\\.1 > use",
+      "g#graphics-plot-1-points-2\\.1 > use"
     )
   )
   # Each selector names one mark per point of its own layer.
