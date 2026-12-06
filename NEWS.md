@@ -1525,6 +1525,15 @@
   since 1970. The points keep those numbers, so they are still walked in
   time order, and the axis draws them, in the values' own time zone (see
   ggplot2 above).
+* A curve drawn beside another on one Base R plot is outlined by its own
+  polyline. A smoother drawn with `lines()` -- `lowess()`, `density()`,
+  `smooth.spline()` -- took the plot's first line, so over
+  `plot(x, y, type = "l")`, or after a `lines()` drawn over a histogram,
+  it outlined the user's line instead of itself. A line drawn by `plot()`
+  or `lines()` named every line of its plot, one selector each for its one
+  series, so beside any other curve maidr.js, which pairs selectors with
+  series, outlined nothing. Each now names the polyline drawn through its
+  own points; where none is, the selectors are what they were.
 
 ## Documentation
 

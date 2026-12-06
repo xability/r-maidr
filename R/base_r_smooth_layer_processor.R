@@ -115,6 +115,26 @@ BaseRSmoothLayerProcessor <- R6::R6Class(
         layer_info$index
       }
 
+      # The curve this call drew, found by its points. The plot's first
+      # `lines` grob is whichever curve was drawn first, so over
+      # `plot(x, y, type = "l")`, or after a `lines()` drawn over a histogram,
+      # the smoother outlined the user's line instead of itself
+      # (`graphics_plot_grobs_through()`). Where no grob is drawn through its
+      # points, as for a `loess` object, whose fitted values are not the ones
+      # `lines()` draws, the first `lines` grob is still taken.
+      series <- self$extract_data(layer_info)
+      if (length(series) == 1L && length(series[[1]]) > 0L) {
+        coordinate <- function(axis) {
+          vapply(series[[1]], function(point) as.numeric(point[[axis]])[1], numeric(1))
+        }
+        own <- graphics_plot_grobs_through(
+          gt, "lines", group_index, coordinate("x"), coordinate("y")
+        )
+        if (length(own) > 0L) {
+          return(list(generate_robust_css_selector(own[[1]], "polyline")))
+        }
+      }
+
       selectors <- self$generate_selectors_from_grob(gt, group_index)
 
       selectors

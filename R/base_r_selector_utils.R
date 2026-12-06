@@ -166,6 +166,79 @@ find_graphics_plot_grobs <- function(grob, element_type, plot_index) {
   names[order(suppressWarnings(as.integer(sub(".*-([0-9]+)$", "\\1", names))))]
 }
 
+#' The grobs of one plot that a call drew through its points
+#'
+#' gridGraphics numbers a plot's grobs of one element type in the order they
+#' are drawn, whichever call drew them: `plot(x, y, type = "l")`, each
+#' `lines()` and each smoother drawn with `lines()` share
+#' `graphics-plot-<n>-lines-<k>`. A grob's number therefore does not say which
+#' call drew it, and the first `lines` grob of a plot is whichever curve came
+#' first. Its points do say: a `lines` grob holds the coordinates its call
+#' drew, in native units, which are the data's own, or their `log10()` on a
+#' logarithmic axis.
+#'
+#' @param grob The grob tree to search
+#' @param element_type The element type, e.g. `"lines"`
+#' @param plot_index The plot (panel) index to match
+#' @param x,y The points the call drew
+#' @return Character vector of the names of the grobs drawn through exactly
+#'   those points, ascending by grob number; empty when there is none
+#' @keywords internal
+#' @noRd
+graphics_plot_grobs_through <- function(grob, element_type, plot_index, x, y) {
+  pattern <- paste0("^graphics-plot-", plot_index, "-", element_type, "-[0-9]+$")
+
+  collect <- function(g) {
+    names <- character(0)
+    if (!is.null(g$name) && grepl(pattern, as.character(g$name)) &&
+          grob_drawn_through(g, x, y)) {
+      names <- c(names, as.character(g$name))
+    }
+    if (inherits(g, "gList")) {
+      for (i in seq_along(g)) names <- c(names, collect(g[[i]]))
+    }
+    if (inherits(g, "gTree") && !is.null(g$children)) {
+      for (i in seq_along(g$children)) names <- c(names, collect(g$children[[i]]))
+    }
+    if (!is.null(g$grobs)) {
+      for (i in seq_along(g$grobs)) names <- c(names, collect(g$grobs[[i]]))
+    }
+    names
+  }
+
+  names <- collect(grob)
+  names[order(suppressWarnings(as.integer(sub(".*-([0-9]+)$", "\\1", names))))]
+}
+
+#' Whether a grob is drawn through exactly the given points
+#'
+#' Each axis is compared in full, point for point and in order, with the
+#' data's values and, where they are all positive, with their `log10()`, as
+#' gridGraphics places a point on a logarithmic axis. A missing value matches
+#' only a missing value.
+#'
+#' @param drawn A grob with `x` and `y`
+#' @param x,y The points
+#' @return `TRUE` or `FALSE`
+#' @keywords internal
+#' @noRd
+grob_drawn_through <- function(drawn, x, y) {
+  on_axis <- function(position, values) {
+    position <- suppressWarnings(as.numeric(position))
+    values <- suppressWarnings(as.numeric(values))
+    if (length(values) == 0L || length(position) != length(values)) {
+      return(FALSE)
+    }
+    if (isTRUE(all.equal(position, values, check.attributes = FALSE))) {
+      return(TRUE)
+    }
+    finite <- values[is.finite(values)]
+    length(finite) > 0L && all(finite > 0) &&
+      isTRUE(all.equal(position, suppressWarnings(log10(values)), check.attributes = FALSE))
+  }
+  on_axis(drawn$x, x) && on_axis(drawn$y, y)
+}
+
 #' The frame round a Base R panel, as a selector
 #'
 #' `box()`, which `plot()` and `boxplot()` draw by default, outlines the plot
