@@ -468,6 +468,36 @@ BaseRPointLayerProcessor <- R6::R6Class(
 
       points_grob_name <- find_graphics_plot_grob(gt, "points", plot_index = group_index)
 
+      # The points this call drew, found by their coordinates. gridGraphics
+      # numbers a plot's `points` grobs in drawing order whichever call drew
+      # them, so the plot's first is the points of `plot()`, and a
+      # `points()` drawn over it outlined those instead of its own
+      # (`graphics_plot_grobs_through()`). Read only for `plot()` and
+      # `points()`, whose layer holds the coordinates the call drew; where
+      # no grob is drawn through them, the first `points` grob is still
+      # taken.
+      if (!is.null(points_grob_name) &&
+            isTRUE(layer_info$function_name %in% c("plot", "points")) &&
+            length(find_graphics_plot_grobs(gt, "points", group_index)) > 1L) {
+        points <- self$extract_data(layer_info)
+        if (length(points) > 0L) {
+          coordinate <- function(axis) {
+            vapply(points, function(point) {
+              value <- suppressWarnings(as.numeric(point[[axis]]))
+              if (length(value) == 1L) value else NA_real_
+            }, numeric(1))
+          }
+          own <- graphics_plot_grobs_through(
+            gt, "points", group_index, coordinate("x"), coordinate("y")
+          )
+          # Two calls drawing the same points both match; the first is
+          # taken, and the two are drawn in the same place.
+          if (length(own) > 0L) {
+            points_grob_name <- own[[1]]
+          }
+        }
+      }
+
       if (!is.null(points_grob_name)) {
         # where N is the group_index (panel number)
         svg_id <- paste0(points_grob_name, ".1")
