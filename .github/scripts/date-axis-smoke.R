@@ -8,7 +8,8 @@
 # them reads what the page announces in a browser whose clock is in another
 # zone. This writes the charts that check needs.
 #
-# Line, point, bar and area layers, each over:
+# Line, point, bar, area, dodged bar, stacked bar and candlestick layers,
+# each over:
 #
 # * `Date`, several days, `scale_x_date()`;
 # * `POSIXct` in UTC, several hours of one day, `scale_x_datetime()`;
@@ -89,12 +90,39 @@ scenarios <- list(
   )
 )
 
+# Each builds its chart from the frame of one scenario. The dodged and
+# stacked bars draw two groups with the same heights, so whichever group
+# the keyboard walks, each x has one y; a stacked group's values are read
+# per segment. A candlestick opens at y, the value it is read at first (#456).
 geoms <- list(
-  line = function() geom_line(),
-  point = function() geom_point(),
-  bar = function(width) geom_col(width = width),
-  area = function() geom_area()
+  line = function(frame, width) ggplot(frame, aes(x, y)) + geom_line(),
+  point = function(frame, width) ggplot(frame, aes(x, y)) + geom_point(),
+  bar = function(frame, width) ggplot(frame, aes(x, y)) + geom_col(width = width),
+  area = function(frame, width) ggplot(frame, aes(x, y)) + geom_area(),
+  dodged = function(frame, width) {
+    ggplot(two_groups(frame), aes(x, y, fill = g)) +
+      geom_col(position = "dodge", width = width)
+  },
+  stacked = function(frame, width) {
+    ggplot(two_groups(frame), aes(x, y, fill = g)) +
+      geom_col(position = "stack", width = width)
+  },
+  candlestick = function(frame, width) {
+    frame$open <- frame$y
+    frame$high <- frame$y + 0.4
+    frame$low <- frame$y - 0.4
+    frame$close <- frame$y + 0.2
+    ggplot(frame, aes(x = x, open = open, high = high, low = low, close = close)) +
+      tidyquant::geom_candlestick()
+  }
 )
+
+two_groups <- function(frame) {
+  rbind(
+    transform(frame, g = "a"),
+    transform(frame, g = "b")
+  )
+}
 
 # The zone ggplot2 draws a date-time axis in: the scale's own `timezone`
 # when the chart sets one; else the zone the data carries, which a default
@@ -122,8 +150,7 @@ for (scenario in scenarios) {
   frame <- data.frame(x = scenario$x, y = ys)
   width <- if (inherits(scenario$x, "Date")) 0.8 else 0.8 * 3600
   for (geom in names(geoms)) {
-    layer <- if (identical(geom, "bar")) geoms[[geom]](width) else geoms[[geom]]()
-    plot <- ggplot(frame, aes(x, y)) + layer + scenario$scale +
+    plot <- geoms[[geom]](frame, width) + scenario$scale +
       labs(x = "when", y = "value")
     name <- paste0(scenario$name, "-", geom)
 
