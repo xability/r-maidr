@@ -261,6 +261,7 @@ which is verified to give the same answer as <code>stat = "identity"</code>.</p>
 <div class="section">
 <h3 id="public-methods">Public methods<a class="anchor" aria-label="anchor" href="#public-methods"></a></h3>
 <p></p><ul><li><p><a href="#method-Ggplot2AreaLayerProcessor-process"><code>Ggplot2AreaLayerProcessor$process()</code></a></p></li>
+<li><p><a href="#method-Ggplot2AreaLayerProcessor-warn_nonadditive_stack"><code>Ggplot2AreaLayerProcessor$warn_nonadditive_stack()</code></a></p></li>
 <li><p><a href="#method-Ggplot2AreaLayerProcessor-generate_selectors"><code>Ggplot2AreaLayerProcessor$generate_selectors()</code></a></p></li>
 <li><p><a href="#method-Ggplot2AreaLayerProcessor-band_polygon_names"><code>Ggplot2AreaLayerProcessor$band_polygon_names()</code></a></p></li>
 <li><p><a href="#method-Ggplot2AreaLayerProcessor-resolve_area_type"><code>Ggplot2AreaLayerProcessor$resolve_area_type()</code></a></p></li>
@@ -368,6 +369,35 @@ which is verified to give the same answer as <code>stat = "identity"</code>.</p>
 
 </div>
 
+<p></p><hr><a id="method-Ggplot2AreaLayerProcessor-warn_nonadditive_stack"></a><div class="section">
+<h3 id="ggplot-arealayerprocessor-warn-nonadditive-stack-"><code>Ggplot2AreaLayerProcessor$warn_nonadditive_stack()</code><a class="anchor" aria-label="anchor" href="#ggplot-arealayerprocessor-warn-nonadditive-stack-"></a></h3>
+<p>Warn when a stack's drawn top is not the sum of its bands.</p>
+<p>ggplot2 stacks bands after the y scale transforms them. Under
+<code><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_log10()</a></code>, bands of 10 and 100 stack as 1 + 2 = 3, so the top
+is drawn at 1000, their product. MAIDR computes the total itself and
+announces the sum, 110, which is the data's total. The warning tells
+the author that the drawing and the total differ, and names
+<code><a href="https://ggplot2.tidyverse.org/reference/coord_transform.html" class="external-link">coord_transform()</a></code>, which stacks in data units. A scale that adds,
+such as <code><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_y_reverse()</a></code>, does not warn.</p><div class="section">
+<h4 id="usage-1">Usage<a class="anchor" aria-label="anchor" href="#usage-1"></a></h4>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">warn_nonadditive_stack</span><span class="op">(</span><span class="va">built</span>, panel_id <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><p></p></div>
+</div><p></p><div class="section">
+<h4 id="arguments-1">Arguments<a class="anchor" aria-label="anchor" href="#arguments-1"></a></h4>
+<p></p><div class="arguments"><dl><dt><code>built</code></dt>
+<dd><p>Built plot data</p></dd>
+
+      <dt><code>panel_id</code></dt>
+<dd><p>Panel ID for faceted plots (optional)</p></dd>
+
+
+</dl><p></p></div>
+</div><p></p><div class="section">
+<h4 id="returns-1">Returns<a class="anchor" aria-label="anchor" href="#returns-1"></a></h4>
+<p>NULL, invisibly</p>
+</div>
+
+</div>
+
 <p></p><hr><a id="method-Ggplot2AreaLayerProcessor-generate_selectors"></a><div class="section">
 <h3 id="ggplot-arealayerprocessor-generate-selectors-"><code>Ggplot2AreaLayerProcessor$generate_selectors()</code><a class="anchor" aria-label="anchor" href="#ggplot-arealayerprocessor-generate-selectors-"></a></h3>
 <p>One selector per band, so navigation highlights a band.</p>
@@ -386,7 +416,7 @@ exactly the shape that helper excludes.</p>
 <p>Emits nothing rather than a short or mispaired list, for the reason
 every processor here gives: the caller can tell an empty selector list
 apart from a wrong one, and a user cannot.</p><div class="section">
-<h4 id="usage-1">Usage<a class="anchor" aria-label="anchor" href="#usage-1"></a></h4>
+<h4 id="usage-2">Usage<a class="anchor" aria-label="anchor" href="#usage-2"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">generate_selectors</span><span class="op">(</span></span>
 <span>  <span class="va">plot</span>,</span>
 <span>  gt <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -394,7 +424,7 @@ apart from a wrong one, and a user cannot.</p><div class="section">
 <span>  n_series <span class="op">=</span> <span class="fl">0L</span></span>
 <span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-1">Arguments<a class="anchor" aria-label="anchor" href="#arguments-1"></a></h4>
+<h4 id="arguments-2">Arguments<a class="anchor" aria-label="anchor" href="#arguments-2"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>plot</code></dt>
 <dd><p>The ggplot2 object</p></dd>
 
@@ -410,7 +440,7 @@ apart from a wrong one, and a user cannot.</p><div class="section">
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-1">Returns<a class="anchor" aria-label="anchor" href="#returns-1"></a></h4>
+<h4 id="returns-2">Returns<a class="anchor" aria-label="anchor" href="#returns-2"></a></h4>
 <p>A list of selectors, one per band, or an empty list</p>
 </div>
 
@@ -425,17 +455,17 @@ prefix, so a theme element's own polygon – named after the element,
 not after grid's counter – cannot be collected as a band. Anchoring
 both ends is what keeps this from widening the way a <code>grepl</code> on a bare
 prefix would.</p><div class="section">
-<h4 id="usage-2">Usage<a class="anchor" aria-label="anchor" href="#usage-2"></a></h4>
+<h4 id="usage-3">Usage<a class="anchor" aria-label="anchor" href="#usage-3"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">band_polygon_names</span><span class="op">(</span><span class="va">grob</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-2">Arguments<a class="anchor" aria-label="anchor" href="#arguments-2"></a></h4>
+<h4 id="arguments-3">Arguments<a class="anchor" aria-label="anchor" href="#arguments-3"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>grob</code></dt>
 <dd><p>A grob to walk</p></dd>
 
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-2">Returns<a class="anchor" aria-label="anchor" href="#returns-2"></a></h4>
+<h4 id="returns-3">Returns<a class="anchor" aria-label="anchor" href="#returns-3"></a></h4>
 <p>Character vector of grob names</p>
 </div>
 
@@ -453,10 +483,10 @@ distinction <code>stacked_normalized_bar</code> draws for bars.</p>
 <p>A single series has nothing stacked on it whatever its position, so it
 is a plain area: announcing a running total equal to the value at every
 point would be noise.</p><div class="section">
-<h4 id="usage-3">Usage<a class="anchor" aria-label="anchor" href="#usage-3"></a></h4>
+<h4 id="usage-4">Usage<a class="anchor" aria-label="anchor" href="#usage-4"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">resolve_area_type</span><span class="op">(</span><span class="va">plot</span>, <span class="va">series</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-3">Arguments<a class="anchor" aria-label="anchor" href="#arguments-3"></a></h4>
+<h4 id="arguments-4">Arguments<a class="anchor" aria-label="anchor" href="#arguments-4"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>plot</code></dt>
 <dd><p>The ggplot2 object</p></dd>
 
@@ -466,7 +496,7 @@ point would be noise.</p><div class="section">
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-3">Returns<a class="anchor" aria-label="anchor" href="#returns-3"></a></h4>
+<h4 id="returns-4">Returns<a class="anchor" aria-label="anchor" href="#returns-4"></a></h4>
 <p>One of "area", "stacked_area", "stacked_normalized_area"</p>
 </div>
 
@@ -478,10 +508,10 @@ point would be noise.</p><div class="section">
 <p>Emits each series' <strong>own</strong> value rather than the cumulative band top,
 because MAIDR's area trace sums the series to reach the running total
 and announces the two separately.</p><div class="section">
-<h4 id="usage-4">Usage<a class="anchor" aria-label="anchor" href="#usage-4"></a></h4>
+<h4 id="usage-5">Usage<a class="anchor" aria-label="anchor" href="#usage-5"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">extract_series</span><span class="op">(</span><span class="va">built</span>, <span class="va">layer_data</span>, panel_id <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-4">Arguments<a class="anchor" aria-label="anchor" href="#arguments-4"></a></h4>
+<h4 id="arguments-5">Arguments<a class="anchor" aria-label="anchor" href="#arguments-5"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>built</code></dt>
 <dd><p>Built plot data</p></dd>
 
@@ -494,7 +524,7 @@ and announces the two separately.</p><div class="section">
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-4">Returns<a class="anchor" aria-label="anchor" href="#returns-4"></a></h4>
+<h4 id="returns-5">Returns<a class="anchor" aria-label="anchor" href="#returns-5"></a></h4>
 <p>A list of series, each a list of MAIDR points</p>
 </div>
 
@@ -513,14 +543,14 @@ why this returns the input unchanged rather than empty when the lookup
 fails.</p>
 <p>The built x is in the scale's transformed space, so the data's values
 are matched there too (<code>source_x_values()</code>).</p><div class="section">
-<h4 id="usage-5">Usage<a class="anchor" aria-label="anchor" href="#usage-5"></a></h4>
+<h4 id="usage-6">Usage<a class="anchor" aria-label="anchor" href="#usage-6"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">drop_alignment_vertices</span><span class="op">(</span></span>
 <span>  <span class="va">built</span>,</span>
 <span>  <span class="va">layer_data</span>,</span>
 <span>  panel_id <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-5">Arguments<a class="anchor" aria-label="anchor" href="#arguments-5"></a></h4>
+<h4 id="arguments-6">Arguments<a class="anchor" aria-label="anchor" href="#arguments-6"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>built</code></dt>
 <dd><p>Built plot data</p></dd>
 
@@ -533,7 +563,7 @@ are matched there too (<code>source_x_values()</code>).</p><div class="section">
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-5">Returns<a class="anchor" aria-label="anchor" href="#returns-5"></a></h4>
+<h4 id="returns-6">Returns<a class="anchor" aria-label="anchor" href="#returns-6"></a></h4>
 <p>The data-bearing rows</p>
 </div>
 
@@ -562,10 +592,10 @@ vertex <code>StatAlign</code> adds (#450). The values are put through the panel'
 transformation, the same function on the same values ggplot2 applied,
 so they match exactly. A value the transformation sends out of range,
 as <code>log10(0)</code>, is one ggplot2 drops too.</p><div class="section">
-<h4 id="usage-6">Usage<a class="anchor" aria-label="anchor" href="#usage-6"></a></h4>
+<h4 id="usage-7">Usage<a class="anchor" aria-label="anchor" href="#usage-7"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">source_x_values</span><span class="op">(</span><span class="va">built</span>, panel_id <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-6">Arguments<a class="anchor" aria-label="anchor" href="#arguments-6"></a></h4>
+<h4 id="arguments-7">Arguments<a class="anchor" aria-label="anchor" href="#arguments-7"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>built</code></dt>
 <dd><p>Built plot data</p></dd>
 
@@ -575,7 +605,7 @@ as <code>log10(0)</code>, is one ggplot2 drops too.</p><div class="section">
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-6">Returns<a class="anchor" aria-label="anchor" href="#returns-6"></a></h4>
+<h4 id="returns-7">Returns<a class="anchor" aria-label="anchor" href="#returns-7"></a></h4>
 <p><code>list(kind = "discrete")</code>, <code>list(kind = "numeric", values =)</code>,
 or NULL when the axis could not be read at all</p>
 </div>
@@ -588,10 +618,10 @@ or NULL when the axis could not be read at all</p>
 <p>Falls back to <code>y</code> when the edges are absent, since an unstacked layer
 whose baseline is the axis draws a band of exactly that height. The
 height is in the scale's units; <code>y_values()</code> returns it to data units.</p><div class="section">
-<h4 id="usage-7">Usage<a class="anchor" aria-label="anchor" href="#usage-7"></a></h4>
+<h4 id="usage-8">Usage<a class="anchor" aria-label="anchor" href="#usage-8"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">band_height</span><span class="op">(</span><span class="va">rows</span>, <span class="va">i</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-7">Arguments<a class="anchor" aria-label="anchor" href="#arguments-7"></a></h4>
+<h4 id="arguments-8">Arguments<a class="anchor" aria-label="anchor" href="#arguments-8"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>rows</code></dt>
 <dd><p>The rows of one series</p></dd>
 
@@ -601,7 +631,7 @@ height is in the scale's units; <code>y_values()</code> returns it to data units
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-7">Returns<a class="anchor" aria-label="anchor" href="#returns-7"></a></h4>
+<h4 id="returns-8">Returns<a class="anchor" aria-label="anchor" href="#returns-8"></a></h4>
 <p>The series' value at that row, in the scale's units</p>
 </div>
 
@@ -610,10 +640,10 @@ height is in the scale's units; <code>y_values()</code> returns it to data units
 <p></p><hr><a id="method-Ggplot2AreaLayerProcessor-resolve_series_labels"></a><div class="section">
 <h3 id="ggplot-arealayerprocessor-resolve-series-labels-"><code>Ggplot2AreaLayerProcessor$resolve_series_labels()</code><a class="anchor" aria-label="anchor" href="#ggplot-arealayerprocessor-resolve-series-labels-"></a></h3>
 <p>Name each series after its fill level.</p><div class="section">
-<h4 id="usage-8">Usage<a class="anchor" aria-label="anchor" href="#usage-8"></a></h4>
+<h4 id="usage-9">Usage<a class="anchor" aria-label="anchor" href="#usage-9"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">resolve_series_labels</span><span class="op">(</span><span class="va">built</span>, <span class="va">rows</span>, panel_id <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-8">Arguments<a class="anchor" aria-label="anchor" href="#arguments-8"></a></h4>
+<h4 id="arguments-9">Arguments<a class="anchor" aria-label="anchor" href="#arguments-9"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>built</code></dt>
 <dd><p>Built plot data</p></dd>
 
@@ -626,7 +656,7 @@ height is in the scale's units; <code>y_values()</code> returns it to data units
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-8">Returns<a class="anchor" aria-label="anchor" href="#returns-8"></a></h4>
+<h4 id="returns-9">Returns<a class="anchor" aria-label="anchor" href="#returns-9"></a></h4>
 <p>A named list of group key to label</p>
 </div>
 
@@ -648,17 +678,17 @@ layer's own fill mapping, else the plot's unless
 a <code>data</code> function, or else the plot's data. Read from the plot's data
 and mapping, a layer with data or a fill of its own named its series
 after levels it does not draw, or named none (#449).</p><div class="section">
-<h4 id="usage-9">Usage<a class="anchor" aria-label="anchor" href="#usage-9"></a></h4>
+<h4 id="usage-10">Usage<a class="anchor" aria-label="anchor" href="#usage-10"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">fill_levels</span><span class="op">(</span><span class="va">built</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-9">Arguments<a class="anchor" aria-label="anchor" href="#arguments-9"></a></h4>
+<h4 id="arguments-10">Arguments<a class="anchor" aria-label="anchor" href="#arguments-10"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>built</code></dt>
 <dd><p>Built plot data</p></dd>
 
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-9">Returns<a class="anchor" aria-label="anchor" href="#returns-9"></a></h4>
+<h4 id="returns-10">Returns<a class="anchor" aria-label="anchor" href="#returns-10"></a></h4>
 <p>A character vector of levels, possibly empty</p>
 </div>
 
@@ -667,10 +697,10 @@ after levels it does not draw, or named none (#449).</p><div class="section">
 <p></p><hr><a id="method-Ggplot2AreaLayerProcessor-attach_fill_axis"></a><div class="section">
 <h3 id="ggplot-arealayerprocessor-attach-fill-axis-"><code>Ggplot2AreaLayerProcessor$attach_fill_axis()</code><a class="anchor" aria-label="anchor" href="#ggplot-arealayerprocessor-attach-fill-axis-"></a></h3>
 <p>Add the legend title as the z axis, when there is one.</p><div class="section">
-<h4 id="usage-10">Usage<a class="anchor" aria-label="anchor" href="#usage-10"></a></h4>
+<h4 id="usage-11">Usage<a class="anchor" aria-label="anchor" href="#usage-11"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">attach_fill_axis</span><span class="op">(</span><span class="va">plot</span>, <span class="va">built</span>, <span class="va">axes</span>, panel_id <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-10">Arguments<a class="anchor" aria-label="anchor" href="#arguments-10"></a></h4>
+<h4 id="arguments-11">Arguments<a class="anchor" aria-label="anchor" href="#arguments-11"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>plot</code></dt>
 <dd><p>The ggplot2 object</p></dd>
 
@@ -686,7 +716,7 @@ after levels it does not draw, or named none (#449).</p><div class="section">
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-10">Returns<a class="anchor" aria-label="anchor" href="#returns-10"></a></h4>
+<h4 id="returns-11">Returns<a class="anchor" aria-label="anchor" href="#returns-11"></a></h4>
 <p>The axes, with <code>z</code> added when a fill legend exists</p>
 </div>
 
@@ -700,17 +730,17 @@ column the data actually holds is its argument – so the call is
 unwrapped rather than labelled, which would give <code>"factor(year)"</code> and
 match nothing. Any other expression names no column
 (<code><a href="mapping_column.html">mapping_column()</a></code>).</p><div class="section">
-<h4 id="usage-11">Usage<a class="anchor" aria-label="anchor" href="#usage-11"></a></h4>
+<h4 id="usage-12">Usage<a class="anchor" aria-label="anchor" href="#usage-12"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">mapped_column</span><span class="op">(</span><span class="va">quo</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-11">Arguments<a class="anchor" aria-label="anchor" href="#arguments-11"></a></h4>
+<h4 id="arguments-12">Arguments<a class="anchor" aria-label="anchor" href="#arguments-12"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>quo</code></dt>
 <dd><p>The mapped quosure, or NULL</p></dd>
 
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-11">Returns<a class="anchor" aria-label="anchor" href="#returns-11"></a></h4>
+<h4 id="returns-12">Returns<a class="anchor" aria-label="anchor" href="#returns-12"></a></h4>
 <p>The column name, or NULL when there is no mapping</p>
 </div>
 
@@ -728,10 +758,10 @@ same x. Any other x is written in data units (<code>scalar()</code>): under
 <code><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_log10()</a></code> a band built at 0.30103 is written at 2, as a point
 layer writes it (#158). The area had written the built number, so it
 read a log axis in logarithms and a reversed one in negatives (#450).</p><div class="section">
-<h4 id="usage-12">Usage<a class="anchor" aria-label="anchor" href="#usage-12"></a></h4>
+<h4 id="usage-13">Usage<a class="anchor" aria-label="anchor" href="#usage-13"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">x_values</span><span class="op">(</span><span class="va">built</span>, <span class="va">x</span>, panel_id <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-12">Arguments<a class="anchor" aria-label="anchor" href="#arguments-12"></a></h4>
+<h4 id="arguments-13">Arguments<a class="anchor" aria-label="anchor" href="#arguments-13"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>built</code></dt>
 <dd><p>Built plot data</p></dd>
 
@@ -744,7 +774,7 @@ read a log axis in logarithms and a reversed one in negatives (#450).</p><div cl
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-12">Returns<a class="anchor" aria-label="anchor" href="#returns-12"></a></h4>
+<h4 id="returns-13">Returns<a class="anchor" aria-label="anchor" href="#returns-13"></a></h4>
 <p>A list with one x per value</p>
 </div>
 
@@ -761,10 +791,10 @@ area had written the height as built, so a band of 100 read 2 on a log
 axis (#457). A date or date-time y has no value to restore, since a
 height of 3 days is not the date 3 days after the epoch, so it keeps
 the height.</p><div class="section">
-<h4 id="usage-13">Usage<a class="anchor" aria-label="anchor" href="#usage-13"></a></h4>
+<h4 id="usage-14">Usage<a class="anchor" aria-label="anchor" href="#usage-14"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">y_values</span><span class="op">(</span><span class="va">built</span>, <span class="va">heights</span>, panel_id <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-13">Arguments<a class="anchor" aria-label="anchor" href="#arguments-13"></a></h4>
+<h4 id="arguments-14">Arguments<a class="anchor" aria-label="anchor" href="#arguments-14"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>built</code></dt>
 <dd><p>Built plot data</p></dd>
 
@@ -777,7 +807,7 @@ the height.</p><div class="section">
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-13">Returns<a class="anchor" aria-label="anchor" href="#returns-13"></a></h4>
+<h4 id="returns-14">Returns<a class="anchor" aria-label="anchor" href="#returns-14"></a></h4>
 <p>A numeric vector of values, one per height</p>
 </div>
 
@@ -788,17 +818,17 @@ the height.</p><div class="section">
 <p>Whether the layer is stacked to proportions.</p>
 <p>A <code><a href="https://ggplot2.tidyverse.org/reference/position_stack.html" class="external-link">position_fill()</a></code> band is a share of its stack, which has no data
 units to restore, so its height is written as built.</p><div class="section">
-<h4 id="usage-14">Usage<a class="anchor" aria-label="anchor" href="#usage-14"></a></h4>
+<h4 id="usage-15">Usage<a class="anchor" aria-label="anchor" href="#usage-15"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">is_filled</span><span class="op">(</span><span class="va">built</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-14">Arguments<a class="anchor" aria-label="anchor" href="#arguments-14"></a></h4>
+<h4 id="arguments-15">Arguments<a class="anchor" aria-label="anchor" href="#arguments-15"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>built</code></dt>
 <dd><p>Built plot data</p></dd>
 
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-14">Returns<a class="anchor" aria-label="anchor" href="#returns-14"></a></h4>
+<h4 id="returns-15">Returns<a class="anchor" aria-label="anchor" href="#returns-15"></a></h4>
 <p>TRUE when the layer's position is <code>PositionFill</code></p>
 </div>
 
@@ -807,17 +837,17 @@ units to restore, so its height is written as built.</p><div class="section">
 <p></p><hr><a id="method-Ggplot2AreaLayerProcessor-scalar"></a><div class="section">
 <h3 id="ggplot-arealayerprocessor-scalar-"><code>Ggplot2AreaLayerProcessor$scalar()</code><a class="anchor" aria-label="anchor" href="#ggplot-arealayerprocessor-scalar-"></a></h3>
 <p>Convert one coordinate to a JSON-safe scalar.</p><div class="section">
-<h4 id="usage-15">Usage<a class="anchor" aria-label="anchor" href="#usage-15"></a></h4>
+<h4 id="usage-16">Usage<a class="anchor" aria-label="anchor" href="#usage-16"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">scalar</span><span class="op">(</span><span class="va">value</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-15">Arguments<a class="anchor" aria-label="anchor" href="#arguments-15"></a></h4>
+<h4 id="arguments-16">Arguments<a class="anchor" aria-label="anchor" href="#arguments-16"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>value</code></dt>
 <dd><p>A coordinate read off the built data</p></dd>
 
 
 </dl><p></p></div>
 </div><p></p><div class="section">
-<h4 id="returns-15">Returns<a class="anchor" aria-label="anchor" href="#returns-15"></a></h4>
+<h4 id="returns-16">Returns<a class="anchor" aria-label="anchor" href="#returns-16"></a></h4>
 <p>A number, or a string when the coordinate is not numeric</p>
 </div>
 
@@ -826,10 +856,10 @@ units to restore, so its height is written as built.</p><div class="section">
 <p></p><hr><a id="method-Ggplot2AreaLayerProcessor-clone"></a><div class="section">
 <h3 id="ggplot-arealayerprocessor-clone-"><code>Ggplot2AreaLayerProcessor$clone()</code><a class="anchor" aria-label="anchor" href="#ggplot-arealayerprocessor-clone-"></a></h3>
 <p>The objects of this class are cloneable with this method.</p><div class="section">
-<h4 id="usage-16">Usage<a class="anchor" aria-label="anchor" href="#usage-16"></a></h4>
+<h4 id="usage-17">Usage<a class="anchor" aria-label="anchor" href="#usage-17"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">clone</span><span class="op">(</span>deep <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
-<h4 id="arguments-16">Arguments<a class="anchor" aria-label="anchor" href="#arguments-16"></a></h4>
+<h4 id="arguments-17">Arguments<a class="anchor" aria-label="anchor" href="#arguments-17"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>deep</code></dt>
 <dd><p>Whether to make a deep clone.</p></dd>
 

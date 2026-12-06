@@ -57,6 +57,8 @@ which is verified to give the same answer as `stat = "identity"`.
 
 - [`Ggplot2AreaLayerProcessor$process()`](#method-Ggplot2AreaLayerProcessor-process)
 
+- [`Ggplot2AreaLayerProcessor$warn_nonadditive_stack()`](#method-Ggplot2AreaLayerProcessor-warn_nonadditive_stack)
+
 - [`Ggplot2AreaLayerProcessor$generate_selectors()`](#method-Ggplot2AreaLayerProcessor-generate_selectors)
 
 - [`Ggplot2AreaLayerProcessor$band_polygon_names()`](#method-Ggplot2AreaLayerProcessor-band_polygon_names)
@@ -189,6 +191,41 @@ Process the area layer.
 #### Returns
 
 List with data, axes and type
+
+------------------------------------------------------------------------
+
+### `Ggplot2AreaLayerProcessor$warn_nonadditive_stack()`
+
+Warn when a stack's drawn top is not the sum of its bands.
+
+ggplot2 stacks bands after the y scale transforms them. Under
+[`scale_y_log10()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html),
+bands of 10 and 100 stack as 1 + 2 = 3, so the top is drawn at 1000,
+their product. MAIDR computes the total itself and announces the sum,
+110, which is the data's total. The warning tells the author that the
+drawing and the total differ, and names
+[`coord_transform()`](https://ggplot2.tidyverse.org/reference/coord_transform.html),
+which stacks in data units. A scale that adds, such as
+[`scale_y_reverse()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html),
+does not warn.
+
+#### Usage
+
+    Ggplot2AreaLayerProcessor$warn_nonadditive_stack(built, panel_id = NULL)
+
+#### Arguments
+
+- `built`:
+
+  Built plot data
+
+- `panel_id`:
+
+  Panel ID for faceted plots (optional)
+
+#### Returns
+
+NULL, invisibly
 
 ------------------------------------------------------------------------
 
