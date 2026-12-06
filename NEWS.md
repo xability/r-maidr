@@ -1095,6 +1095,14 @@
 
 ### Base R
 
+* Each `abline()` on a Base R plot is outlined by its own line. A layer
+  drawn by `abline()` or `qqline()` named every line `abline()` drew on its
+  plot, one selector each for its one series, so beside a second
+  `abline()`, beside a `qqline()`, or with both `h` and `v` given, maidr.js,
+  which pairs selectors with series, outlined none of them. Each now names
+  the line it reads: the `h` or `v` values it was given, or the line
+  through its two endpoints. Where no line drawn matches, the selectors
+  are what they were (#465).
 * A `vioplot()` violin's curve is read as the density it is. Each point's
   `sm.density()` estimate was sent as `width`, the field the ggplot2 and
   matplotlib violins fill with the width a violin is drawn at, and a
