@@ -1079,7 +1079,7 @@
   which pairs selectors with series, outlined none of them. Each now names
   the line it reads: the `h` or `v` values it was given, or the line
   through its two endpoints. Where no line drawn matches, the selectors
-  are what they were.
+  are what they were (#465).
 * A `vioplot()` violin's curve is read as the density it is. Each point's
   `sm.density()` estimate was sent as `width`, the field the ggplot2 and
   matplotlib violins fill with the width a violin is drawn at, and a
