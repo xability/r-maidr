@@ -1061,11 +1061,7 @@
   date-times read the bar drawn at the tick "09:00" as "2026-01-15
   00:00:00", the time in the data's zone; a line, point or area over the
   same column read "2026-01-15 09:00:00". The bar now writes its date-time
-  in the scale's zone, as the others do. A browser check reads line,
-  point, bar and area layers over dates and date-times, in UTC, New York
-  across the start of daylight saving time, Kolkata and a scale's own
-  zone, with the reader's clock in Chicago and in Seoul, against the ticks
-  they are drawn at (#448).
+  in the scale's zone, as the others do (#448).
 
 ### Base R
 

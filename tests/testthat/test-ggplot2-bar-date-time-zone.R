@@ -45,6 +45,7 @@ test_that("a bar and a line over the same date-times on a Tokyo axis write the s
     ggplot2::scale_x_datetime(timezone = "Asia/Tokyo")
   layers <- bar_maidr(plot)$subplots[[1]][[1]]$layers
 
+  # A line layer nests its points one list per series; this one has one.
   line <- layers[[2]]$data
   if (length(line) && is.null(names(line[[1]]))) {
     line <- unlist(line, recursive = FALSE)
@@ -122,7 +123,12 @@ test_that("a horizontal bar over UTC date-times on a Tokyo axis is read in Tokyo
     ggplot2::scale_y_datetime(timezone = "Asia/Tokyo")
   layer <- bar_maidr(plot)$subplots[[1]][[1]]$layers[[1]]
 
-  testthat::expect_identical(point_xs(layer), tokyo_text)
+  # A horizontal bar carries its category, the date-time, in `y`.
+  testthat::expect_identical(layer$orientation, "horz")
+  testthat::expect_identical(
+    vapply(layer$data, function(point) as.character(point$y), character(1)),
+    tokyo_text
+  )
 })
 
 test_that("the zone of a date-time axis is read from its scale", {

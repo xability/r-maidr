@@ -136,7 +136,7 @@ in_axis_zone <- function(values, built, axis = "x", panel_id = NULL) {
     return(values)
   }
   zone <- tryCatch(attr(transformation$inverse(0), "tzone"), error = function(e) NULL)
-  if (is.null(zone) || is.na(zone[[1]]) || !nzchar(zone[[1]])) {
+  if (length(zone) == 0 || is.na(zone[[1]]) || !nzchar(zone[[1]])) {
     return(values)
   }
   attr(values, "tzone") <- zone[[1]]
