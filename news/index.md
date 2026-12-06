@@ -323,6 +323,13 @@
   alone, as before
   ([\#413](https://github.com/xability/r-maidr/issues/413)).
 
+- A [`levelplot()`](https://rdrr.io/pkg/lattice/man/levelplot.html)
+  whose `ylim` or `xlim` is given high to low, which lattice draws
+  reversed, is read in the order it is drawn: its top row first and its
+  columns left to right. It was read in the order of the values, so the
+  up arrow moved down a reversed y axis
+  ([\#463](https://github.com/xability/r-maidr/issues/463)).
+
 #### pheatmap
 
 - The clustered heat map
