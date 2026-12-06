@@ -114,12 +114,14 @@ Inherited methods
 - [`Ggplot2AreaLayerProcessor$extract_series()`](https://r.maidr.ai/reference/Ggplot2AreaLayerProcessor.html#method-extract_series)
 - [`Ggplot2AreaLayerProcessor$fill_levels()`](https://r.maidr.ai/reference/Ggplot2AreaLayerProcessor.html#method-fill_levels)
 - [`Ggplot2AreaLayerProcessor$generate_selectors()`](https://r.maidr.ai/reference/Ggplot2AreaLayerProcessor.html#method-generate_selectors)
+- [`Ggplot2AreaLayerProcessor$is_filled()`](https://r.maidr.ai/reference/Ggplot2AreaLayerProcessor.html#method-is_filled)
 - [`Ggplot2AreaLayerProcessor$mapped_column()`](https://r.maidr.ai/reference/Ggplot2AreaLayerProcessor.html#method-mapped_column)
 - [`Ggplot2AreaLayerProcessor$resolve_area_type()`](https://r.maidr.ai/reference/Ggplot2AreaLayerProcessor.html#method-resolve_area_type)
 - [`Ggplot2AreaLayerProcessor$resolve_series_labels()`](https://r.maidr.ai/reference/Ggplot2AreaLayerProcessor.html#method-resolve_series_labels)
 - [`Ggplot2AreaLayerProcessor$scalar()`](https://r.maidr.ai/reference/Ggplot2AreaLayerProcessor.html#method-scalar)
 - [`Ggplot2AreaLayerProcessor$source_x_values()`](https://r.maidr.ai/reference/Ggplot2AreaLayerProcessor.html#method-source_x_values)
 - [`Ggplot2AreaLayerProcessor$x_values()`](https://r.maidr.ai/reference/Ggplot2AreaLayerProcessor.html#method-x_values)
+- [`Ggplot2AreaLayerProcessor$y_values()`](https://r.maidr.ai/reference/Ggplot2AreaLayerProcessor.html#method-y_values)
 
 ------------------------------------------------------------------------
 

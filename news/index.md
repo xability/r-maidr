@@ -1355,6 +1355,19 @@
   area over the same column read “2026-01-15 09:00:00”. The bar now
   writes its date-time in the scale’s zone, as the others do
   ([\#448](https://github.com/xability/r-maidr/issues/448)).
+- An area under a transformed y scale reads each band in data units.
+  ggplot2 transforms y before it stacks, so a band’s height is in the
+  scale’s units, and the area wrote it as built: a band of 100 read 2
+  under
+  [`scale_y_log10()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html),
+  a band of 0.1 read -1, a band of 16 read 4 under
+  [`scale_y_sqrt()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html),
+  and a band of 10 read -10 under
+  [`scale_y_reverse()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html).
+  Each band now reads its own value, as it reads without the scale; a
+  [`position_fill()`](https://ggplot2.tidyverse.org/reference/position_stack.html)
+  band still reads its share
+  ([\#457](https://github.com/xability/r-maidr/issues/457)).
 
 #### Base R
 

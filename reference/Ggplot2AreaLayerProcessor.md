@@ -81,6 +81,10 @@ which is verified to give the same answer as `stat = "identity"`.
 
 - [`Ggplot2AreaLayerProcessor$x_values()`](#method-Ggplot2AreaLayerProcessor-x_values)
 
+- [`Ggplot2AreaLayerProcessor$y_values()`](#method-Ggplot2AreaLayerProcessor-y_values)
+
+- [`Ggplot2AreaLayerProcessor$is_filled()`](#method-Ggplot2AreaLayerProcessor-is_filled)
+
 - [`Ggplot2AreaLayerProcessor$scalar()`](#method-Ggplot2AreaLayerProcessor-scalar)
 
 - [`Ggplot2AreaLayerProcessor$clone()`](#method-Ggplot2AreaLayerProcessor-clone)
@@ -440,7 +444,8 @@ when the axis could not be read at all
 The band's own height at one row.
 
 Falls back to `y` when the edges are absent, since an unstacked layer
-whose baseline is the axis draws a band of exactly that height.
+whose baseline is the axis draws a band of exactly that height. The
+height is in the scale's units; `y_values()` returns it to data units.
 
 #### Usage
 
@@ -458,7 +463,7 @@ whose baseline is the axis draws a band of exactly that height.
 
 #### Returns
 
-The series' value at that row
+The series' value at that row, in the scale's units
 
 ------------------------------------------------------------------------
 
@@ -618,6 +623,71 @@ logarithms and a reversed one in negatives (#450).
 #### Returns
 
 A list with one x per value
+
+------------------------------------------------------------------------
+
+### `Ggplot2AreaLayerProcessor$y_values()`
+
+Put each band's height into data units.
+
+ggplot2 transforms y before the stat and stacks after it, so a band's
+height in the built data is the transformed value: `log10(100) = 2`
+under
+[`scale_y_log10()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html),
+and `-y` under
+[`scale_y_reverse()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html).
+The panel's inverse returns it to the value the band was drawn from. The
+area had written the height as built, so a band of 100 read 2 on a log
+axis (#457). A date or date-time y has no value to restore, since a
+height of 3 days is not the date 3 days after the epoch, so it keeps the
+height.
+
+#### Usage
+
+    Ggplot2AreaLayerProcessor$y_values(built, heights, panel_id = NULL)
+
+#### Arguments
+
+- `built`:
+
+  Built plot data
+
+- `heights`:
+
+  The bands' heights, in the scale's units
+
+- `panel_id`:
+
+  Panel ID for faceted plots (optional)
+
+#### Returns
+
+A numeric vector of values, one per height
+
+------------------------------------------------------------------------
+
+### `Ggplot2AreaLayerProcessor$is_filled()`
+
+Whether the layer is stacked to proportions.
+
+A
+[`position_fill()`](https://ggplot2.tidyverse.org/reference/position_stack.html)
+band is a share of its stack, which has no data units to restore, so its
+height is written as built.
+
+#### Usage
+
+    Ggplot2AreaLayerProcessor$is_filled(built)
+
+#### Arguments
+
+- `built`:
+
+  Built plot data
+
+#### Returns
+
+TRUE when the layer's position is `PositionFill`
 
 ------------------------------------------------------------------------
 
