@@ -208,7 +208,7 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
     #' @param panel_id Panel ID for faceted plots (optional)
     #' @return A list of series, each a list of MAIDR points
     extract_series = function(built, layer_data, panel_id = NULL) {
-      rows <- self$drop_alignment_vertices(built, layer_data)
+      rows <- self$drop_alignment_vertices(built, layer_data, panel_id)
       if (is.null(rows) || nrow(rows) == 0) {
         return(list())
       }
@@ -254,15 +254,19 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
     #' why this returns the input unchanged rather than empty when the lookup
     #' fails.
     #'
+    #' The built x is in the scale's transformed space, so the data's values
+    #' are matched there too (`source_x_values()`).
+    #'
     #' @param built Built plot data
     #' @param layer_data This layer's computed rows
+    #' @param panel_id Panel ID for faceted plots (optional)
     #' @return The data-bearing rows
-    drop_alignment_vertices = function(built, layer_data) {
+    drop_alignment_vertices = function(built, layer_data, panel_id = NULL) {
       if (is.null(layer_data) || !"x" %in% names(layer_data)) {
         return(layer_data)
       }
 
-      source_x <- self$source_x_values(built)
+      source_x <- self$source_x_values(built, panel_id)
       if (is.null(source_x)) {
         # The lookup failed and the axis could be anything. Filtering on a
         # rule chosen for one kind of axis would drop real rows from the
@@ -306,10 +310,19 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
     #' Dates and date-times are built as their numbers, so they are matched
     #' as numbers.
     #'
+    #' ggplot2 transforms x before the stat runs, so under `scale_x_log10()`,
+    #' `scale_x_sqrt()` or `scale_x_reverse()` the built x is the transformed
+    #' value. Matched in data units, nothing matched, and the area kept every
+    #' vertex `StatAlign` adds (#450). The values are put through the panel's
+    #' transformation, the same function on the same values ggplot2 applied,
+    #' so they match exactly. A value the transformation sends out of range,
+    #' as `log10(0)`, is one ggplot2 drops too.
+    #'
     #' @param built Built plot data
+    #' @param panel_id Panel ID for faceted plots (optional)
     #' @return `list(kind = "discrete")`, `list(kind = "numeric", values =)`,
     #'   or NULL when the axis could not be read at all
-    source_x_values = function(built) {
+    source_x_values = function(built, panel_id = NULL) {
       plot <- built$plot
       if (is.null(plot)) {
         return(NULL)
@@ -349,7 +362,21 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
         return(NULL)
       }
 
-      if (is.numeric(values) || inherits(values, c("Date", "POSIXt"))) {
+      if (inherits(values, c("Date", "POSIXt"))) {
+        return(list(kind = "numeric", values = unique(as.numeric(values))))
+      }
+      if (is.numeric(values)) {
+        transformation <- panel_transformation(built, "x", panel_id)
+        if (!is.null(transformation) && is.function(transformation$transform)) {
+          values <- tryCatch(
+            transformation$transform(values),
+            error = function(e) NULL
+          )
+          if (!is.numeric(values)) {
+            return(NULL)
+          }
+          values <- values[is.finite(values)]
+        }
         return(list(kind = "numeric", values = unique(as.numeric(values))))
       }
 
@@ -482,18 +509,21 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
     #' 1,767,243,600" where a line over the same column read the date-time.
     #' A date or date-time is read back through the scale and written as a
     #' line writes it (`time_text()`), so a move between the two lands on the
-    #' same x. Any other x is written as it is built (`scalar()`).
+    #' same x. Any other x is written in data units (`scalar()`): under
+    #' `scale_x_log10()` a band built at 0.30103 is written at 2, as a point
+    #' layer writes it (#158). The area had written the built number, so it
+    #' read a log axis in logarithms and a reversed one in negatives (#450).
     #'
     #' @param built Built plot data
     #' @param x The band's built x values
     #' @param panel_id Panel ID for faceted plots (optional)
     #' @return A list with one x per value
     x_values = function(built, x, panel_id = NULL) {
-      times <- untransform_positions(x, built, "x", panel_id)
-      if (inherits(times, c("Date", "POSIXt"))) {
-        return(as.list(time_text(times)))
+      values <- untransform_positions(x, built, "x", panel_id)
+      if (inherits(values, c("Date", "POSIXt"))) {
+        return(as.list(time_text(values)))
       }
-      lapply(x, self$scalar)
+      lapply(values, self$scalar)
     },
 
     #' @description Convert one coordinate to a JSON-safe scalar.

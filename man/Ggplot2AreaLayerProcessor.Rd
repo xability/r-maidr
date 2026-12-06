@@ -313,9 +313,16 @@ A layer whose x values cannot be recovered keeps every row rather than
 losing the chart -- a noisy reading being better than none -- which is
 why this returns the input unchanged rather than empty when the lookup
 fails.
+
+The built x is in the scale's transformed space, so the data's values
+are matched there too (\code{source_x_values()}).
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{Ggplot2AreaLayerProcessor$drop_alignment_vertices(built, layer_data)}
+    \preformatted{Ggplot2AreaLayerProcessor$drop_alignment_vertices(
+  built,
+  layer_data,
+  panel_id = NULL
+)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
@@ -323,6 +330,7 @@ fails.
     \describe{
       \item{\code{built}}{Built plot data}
       \item{\code{layer_data}}{This layer's computed rows}
+      \item{\code{panel_id}}{Panel ID for faceted plots (optional)}
     }
     \if{html}{\out{</div>}}
   }
@@ -351,15 +359,24 @@ not be read", it kept every vertex \code{StatAlign} adds, and a date axis
 wrote those a few minutes either side of a day as that day again.
 Dates and date-times are built as their numbers, so they are matched
 as numbers.
+
+ggplot2 transforms x before the stat runs, so under \code{scale_x_log10()},
+\code{scale_x_sqrt()} or \code{scale_x_reverse()} the built x is the transformed
+value. Matched in data units, nothing matched, and the area kept every
+vertex \code{StatAlign} adds (#450). The values are put through the panel's
+transformation, the same function on the same values ggplot2 applied,
+so they match exactly. A value the transformation sends out of range,
+as \code{log10(0)}, is one ggplot2 drops too.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{Ggplot2AreaLayerProcessor$source_x_values(built)}
+    \preformatted{Ggplot2AreaLayerProcessor$source_x_values(built, panel_id = NULL)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
       \item{\code{built}}{Built plot data}
+      \item{\code{panel_id}}{Panel ID for faceted plots (optional)}
     }
     \if{html}{\out{</div>}}
   }
@@ -512,7 +529,10 @@ seconds, and a band over either read those numbers: "t is
 1,767,243,600" where a line over the same column read the date-time.
 A date or date-time is read back through the scale and written as a
 line writes it (\code{time_text()}), so a move between the two lands on the
-same x. Any other x is written as it is built (\code{scalar()}).
+same x. Any other x is written in data units (\code{scalar()}): under
+\code{scale_x_log10()} a band built at 0.30103 is written at 2, as a point
+layer writes it (#158). The area had written the built number, so it
+read a log axis in logarithms and a reversed one in negatives (#450).
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{Ggplot2AreaLayerProcessor$x_values(built, x, panel_id = NULL)}

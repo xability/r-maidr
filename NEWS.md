@@ -1037,6 +1037,18 @@
   vertices ggplot2 adds to align the bands of a stack, a few minutes either
   side of each day as stops of their own: three stops a day under one
   date, with totals that counted them.
+* An area under a transformed x scale, as `scale_x_log10()`,
+  `scale_x_sqrt()` or `scale_x_reverse()`, is read at the data's x, in the
+  data's units. ggplot2 builds such an axis in the scale's units, and the
+  area matched those against the data's own values to drop the vertices
+  ggplot2 adds to align a stack's bands. Nothing matched, so a stacked area
+  over x of 1 to 64 under `scale_x_log10()` read its first band in 21 stops,
+  three for each x. Where a value matched by chance, as 1 and 4 under
+  `scale_x_sqrt()`, the area read those alone and dropped the rest. And
+  every x was written in the scale's units: 2 read as 0.30103 under
+  `scale_x_log10()` and as -2 under `scale_x_reverse()`. The same held for
+  an x given as a column and as an expression, and in each panel of a
+  facet (#450).
 
 ### Base R
 
