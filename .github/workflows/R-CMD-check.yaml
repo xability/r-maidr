@@ -156,6 +156,19 @@ jobs:
       - name: Press Right Arrow on every chart
         run: node .github/scripts/highlight-smoke.mjs smoke
 
+      # A date axis can read a point as a number, as an ISO string in UTC,
+      # or a day early west of Greenwich while the tick is drawn right: the
+      # audit of 2026-12-05 found each of these in maidr's adapters (#448).
+      # The page writes a date as text in the browser, so this reads line,
+      # point, bar and area layers over dates and date-times in a browser
+      # set to America/Chicago and in one set to Asia/Seoul, and checks each
+      # reading against the date and time of the tick the point is drawn at.
+      - name: Render charts over dates and date-times
+        run: Rscript .github/scripts/date-axis-smoke.R dates
+
+      - name: Read the date axes in Chicago and in Seoul
+        run: node .github/scripts/date-axis-smoke.mjs dates
+
       # What `show()` sends to the page under webR: an iframe added to it.
       # There is no webR here; the script is plain JavaScript made from the
       # same document, and this runs it in the browser.
