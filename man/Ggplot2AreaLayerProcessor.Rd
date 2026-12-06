@@ -448,6 +448,14 @@ sorted. A scale's \code{limits} play no part, and a level no row holds
 numbers no group, so the levels are read from those values -- a
 column, or an expression such as \code{factor(wt \%\% 2)} -- and never from
 the scale.
+
+The values are those of the layer, as ggplot2 evaluates them: the
+layer's own fill mapping, else the plot's unless
+\code{inherit.aes = FALSE}, on the data the layer draws
+(\code{Layer$layer_data()}): its own \code{data}, the plot's data passed through
+a \code{data} function, or else the plot's data. Read from the plot's data and mapping, a layer with data
+or a fill of its own named its series after levels it does not draw,
+or named none (#449).
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{Ggplot2AreaLayerProcessor$fill_levels(built)}
