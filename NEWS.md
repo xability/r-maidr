@@ -243,7 +243,7 @@
 * A `levelplot()` whose `ylim` or `xlim` is given high to low, which
   lattice draws reversed, is read in the order it is drawn: its top row
   first and its columns left to right. It was read in the order of the
-  values, so the up arrow moved down a reversed y axis.
+  values, so the up arrow moved down a reversed y axis (#463).
 
 ### pheatmap
 

@@ -43,7 +43,7 @@ reversed_centres <- function(rendered, layer) {
 }
 
 # The exported SVG's y grows upward, so the bottom row has the smallest y.
-expect_drawn_bottom_up_left_right <- function(rendered, layer) {
+expect_drawn_upright <- function(rendered, layer) {
   centres <- reversed_centres(rendered, layer)
   testthat::expect_false(is.unsorted(centres$y[, 1], strictly = TRUE))
   testthat::expect_false(is.unsorted(centres$x[1, ], strictly = TRUE))
@@ -59,7 +59,7 @@ test_that("ylim given high to low is read top row first, y = 1 at the top", {
   cells <- unname(tapply(field$z, list(field$y, field$x), identity))
   # Row y = 1 is drawn at the top, so it is read first.
   testthat::expect_equal(reversed_grid(layer), cells)
-  expect_drawn_bottom_up_left_right(rendered, layer)
+  expect_drawn_upright(rendered, layer)
 })
 
 test_that("xlim given high to low is read right to left in value", {
@@ -71,7 +71,7 @@ test_that("xlim given high to low is read right to left in value", {
   testthat::expect_equal(unlist(layer$data$y), c("3", "2", "1"))
   cells <- unname(tapply(field$z, list(field$y, field$x), identity))
   testthat::expect_equal(reversed_grid(layer), cells[3:1, 4:1])
-  expect_drawn_bottom_up_left_right(rendered, layer)
+  expect_drawn_upright(rendered, layer)
 })
 
 test_that("lattice_limits_reversed reads only numeric limits given high to low", {
