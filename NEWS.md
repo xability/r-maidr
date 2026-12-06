@@ -1529,7 +1529,7 @@
   reversed, is read in the order it is drawn: column 1 of `z` at the top
   under a reversed `ylim`, and its rows right to left in value under a
   reversed `xlim`. It was read as the ordinary way round, so the up arrow
-  moved down; each cell's selector turns with it.
+  moved down; each cell's selector turns with it (#464).
 
 ## Documentation
 
