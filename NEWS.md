@@ -1533,7 +1533,7 @@
   or `lines()` named every line of its plot, one selector each for its one
   series, so beside any other curve maidr.js, which pairs selectors with
   series, outlined nothing. Each now names the polyline drawn through its
-  own points; where none is, the selectors are what they were.
+  own points; where none is, the selectors are what they were (#460).
 
 ## Documentation
 

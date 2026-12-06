@@ -635,6 +635,8 @@ BaseRLineLayerProcessor <- R6::R6Class(
         points <- line_call_points(layer_info)
         if (!is.null(points)) {
           own <- graphics_plot_grobs_through(grob, "lines", group_index, points$x, points$y)
+          # Two calls drawing the same points (a repeated `lines(x, y)`)
+          # both match; the first is taken, and the two draw the same path.
           if (length(own) > 0L) {
             lines_names <- own[1]
           }
