@@ -142,3 +142,32 @@ in_axis_zone <- function(values, built, axis = "x", panel_id = NULL) {
   attr(values, "tzone") <- zone[[1]]
   values
 }
+
+#' Dates and date-times as the text a reader hears, in their axis's zone
+#'
+#' A layer that reads its categories from the data column (a dodged or
+#' stacked bar) turned a date-time into a level with `as.character()`, in
+#' the data's zone and with midnight's time left off, so under
+#' `scale_x_datetime(timezone = "Asia/Tokyo")` a dodged bar at the tick
+#' "09:00" read "2026-01-15" beside a line reading "2026-01-15 09:00:00"
+#' (#456). The values are put in the axis's zone (`in_axis_zone()`) and
+#' written as a line writes them (`time_text()`). The text sorts in time
+#' order, so a level order taken from it is the axis's.
+#'
+#' @param values Values read from the data
+#' @param built Built plot from \code{ggplot2::ggplot_build()}, or NULL
+#' @param axis \code{"x"} or \code{"y"}
+#' @param panel_id Panel index for faceted plots, or NULL for the first
+#' @return Character text for dates and date-times, `values` unchanged
+#'   otherwise
+#' @keywords internal
+#' @noRd
+axis_time_values <- function(values, built, axis = "x", panel_id = NULL) {
+  if (inherits(values, "POSIXlt")) {
+    values <- as.POSIXct(values)
+  }
+  if (!inherits(values, c("Date", "POSIXct"))) {
+    return(values)
+  }
+  time_text(in_axis_zone(values, built, axis, panel_id))
+}

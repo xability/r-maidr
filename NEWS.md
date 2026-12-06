@@ -1086,6 +1086,12 @@
   `scale_y_sqrt()`, and a band of 10 read -10 under `scale_y_reverse()`.
   Each band now reads its own value, as it reads without the scale; a
   `position_fill()` band still reads its share (#457).
+* Dodged and stacked bars and candlesticks over date-times are read in the
+  zone their axis is drawn in, as a bar and a line are. Under
+  `scale_x_datetime(timezone = "Asia/Tokyo")` each read its x in the
+  data's zone, and a dodged or stacked bar also left midnight's time off,
+  writing "2026-01-15" where a line wrote "2026-01-15 00:00:00". The
+  browser check of #448 now reads these layers too (#456).
 
 ### Base R
 
@@ -1549,6 +1555,11 @@
   since 1970. The points keep those numbers, so they are still walked in
   time order, and the axis draws them, in the values' own time zone (see
   ggplot2 above).
+* An `image()` drawn with `ylim` or `xlim` given high to low, which R draws
+  reversed, is read in the order it is drawn: column 1 of `z` at the top
+  under a reversed `ylim`, and its rows right to left in value under a
+  reversed `xlim`. It was read as the ordinary way round, so the up arrow
+  moved down; each cell's selector turns with it (#464).
 
 ## Documentation
 
