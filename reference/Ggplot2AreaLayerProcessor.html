@@ -153,7 +153,7 @@ which is verified to give the same answer as stat = &quot;identity&quot;.
 <meta name="DC.format" content="text/html">
 <meta name="DC.language" content="en">
 <meta name="DC.rights" content="MIT">
-<meta name="DC.date" content="2026-11-13">
+<meta name="DC.date" content="2026-12-05">
 </head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -508,9 +508,15 @@ to give the same rows <code>stat = "identity"</code> produces.</p>
 <p>A layer whose x values cannot be recovered keeps every row rather than
 losing the chart – a noisy reading being better than none – which is
 why this returns the input unchanged rather than empty when the lookup
-fails.</p><div class="section">
+fails.</p>
+<p>The built x is in the scale's transformed space, so the data's values
+are matched there too (<code>source_x_values()</code>).</p><div class="section">
 <h4 id="usage-5">Usage<a class="anchor" aria-label="anchor" href="#usage-5"></a></h4>
-<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">drop_alignment_vertices</span><span class="op">(</span><span class="va">built</span>, <span class="va">layer_data</span><span class="op">)</span></span></code></pre></div><p></p></div>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">drop_alignment_vertices</span><span class="op">(</span></span>
+<span>  <span class="va">built</span>,</span>
+<span>  <span class="va">layer_data</span>,</span>
+<span>  panel_id <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-5">Arguments<a class="anchor" aria-label="anchor" href="#arguments-5"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>built</code></dt>
@@ -518,6 +524,9 @@ fails.</p><div class="section">
 
       <dt><code>layer_data</code></dt>
 <dd><p>This layer's computed rows</p></dd>
+
+      <dt><code>panel_id</code></dt>
+<dd><p>Panel ID for faceted plots (optional)</p></dd>
 
 
 </dl><p></p></div>
@@ -543,13 +552,23 @@ the mapping gives on the data, as ggplot2 evaluates it. Read as "could
 not be read", it kept every vertex <code>StatAlign</code> adds, and a date axis
 wrote those a few minutes either side of a day as that day again.
 Dates and date-times are built as their numbers, so they are matched
-as numbers.</p><div class="section">
+as numbers.</p>
+<p>ggplot2 transforms x before the stat runs, so under <code><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_log10()</a></code>,
+<code><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_sqrt()</a></code> or <code><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_reverse()</a></code> the built x is the transformed
+value. Matched in data units, nothing matched, and the area kept every
+vertex <code>StatAlign</code> adds (#450). The values are put through the panel's
+transformation, the same function on the same values ggplot2 applied,
+so they match exactly. A value the transformation sends out of range,
+as <code>log10(0)</code>, is one ggplot2 drops too.</p><div class="section">
 <h4 id="usage-6">Usage<a class="anchor" aria-label="anchor" href="#usage-6"></a></h4>
-<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">source_x_values</span><span class="op">(</span><span class="va">built</span><span class="op">)</span></span></code></pre></div><p></p></div>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">source_x_values</span><span class="op">(</span><span class="va">built</span>, panel_id <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-6">Arguments<a class="anchor" aria-label="anchor" href="#arguments-6"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>built</code></dt>
 <dd><p>Built plot data</p></dd>
+
+      <dt><code>panel_id</code></dt>
+<dd><p>Panel ID for faceted plots (optional)</p></dd>
 
 
 </dl><p></p></div>
@@ -695,7 +714,10 @@ seconds, and a band over either read those numbers: "t is
 1,767,243,600" where a line over the same column read the date-time.
 A date or date-time is read back through the scale and written as a
 line writes it (<code>time_text()</code>), so a move between the two lands on the
-same x. Any other x is written as it is built (<code>scalar()</code>).</p><div class="section">
+same x. Any other x is written in data units (<code>scalar()</code>): under
+<code><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_log10()</a></code> a band built at 0.30103 is written at 2, as a point
+layer writes it (#158). The area had written the built number, so it
+read a log axis in logarithms and a reversed one in negatives (#450).</p><div class="section">
 <h4 id="usage-12">Usage<a class="anchor" aria-label="anchor" href="#usage-12"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">x_values</span><span class="op">(</span><span class="va">built</span>, <span class="va">x</span>, panel_id <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">

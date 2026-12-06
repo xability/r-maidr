@@ -352,9 +352,16 @@ losing the chart – a noisy reading being better than none – which is why
 this returns the input unchanged rather than empty when the lookup
 fails.
 
+The built x is in the scale's transformed space, so the data's values
+are matched there too (`source_x_values()`).
+
 #### Usage
 
-    Ggplot2AreaLayerProcessor$drop_alignment_vertices(built, layer_data)
+    Ggplot2AreaLayerProcessor$drop_alignment_vertices(
+      built,
+      layer_data,
+      panel_id = NULL
+    )
 
 #### Arguments
 
@@ -365,6 +372,10 @@ fails.
 - `layer_data`:
 
   This layer's computed rows
+
+- `panel_id`:
+
+  Panel ID for faceted plots (optional)
 
 #### Returns
 
@@ -391,15 +402,31 @@ be read", it kept every vertex `StatAlign` adds, and a date axis wrote
 those a few minutes either side of a day as that day again. Dates and
 date-times are built as their numbers, so they are matched as numbers.
 
+ggplot2 transforms x before the stat runs, so under
+[`scale_x_log10()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html),
+[`scale_x_sqrt()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html)
+or
+[`scale_x_reverse()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html)
+the built x is the transformed value. Matched in data units, nothing
+matched, and the area kept every vertex `StatAlign` adds (#450). The
+values are put through the panel's transformation, the same function on
+the same values ggplot2 applied, so they match exactly. A value the
+transformation sends out of range, as `log10(0)`, is one ggplot2 drops
+too.
+
 #### Usage
 
-    Ggplot2AreaLayerProcessor$source_x_values(built)
+    Ggplot2AreaLayerProcessor$source_x_values(built, panel_id = NULL)
 
 #### Arguments
 
 - `built`:
 
   Built plot data
+
+- `panel_id`:
+
+  Panel ID for faceted plots (optional)
 
 #### Returns
 
@@ -556,7 +583,11 @@ seconds, and a band over either read those numbers: "t is 1,767,243,600"
 where a line over the same column read the date-time. A date or
 date-time is read back through the scale and written as a line writes it
 (`time_text()`), so a move between the two lands on the same x. Any
-other x is written as it is built (`scalar()`).
+other x is written in data units (`scalar()`): under
+[`scale_x_log10()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html)
+a band built at 0.30103 is written at 2, as a point layer writes it
+(#158). The area had written the built number, so it read a log axis in
+logarithms and a reversed one in negatives (#450).
 
 #### Usage
 
