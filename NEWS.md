@@ -1062,6 +1062,13 @@
   00:00:00", the time in the data's zone; a line, point or area over the
   same column read "2026-01-15 09:00:00". The bar now writes its date-time
   in the scale's zone, as the others do (#448).
+* An area under a transformed y scale reads each band in data units.
+  ggplot2 transforms y before it stacks, so a band's height is in the
+  scale's units, and the area wrote it as built: a band of 100 read 2 under
+  `scale_y_log10()`, a band of 0.1 read -1, a band of 16 read 4 under
+  `scale_y_sqrt()`, and a band of 10 read -10 under `scale_y_reverse()`.
+  Each band now reads its own value, as it reads without the scale; a
+  `position_fill()` band still reads its share (#457).
 
 ### Base R
 
