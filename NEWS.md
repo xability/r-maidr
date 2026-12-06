@@ -1073,11 +1073,19 @@
   in the order its scale draws it, and where the tiles are not drawn in the
   order maidr.js pairs one selector's rects with the cells in -- a reversed
   axis, or tiles drawn from data of their own -- each cell is named by its
-  own tile, as a binned heatmap's are.
+  own tile, as a binned heatmap's are (#461).
 * A heatmap under `coord_flip()` is read as it is drawn, its x up the side
   and its y along the bottom. It was read as the data lies, so the right
   arrow moved up a tile and the up arrow right, and each axis was titled by
-  the aesthetic drawn along the other.
+  the aesthetic drawn along the other (#462).
+
+* An area under a transformed y scale reads each band in data units.
+  ggplot2 transforms y before it stacks, so a band's height is in the
+  scale's units, and the area wrote it as built: a band of 100 read 2 under
+  `scale_y_log10()`, a band of 0.1 read -1, a band of 16 read 4 under
+  `scale_y_sqrt()`, and a band of 10 read -10 under `scale_y_reverse()`.
+  Each band now reads its own value, as it reads without the scale; a
+  `position_fill()` band still reads its share (#457).
 
 ### Base R
 

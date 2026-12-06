@@ -997,7 +997,7 @@ heat_drawn_cells <- function(built_data, built_x, built_y, x_values, y_values,
   rows_of[cbind(row[hit], col[hit])] <- rect[hit]
 
   paired <- sum(drawn) == length(rows_of) && !anyNA(rows_of) &&
-    identical(as.vector(rows_of), seq_len(length(rows_of)))
+    identical(as.vector(rows_of), seq_along(rows_of))
   if (keep_single && paired) {
     return(NULL)
   }
