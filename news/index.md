@@ -971,11 +971,13 @@
   of Regions A to D opened on Region C. A panel is now found where
   ggplot2 draws it
   ([\#405](https://github.com/xability/r-maidr/issues/405)).
+
 - A facet subplot is named as its strips name it, through the facet’s
   labeller: `labeller(vs = c("0" = "V-engine", "1" = "Straight"))` names
   it “V-engine” where it was “0”, and `label_both` “cyl: 4”. A
   `label_parsed` label is read as written, “alpha^2”
   ([\#405](https://github.com/xability/r-maidr/issues/405)).
+
 - A line whose x breaks the author named, as
   `scale_x_continuous(breaks = 1:12, labels = month.abb)` names them, is
   read by those names when every point sits on one: “Month is Feb” where
@@ -985,6 +987,7 @@
   [`scales::label_dollar()`](https://scales.r-lib.org/reference/dollar_format.html),
   still leave the numbers to the axis’s format, and a line with a point
   between named breaks keeps its numbers.
+
 - The `d` key opens the chart description, and `L` then `T` says the
   title, on a box plot, violin plot, heat map, scatter plot, smooth,
   volcano plot and gantt chart. Their layers carried an empty object,
@@ -994,6 +997,7 @@
   text and the arrows were refused until they pressed Escape. A layer
   title is now written as one string or left out, and a layer without
   one is read under the chart’s title.
+
 - A heat map’s values are named by its legend’s title, as the groups of
   a stacked or dodged bar chart are. With `labs(fill = "Correlation")`
   the legend said Correlation while a cell was announced as “value is
@@ -1001,6 +1005,7 @@
   axis said “value”. Without `labs(fill = )` the value is still named
   after that column, or “count” for
   [`geom_bin_2d()`](https://ggplot2.tidyverse.org/reference/geom_bin_2d.html).
+
 - A scatter plot coloured by group, `aes(colour = group)`, is read as
   one layer per group, as a grouped lattice
   [`xyplot()`](https://rdrr.io/pkg/lattice/man/xyplot.html) is. It was
@@ -1013,6 +1018,7 @@
   highlighted through its own points. A colour mapped to a continuous
   value is not a group, and a faceted scatter is still read whole
   ([\#413](https://github.com/xability/r-maidr/issues/413)).
+
 - A layer that maps x or y in its own
   [`aes()`](https://ggplot2.tidyverse.org/reference/aes.html) is read
   under the axis title,
@@ -1040,6 +1046,7 @@
   are named by the axis title when they plot different things, rather
   than after the first of them
   ([\#349](https://github.com/xability/r-maidr/issues/349)).
+
 - A point layer follows the same rule. It was always read under the axis
   title, so the points of
   `geom_col(aes(y = sales)) + geom_point(aes(y = target))` were
@@ -1059,6 +1066,7 @@
   nudged by hand – `as.numeric(term) + 0.1`, or `factor(cyl)` beside
   `cyl` – is still that category
   ([\#349](https://github.com/xability/r-maidr/issues/349)).
+
 - A bar drawn as a stack of rows is read as one bar, its value the sum
   of the rows.
   `ggplot(mtcars, aes(factor(cyl), mpg)) + geom_bar(stat = "identity")`
@@ -1072,6 +1080,7 @@
   naming the segments matched more rects than there are bars and
   highlighted nothing
   ([\#404](https://github.com/xability/r-maidr/issues/404)).
+
 - A ‘patchwork’ composition is titled, subtitled and captioned by
   [`plot_annotation()`](https://patchwork.data-imaginist.com/reference/plot_annotation.html),
   as patchwork draws it, or else titled by the title all of its plots
@@ -1081,6 +1090,7 @@
   name and its description, and a title set with
   [`plot_annotation()`](https://patchwork.data-imaginist.com/reference/plot_annotation.html)
   was not read. Each plot is still read under its own title.
+
 - A legend titled by its scale’s name, as
   `scale_fill_gradient(name = "Correlation")` or
   `scale_fill_viridis_c("Correlation")` titles it, now titles the values
@@ -1092,6 +1102,7 @@
   fill mapped is no longer given a fill title by a scale or
   [`labs()`](https://ggplot2.tidyverse.org/reference/labs.html) set for
   one.
+
 - A scatter plot’s points on breaks the author named, as
   `scale_x_continuous(breaks = 1:12, labels = month.abb)` names them,
   are read by those names on either axis, as a line’s points already are
@@ -1104,6 +1115,7 @@
   [`coord_flip()`](https://ggplot2.tidyverse.org/reference/coord_flip.html)
   is read by each axis’s own names too: a flipped line’s points were
   read by their numbers.
+
 - A heatmap whose fill is an expression of its data, as
   `aes(fill = score * 2)` or `log(score)`, is read with the values
   ggplot2 draws it from, in
@@ -1120,30 +1132,35 @@
   “attempt to set an attribute on NULL”. The layer’s values are now
   evaluated as ggplot2 evaluates them, in the layer’s data and under its
   mapping.
+
 - A heatmap whose fill is not mapped, as `geom_tile(fill = "steelblue")`
   or a bare
   [`geom_raster()`](https://ggplot2.tidyverse.org/reference/geom_tile.html),
   is read with no values. Its tiles are all drawn in one colour, but the
   data’s third column was read as their values, and announced under that
   column’s name.
+
 - A heatmap filled by categories is read by the numbers its legend
   shows, as `factor(score * 10)` shows 10, 20 and 30, and as missing
   where its legend shows names, as `fill = grade` shows “High” and
   “Low”. A factor’s tiles were read as its level codes, 1, 2 and 3,
   which its legend does not show, and a column of names as missing, with
   a coercion warning.
+
 - A scatter plot flipped with
   [`coord_flip()`](https://ggplot2.tidyverse.org/reference/coord_flip.html)
   names each point by its category. The names were read from the axis
   drawn where the scale is not:
   `aes(group, value) + geom_point() + coord_flip()` read the values 1, 2
   and 3 as “a”, “b” and “c”, and the groups by their positions.
+
 - A scatter plot coloured by a number, as `aes(colour = depth)` colours
   it, is read with each point’s colour value under the legend’s title,
   and the value sets the point’s intensity in sonification. The value
   was carried only as text, in a field maidr.js does not read, so a
   reader heard nothing of the colour bar, and the legend had no title in
   the reading.
+
 - A heatmap whose x and y are not its data’s first two columns is drawn
   and highlighted as written. maidr reorders a heatmap’s rows before
   drawing, making its x and y factors, and took them to be the first two
@@ -1159,9 +1176,11 @@
   keeps its numbers and is drawn: made factors, its first two columns
   stopped [`save_html()`](https://r.maidr.ai/reference/save_html.md)
   with “Discrete value supplied to a continuous scale”.
+
 - A heatmap on a continuous x or y scale is read by the value each tile
   is drawn at. maidr matched tiles to cells by a level’s index, so a
   heatmap at x = 10 and 20 was read as missing in every cell.
+
 - A heatmap whose grid its stat computes, as
   [`stat_summary_2d()`](https://ggplot2.tidyverse.org/reference/stat_summary_2d.html)
   and `stat_density_2d(geom = "raster", contour = FALSE)` compute one,
@@ -1179,6 +1198,7 @@
   tiles. A computed grid whose stat colours nothing, as
   `stat_summary_2d(fill = "steelblue")`, is read under no title rather
   than under the one its stat would give a legend.
+
 - A legend titled by its guide, as
   `guides(fill = guide_colourbar(title = "Correlation"))` or a scale’s
   `guide = guide_legend(title = "Kind")` titles it, now titles the
@@ -1192,6 +1212,7 @@
   [`show()`](https://r.maidr.ai/reference/show.md) and
   [`save_html()`](https://r.maidr.ai/reference/save_html.md) with
   “cannot coerce type ‘closure’ to vector of type ‘character’”.
+
 - An axis titled by its scale’s name, as `scale_x_continuous("Month")`
   titles it, is read under that name in scatter plots, lines, smooths,
   bars, histograms and box plots, in each facet panel and each plot of a
@@ -1202,6 +1223,7 @@
   `labs(x = "Old")` where the scale’s name replaces it on the chart. A
   name given as a function, as ggplot2 3.5 and later allow with
   `scale_x_continuous(toupper)`, is read as the title it returns.
+
 - A legend titled in plotmath is read by its title as it is written:
   `labs(fill = quote(alpha^2))` as “alpha^2”, and
   `scale_fill_gradient(name = bquote(Delta ~ .(n) ~ m))` as “Delta ~ 2 ~
@@ -1212,6 +1234,7 @@
   and an [`expression()`](https://rdrr.io/r/base/expression.html) of
   two. An [`expression()`](https://rdrr.io/r/base/expression.html) of
   one, and a guide’s plotmath title, were already read as written.
+
 - A heatmap filled by categories is read by the names its legend shows:
   `aes(fill = grade)` is read “grade is low”, “grade is high”, where
   every tile was read “grade is missing”. Each cell holds its category’s
@@ -1224,6 +1247,7 @@
   read as missing. The description’s “Min value” and “Max value” still
   read the first and last places, 1 and the number of categories:
   maidr.js states those two without the axis’s format.
+
 - A chart whose axes or title are written in plotmath is read, with each
   title as it is written: `labs(x = expression(x^2))` as “x^2”, and
   `labs(title = quote(alpha^2))` as “alpha^2”, in every kind of layer,
@@ -1245,6 +1269,7 @@
   title given in plotmath was dropped for
   [`labs()`](https://ggplot2.tidyverse.org/reference/labs.html) or the
   mapped column.
+
 - A histogram over dates or times is read by the dates and times it
   bins.
   [`geom_histogram()`](https://ggplot2.tidyverse.org/reference/geom_histogram.html)
@@ -1263,6 +1288,7 @@
   maidr.js that reads that (xability/maidr#1695) reads the bin width as
   a span of time, “constant 1 week”; maidr.js 4.17.0 still reads it as a
   number, “constant 7”.
+
 - A stacked, filled or counted bar chart, or a stacked area chart,
   grouped by an expression of the data, as
   `aes(fill = factor(wt %% 2))`, is read, each group by the name its
@@ -1275,10 +1301,12 @@
   group’s bar; its rects are now drawn in the order its groups are read.
   A mapping that names a column, as `fill = group` or
   `fill = factor(cyl)`, is read as before.
+
 - A stacked area chart names each band by the level it is drawn in.
   ggplot2 numbers the bands by the levels the data holds, and a factor
   level no row held named the band after it: of levels a, b and c with
   no row of b, the c band was read as “b”.
+
 - A date-time at midnight is read with its time. A line, step, point or
   bar layer over `POSIXct` read its midnight point as “t is 2026-01-01”
   beside “t is 2026-01-01 01:00:00”, in the data table too, and a series
@@ -1289,6 +1317,7 @@
   its own time zone, in each layer alike, so a move between layers still
   finds the same x. A candlestick chart’s date-times keep their time
   too. A `Date` is still read as a date.
+
 - A scatter over dates or date-times is read in time order.
   [`geom_point()`](https://ggplot2.tidyverse.org/reference/geom_point.html)
   over a `Date` or `POSIXct` sent its x as text, where maidr.js reads a
@@ -1303,6 +1332,7 @@
   still stated in those numbers, and a move from the points to a line
   over the same column does not land on the same x: maidr.js states the
   range without the format, and matches no number to a line’s text.
+
 - An area over dates or date-times is read by them.
   [`geom_area()`](https://ggplot2.tidyverse.org/reference/geom_ribbon.html)
   read a band over `POSIXct` as “t is 1,767,243,600”, the seconds since
@@ -1317,6 +1347,7 @@
   read the vertices ggplot2 adds to align the bands of a stack, a few
   minutes either side of each day as stops of their own: three stops a
   day under one date, with totals that counted them.
+
 - An area under a transformed x scale, as
   [`scale_x_log10()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html),
   [`scale_x_sqrt()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html)
@@ -1338,6 +1369,7 @@
   The same held for an x given as a column and as an expression, and in
   each panel of a facet
   ([\#450](https://github.com/xability/r-maidr/issues/450)).
+
 - A stacked area layer with its own `data` or `aes(fill = )` names its
   bands by the levels it draws. The levels were read from the plot’s
   data and fill mapping, so a layer with data of its own read its bands
@@ -1347,6 +1379,7 @@
   layer’s mapping, then the plot’s unless `inherit.aes = FALSE`, on the
   data the layer draws
   ([\#449](https://github.com/xability/r-maidr/issues/449)).
+
 - A bar over date-times drawn in another time zone is read in that zone.
   Under `scale_x_datetime(timezone = "Asia/Tokyo")`,
   [`geom_col()`](https://ggplot2.tidyverse.org/reference/geom_bar.html)
@@ -1355,6 +1388,24 @@
   area over the same column read “2026-01-15 09:00:00”. The bar now
   writes its date-time in the scale’s zone, as the others do
   ([\#448](https://github.com/xability/r-maidr/issues/448)).
+
+- A heatmap is read in the order it is drawn. Its rows were read in the
+  order of the y values, which is the drawn order only on an axis drawn
+  the ordinary way round: under `scale_y_discrete(limits = rev)` the top
+  row was read as the bottom one, so the up arrow moved down, and under
+  [`scale_x_reverse()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html)
+  the columns ran right to left. Under
+  [`scale_y_reverse()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html)
+  every cell was read as missing, and under
+  [`scale_y_log10()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html)
+  most were: a tile is drawn at the transformed value, which was matched
+  against the untransformed ones. Each axis is now read in the order its
+  scale draws it, and where the tiles are not drawn in the order
+  maidr.js pairs one selector’s rects with the cells in – a reversed
+  axis, or tiles drawn from data of their own – each cell is named by
+  its own tile, as a binned heatmap’s are
+  ([\#461](https://github.com/xability/r-maidr/issues/461)).
+
 - An area under a transformed y scale reads each band in data units.
   ggplot2 transforms y before it stacks, so a band’s height is in the
   scale’s units, and the area wrote it as built: a band of 100 read 2
@@ -1368,6 +1419,7 @@
   [`position_fill()`](https://ggplot2.tidyverse.org/reference/position_stack.html)
   band still reads its share
   ([\#457](https://github.com/xability/r-maidr/issues/457)).
+
 - Dodged and stacked bars and candlesticks over date-times are read in
   the zone their axis is drawn in, as a bar and a line are. Under
   `scale_x_datetime(timezone = "Asia/Tokyo")` each read its x in the
@@ -2020,6 +2072,13 @@
   seconds since 1970. The points keep those numbers, so they are still
   walked in time order, and the axis draws them, in the values’ own time
   zone (see ggplot2 above).
+- An [`image()`](https://r.maidr.ai/reference/base-r-wrappers.md) drawn
+  with `ylim` or `xlim` given high to low, which R draws reversed, is
+  read in the order it is drawn: column 1 of `z` at the top under a
+  reversed `ylim`, and its rows right to left in value under a reversed
+  `xlim`. It was read as the ordinary way round, so the up arrow moved
+  down; each cell’s selector turns with it
+  ([\#464](https://github.com/xability/r-maidr/issues/464)).
 
 ### Documentation
 
