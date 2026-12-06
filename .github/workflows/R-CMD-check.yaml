@@ -192,3 +192,16 @@ jobs:
 
       - name: Use the charts of every Quarto page from the keyboard
         run: node .github/scripts/quarto-smoke.mjs quarto
+
+      # The percentile band example is the one chart of its kind the package
+      # ships, and it needs ggdist, which a machine without it cannot render,
+      # so no one had used it from the keyboard (#451). This renders the
+      # example as it is written, beside the median and bounds ggdist built
+      # for it, and uses the page: every quantile at the first x, every x,
+      # Page Up and Page Down, D, B, T, S and R. Each reading is checked
+      # against what was drawn.
+      - name: Render the percentile band example
+        run: Rscript .github/scripts/percentile-band-smoke.R percentile-band
+
+      - name: Use the percentile band example from the keyboard
+        run: node .github/scripts/percentile-band-smoke.mjs percentile-band
