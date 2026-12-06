@@ -240,6 +240,10 @@
   where "6" said nothing of what was counted; a key with no title, as
   `auto.key = TRUE` draws, names a layer by its entry alone, as before
   (#413).
+* A `levelplot()` whose `ylim` or `xlim` is given high to low, which
+  lattice draws reversed, is read in the order it is drawn: its top row
+  first and its columns left to right. It was read in the order of the
+  values, so the up arrow moved down a reversed y axis (#463).
 
 ### pheatmap
 
@@ -1062,9 +1066,55 @@
   00:00:00", the time in the data's zone; a line, point or area over the
   same column read "2026-01-15 09:00:00". The bar now writes its date-time
   in the scale's zone, as the others do (#448).
+* A heatmap is read in the order it is drawn. Its rows were read in the
+  order of the y values, which is the drawn order only on an axis drawn
+  the ordinary way round: under `scale_y_discrete(limits = rev)` the top
+  row was read as the bottom one, so the up arrow moved down, and under
+  `scale_x_reverse()` the columns ran right to left. Under
+  `scale_y_reverse()` every cell was read as missing, and under
+  `scale_y_log10()` most were: a tile is drawn at the transformed value,
+  which was matched against the untransformed ones. Each axis is now read
+  in the order its scale draws it, and where the tiles are not drawn in the
+  order maidr.js pairs one selector's rects with the cells in -- a reversed
+  axis, or tiles drawn from data of their own -- each cell is named by its
+  own tile, as a binned heatmap's are (#461).
+* A heatmap under `coord_flip()` is read as it is drawn, its x up the side
+  and its y along the bottom. It was read as the data lies, so the right
+  arrow moved up a tile and the up arrow right, and each axis was titled by
+  the aesthetic drawn along the other (#462).
+
+* An area under a transformed y scale reads each band in data units.
+  ggplot2 transforms y before it stacks, so a band's height is in the
+  scale's units, and the area wrote it as built: a band of 100 read 2 under
+  `scale_y_log10()`, a band of 0.1 read -1, a band of 16 read 4 under
+  `scale_y_sqrt()`, and a band of 10 read -10 under `scale_y_reverse()`.
+  Each band now reads its own value, as it reads without the scale; a
+  `position_fill()` band still reads its share (#457).
+* A stacked area under a y scale that does not add warns that its top is
+  not drawn at its total. ggplot2 stacks the bands after transforming
+  them, so under `scale_y_log10()` bands of 10 and 100 are drawn up to
+  1000, their product, while MAIDR announces their sum, 110, as the total.
+  The sum stays the announced total, and the warning, of class
+  `maidr_nonadditive_stack`, names `coord_transform(y = ...)`, which stacks
+  in data units. Scales that add, such as `scale_y_reverse()`, do not warn
+  (#467).
+* Dodged and stacked bars and candlesticks over date-times are read in the
+  zone their axis is drawn in, as a bar and a line are. Under
+  `scale_x_datetime(timezone = "Asia/Tokyo")` each read its x in the
+  data's zone, and a dodged or stacked bar also left midnight's time off,
+  writing "2026-01-15" where a line wrote "2026-01-15 00:00:00". The
+  browser check of #448 now reads these layers too (#456).
 
 ### Base R
 
+* Each `abline()` on a Base R plot is outlined by its own line. A layer
+  drawn by `abline()` or `qqline()` named every line `abline()` drew on its
+  plot, one selector each for its one series, so beside a second
+  `abline()`, beside a `qqline()`, or with both `h` and `v` given, maidr.js,
+  which pairs selectors with series, outlined none of them. Each now names
+  the line it reads: the `h` or `v` values it was given, or the line
+  through its two endpoints. Where no line drawn matches, the selectors
+  are what they were (#465).
 * A `vioplot()` violin's curve is read as the density it is. Each point's
   `sm.density()` estimate was sent as `width`, the field the ggplot2 and
   matplotlib violins fill with the width a violin is drawn at, and a
@@ -1540,6 +1590,11 @@
   series, so beside any other curve maidr.js, which pairs selectors with
   series, outlined nothing. Each now names the polyline drawn through its
   own points; where none is, the selectors are what they were (#460).
+* An `image()` drawn with `ylim` or `xlim` given high to low, which R draws
+  reversed, is read in the order it is drawn: column 1 of `z` at the top
+  under a reversed `ylim`, and its rows right to left in value under a
+  reversed `xlim`. It was read as the ordinary way round, so the up arrow
+  moved down; each cell's selector turns with it (#464).
 
 ## Documentation
 

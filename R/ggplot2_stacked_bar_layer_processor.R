@@ -242,7 +242,13 @@ Ggplot2StackedBarProcessor <- R6::R6Class(
           as.character(original_data[[fill_col]]),
           built_data_layer$fill
         )
-        x_values <- original_data[[x_col]]
+        # A date-time category is written in the zone its axis is drawn in,
+        # as a line writes it (#456).
+        x_values <- axis_time_values(
+          original_data[[x_col]], built,
+          if (self$is_flipped_layer(built)) "y" else "x",
+          panel_id
+        )
         fill_values <- original_data[[fill_col]]
 
         # Every series gets one entry per x category, in the layer's x order,

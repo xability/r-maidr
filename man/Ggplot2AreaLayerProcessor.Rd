@@ -56,6 +56,7 @@ which is verified to give the same answer as \code{stat = "identity"}.
 \subsection{Public methods}{
   \itemize{
     \item \href{#method-Ggplot2AreaLayerProcessor-process}{\code{Ggplot2AreaLayerProcessor$process()}}
+    \item \href{#method-Ggplot2AreaLayerProcessor-warn_nonadditive_stack}{\code{Ggplot2AreaLayerProcessor$warn_nonadditive_stack()}}
     \item \href{#method-Ggplot2AreaLayerProcessor-generate_selectors}{\code{Ggplot2AreaLayerProcessor$generate_selectors()}}
     \item \href{#method-Ggplot2AreaLayerProcessor-band_polygon_names}{\code{Ggplot2AreaLayerProcessor$band_polygon_names()}}
     \item \href{#method-Ggplot2AreaLayerProcessor-resolve_area_type}{\code{Ggplot2AreaLayerProcessor$resolve_area_type()}}
@@ -68,6 +69,8 @@ which is verified to give the same answer as \code{stat = "identity"}.
     \item \href{#method-Ggplot2AreaLayerProcessor-attach_fill_axis}{\code{Ggplot2AreaLayerProcessor$attach_fill_axis()}}
     \item \href{#method-Ggplot2AreaLayerProcessor-mapped_column}{\code{Ggplot2AreaLayerProcessor$mapped_column()}}
     \item \href{#method-Ggplot2AreaLayerProcessor-x_values}{\code{Ggplot2AreaLayerProcessor$x_values()}}
+    \item \href{#method-Ggplot2AreaLayerProcessor-y_values}{\code{Ggplot2AreaLayerProcessor$y_values()}}
+    \item \href{#method-Ggplot2AreaLayerProcessor-is_filled}{\code{Ggplot2AreaLayerProcessor$is_filled()}}
     \item \href{#method-Ggplot2AreaLayerProcessor-scalar}{\code{Ggplot2AreaLayerProcessor$scalar()}}
     \item \href{#method-Ggplot2AreaLayerProcessor-clone}{\code{Ggplot2AreaLayerProcessor$clone()}}
   }
@@ -155,6 +158,37 @@ which is verified to give the same answer as \code{stat = "identity"}.
   }
   \subsection{Returns}{
     List with data, axes and type
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-Ggplot2AreaLayerProcessor-warn_nonadditive_stack"></a>}}
+\if{latex}{\out{\hypertarget{method-Ggplot2AreaLayerProcessor-warn_nonadditive_stack}{}}}
+\subsection{\code{Ggplot2AreaLayerProcessor$warn_nonadditive_stack()}}{
+  Warn when a stack's drawn top is not the sum of its bands.
+
+ggplot2 stacks bands after the y scale transforms them. Under
+\code{scale_y_log10()}, bands of 10 and 100 stack as 1 + 2 = 3, so the top
+is drawn at 1000, their product. MAIDR computes the total itself and
+announces the sum, 110, which is the data's total. The warning tells
+the author that the drawing and the total differ, and names
+\code{coord_transform()}, which stacks in data units. A scale that adds,
+such as \code{scale_y_reverse()}, does not warn.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{Ggplot2AreaLayerProcessor$warn_nonadditive_stack(built, panel_id = NULL)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{built}}{Built plot data}
+      \item{\code{panel_id}}{Panel ID for faceted plots (optional)}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    NULL, invisibly
   }
 }
 
@@ -393,7 +427,8 @@ or NULL when the axis could not be read at all
   The band's own height at one row.
 
 Falls back to \code{y} when the edges are absent, since an unstacked layer
-whose baseline is the axis draws a band of exactly that height.
+whose baseline is the axis draws a band of exactly that height. The
+height is in the scale's units; \code{y_values()} returns it to data units.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{Ggplot2AreaLayerProcessor$band_height(rows, i)}
@@ -408,7 +443,7 @@ whose baseline is the axis draws a band of exactly that height.
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    The series' value at that row
+    The series' value at that row, in the scale's units
   }
 }
 
@@ -557,6 +592,64 @@ read a log axis in logarithms and a reversed one in negatives (#450).
   }
   \subsection{Returns}{
     A list with one x per value
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-Ggplot2AreaLayerProcessor-y_values"></a>}}
+\if{latex}{\out{\hypertarget{method-Ggplot2AreaLayerProcessor-y_values}{}}}
+\subsection{\code{Ggplot2AreaLayerProcessor$y_values()}}{
+  Put each band's height into data units.
+
+ggplot2 transforms y before the stat and stacks after it, so a band's
+height in the built data is the transformed value: \code{log10(100) = 2}
+under \code{scale_y_log10()}, and \code{-y} under \code{scale_y_reverse()}. The
+panel's inverse returns it to the value the band was drawn from. The
+area had written the height as built, so a band of 100 read 2 on a log
+axis (#457). A date or date-time y has no value to restore, since a
+height of 3 days is not the date 3 days after the epoch, so it keeps
+the height.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{Ggplot2AreaLayerProcessor$y_values(built, heights, panel_id = NULL)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{built}}{Built plot data}
+      \item{\code{heights}}{The bands' heights, in the scale's units}
+      \item{\code{panel_id}}{Panel ID for faceted plots (optional)}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    A numeric vector of values, one per height
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-Ggplot2AreaLayerProcessor-is_filled"></a>}}
+\if{latex}{\out{\hypertarget{method-Ggplot2AreaLayerProcessor-is_filled}{}}}
+\subsection{\code{Ggplot2AreaLayerProcessor$is_filled()}}{
+  Whether the layer is stacked to proportions.
+
+A \code{position_fill()} band is a share of its stack, which has no data
+units to restore, so its height is written as built.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{Ggplot2AreaLayerProcessor$is_filled(built)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{built}}{Built plot data}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    TRUE when the layer's position is \code{PositionFill}
   }
 }
 

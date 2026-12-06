@@ -74,14 +74,50 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
 
       axes <- self$extract_layer_axes(plot, layout)
       axes <- self$attach_fill_axis(plot, built, axes, panel_id)
+      type <- self$resolve_area_type(plot, series)
+      if (identical(type, "stacked_area")) {
+        self$warn_nonadditive_stack(built, panel_id)
+      }
 
       list(
         data = series,
         selectors = self$generate_selectors(plot, gt, panel_ctx, length(series)),
         title = if (!is.null(layout$title)) layout$title else "",
         axes = axes,
-        type = self$resolve_area_type(plot, series)
+        type = type
       )
+    },
+
+    #' @description Warn when a stack's drawn top is not the sum of its bands.
+    #'
+    #' ggplot2 stacks bands after the y scale transforms them. Under
+    #' `scale_y_log10()`, bands of 10 and 100 stack as 1 + 2 = 3, so the top
+    #' is drawn at 1000, their product. MAIDR computes the total itself and
+    #' announces the sum, 110, which is the data's total. The warning tells
+    #' the author that the drawing and the total differ, and names
+    #' `coord_transform()`, which stacks in data units. A scale that adds,
+    #' such as `scale_y_reverse()`, does not warn.
+    #'
+    #' @param built Built plot data
+    #' @param panel_id Panel ID for faceted plots (optional)
+    #' @return NULL, invisibly
+    warn_nonadditive_stack = function(built, panel_id = NULL) {
+      transformation <- panel_transformation(built, "y", panel_id)
+      if (!transformation_adds(transformation)) {
+        name <- transformation$name
+        named <- if (is.character(name) && length(name) == 1L) paste0(" (", name, ")") else ""
+        rlang::warn(
+          paste0(
+            "A stacked area is drawn under a y scale that does not add", named,
+            ": ggplot2 stacks the bands after transforming them, so the top of ",
+            "the stack is not drawn at their total. MAIDR reads each band's value ",
+            "and their sum. Use `coord_transform(y = ...)` instead of the scale ",
+            "to draw the stack at its total."
+          ),
+          class = "maidr_nonadditive_stack"
+        )
+      }
+      invisible(NULL)
     },
 
     #' @description One selector per band, so navigation highlights a band.
@@ -216,6 +252,7 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
       group_col <- if ("group" %in% names(rows)) "group" else NULL
       groups <- if (is.null(group_col)) rep(1L, nrow(rows)) else rows[[group_col]]
       labels <- self$resolve_series_labels(built, rows, panel_id)
+      filled <- self$is_filled(built)
 
       series <- list()
       for (key in unique(groups)) {
@@ -223,13 +260,19 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
         subset <- subset[order(subset$x), , drop = FALSE]
         label <- labels[[as.character(key)]]
         xs <- self$x_values(built, subset$x, panel_id)
+        # The band's height, not its top edge, in data units.
+        heights <- vapply(
+          seq_len(nrow(subset)),
+          function(i) self$band_height(subset, i),
+          numeric(1)
+        )
+        ys <- if (filled) heights else self$y_values(built, heights, panel_id)
 
         points <- vector("list", nrow(subset))
         for (i in seq_len(nrow(subset))) {
           point <- list(
             x = xs[[i]],
-            # The band's height, not its top edge.
-            y = self$band_height(subset, i)
+            y = ys[[i]]
           )
           if (!is.null(label) && nzchar(label)) {
             point$z <- label
@@ -392,11 +435,12 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
     #' @description The band's own height at one row.
     #'
     #' Falls back to `y` when the edges are absent, since an unstacked layer
-    #' whose baseline is the axis draws a band of exactly that height.
+    #' whose baseline is the axis draws a band of exactly that height. The
+    #' height is in the scale's units; `y_values()` returns it to data units.
     #'
     #' @param rows The rows of one series
     #' @param i Which row
-    #' @return The series' value at that row
+    #' @return The series' value at that row, in the scale's units
     band_height = function(rows, i) {
       has_edges <- all(c("ymin", "ymax") %in% names(rows))
       if (has_edges && is.finite(rows$ymin[i]) && is.finite(rows$ymax[i])) {
@@ -541,6 +585,41 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
         return(as.list(time_text(values)))
       }
       lapply(values, self$scalar)
+    },
+
+    #' @description Put each band's height into data units.
+    #'
+    #' ggplot2 transforms y before the stat and stacks after it, so a band's
+    #' height in the built data is the transformed value: `log10(100) = 2`
+    #' under `scale_y_log10()`, and `-y` under `scale_y_reverse()`. The
+    #' panel's inverse returns it to the value the band was drawn from. The
+    #' area had written the height as built, so a band of 100 read 2 on a log
+    #' axis (#457). A date or date-time y has no value to restore, since a
+    #' height of 3 days is not the date 3 days after the epoch, so it keeps
+    #' the height.
+    #'
+    #' @param built Built plot data
+    #' @param heights The bands' heights, in the scale's units
+    #' @param panel_id Panel ID for faceted plots (optional)
+    #' @return A numeric vector of values, one per height
+    y_values = function(built, heights, panel_id = NULL) {
+      restored <- untransform_positions(heights, built, "y", panel_id)
+      if (!is.numeric(restored) || inherits(restored, c("Date", "POSIXt", "difftime"))) {
+        return(heights)
+      }
+      as.numeric(restored)
+    },
+
+    #' @description Whether the layer is stacked to proportions.
+    #'
+    #' A `position_fill()` band is a share of its stack, which has no data
+    #' units to restore, so its height is written as built.
+    #'
+    #' @param built Built plot data
+    #' @return TRUE when the layer's position is `PositionFill`
+    is_filled = function(built) {
+      layer <- self$get_own_layer(built$plot)
+      !is.null(layer) && inherits(layer$position, "PositionFill")
     },
 
     #' @description Convert one coordinate to a JSON-safe scalar.

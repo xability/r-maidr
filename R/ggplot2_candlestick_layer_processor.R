@@ -105,8 +105,11 @@ Ggplot2CandlestickProcessor <- R6::R6Class(
       n <- nrow(original)
       data_points <- vector("list", n)
 
+      # A date-time is written in the zone its axis is drawn in (#456).
+      x_all <- if (!is.null(x_col)) in_axis_zone(original[[x_col]], built, "x") else NULL
+
       for (i in seq_len(n)) {
-        x_raw <- if (!is.null(x_col)) original[[x_col]][i] else i
+        x_raw <- if (!is.null(x_all)) x_all[i] else i
         open_v  <- as.numeric(original[[open_col]][i])
         high_v  <- as.numeric(original[[high_col]][i])
         low_v   <- as.numeric(original[[low_col]][i])
