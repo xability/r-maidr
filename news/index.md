@@ -1413,6 +1413,14 @@
   its own tile, as a binned heatmap’s are
   ([\#461](https://github.com/xability/r-maidr/issues/461)).
 
+- A heatmap under
+  [`coord_flip()`](https://ggplot2.tidyverse.org/reference/coord_flip.html)
+  is read as it is drawn, its x up the side and its y along the bottom.
+  It was read as the data lies, so the right arrow moved up a tile and
+  the up arrow right, and each axis was titled by the aesthetic drawn
+  along the other
+  ([\#462](https://github.com/xability/r-maidr/issues/462)).
+
 - An area under a transformed y scale reads each band in data units.
   ggplot2 transforms y before it stacks, so a band’s height is in the
   scale’s units, and the area wrote it as built: a band of 100 read 2
@@ -2105,6 +2113,23 @@
   seconds since 1970. The points keep those numbers, so they are still
   walked in time order, and the axis draws them, in the values’ own time
   zone (see ggplot2 above).
+- A curve drawn beside another on one Base R plot is outlined by its own
+  polyline. A smoother drawn with
+  [`lines()`](https://r.maidr.ai/reference/base-r-wrappers.md) –
+  [`lowess()`](https://rdrr.io/r/stats/lowess.html),
+  [`density()`](https://rdrr.io/r/stats/density.html),
+  [`smooth.spline()`](https://rdrr.io/r/stats/smooth.spline.html) – took
+  the plot’s first line, so over `plot(x, y, type = "l")`, or after a
+  [`lines()`](https://r.maidr.ai/reference/base-r-wrappers.md) drawn
+  over a histogram, it outlined the user’s line instead of itself. A
+  line drawn by
+  [`plot()`](https://r.maidr.ai/reference/base-r-wrappers.md) or
+  [`lines()`](https://r.maidr.ai/reference/base-r-wrappers.md) named
+  every line of its plot, one selector each for its one series, so
+  beside any other curve maidr.js, which pairs selectors with series,
+  outlined nothing. Each now names the polyline drawn through its own
+  points; where none is, the selectors are what they were
+  ([\#460](https://github.com/xability/r-maidr/issues/460)).
 - An [`image()`](https://r.maidr.ai/reference/base-r-wrappers.md) drawn
   with `ylim` or `xlim` given high to low, which R draws reversed, is
   read in the order it is drawn: column 1 of `z` at the top under a
