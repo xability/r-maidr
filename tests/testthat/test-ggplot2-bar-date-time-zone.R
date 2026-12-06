@@ -110,3 +110,35 @@ test_that("a bar over dates is still read as dates", {
     c("2026-01-01", "2026-01-02", "2026-01-03")
   )
 })
+
+test_that("a horizontal bar over UTC date-times on a Tokyo axis is read in Tokyo time", {
+  testthat::skip_if_not_installed("ggplot2")
+
+  plot <- ggplot2::ggplot(
+    data.frame(t = utc_hours, v = c(3, 7, 4)),
+    ggplot2::aes(x = v, y = t)
+  ) +
+    ggplot2::geom_col(width = 3000, orientation = "y") +
+    ggplot2::scale_y_datetime(timezone = "Asia/Tokyo")
+  layer <- bar_maidr(plot)$subplots[[1]][[1]]$layers[[1]]
+
+  testthat::expect_identical(point_xs(layer), tokyo_text)
+})
+
+test_that("the zone of a date-time axis is read from its scale", {
+  testthat::skip_if_not_installed("ggplot2")
+
+  built <- ggplot2::ggplot_build(
+    ggplot2::ggplot(data.frame(t = utc_hours, y = 1:3), ggplot2::aes(t, y)) +
+      ggplot2::geom_col() +
+      ggplot2::scale_x_datetime(timezone = "Asia/Tokyo")
+  )
+  zoned <- maidr:::in_axis_zone(utc_hours, built, "x")
+
+  # The same instants, written in Tokyo.
+  testthat::expect_identical(attr(zoned, "tzone"), "Asia/Tokyo")
+  testthat::expect_identical(as.numeric(zoned), as.numeric(utc_hours))
+  # A date, and a y axis with no date-times, are left alone.
+  testthat::expect_identical(maidr:::in_axis_zone(as.Date("2026-01-01"), built), as.Date("2026-01-01"))
+  testthat::expect_identical(attr(maidr:::in_axis_zone(utc_hours, built, "y"), "tzone"), "UTC")
+})

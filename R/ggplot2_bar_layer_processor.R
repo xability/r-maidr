@@ -546,7 +546,7 @@ Ggplot2BarLayerProcessor <- R6::R6Class(
     #' @param plot The ggplot object
     #' @param layer_index Index of this layer within the plot
     #' @param built Built plot data, whose scale names the zone a date-time
-    #'   is written in (`in_axis_zone()`); NULL writes it in the data's
+    #'   is written in (`in_axis_zone()`); NULL writes it in the data's zone
     #' @param axis The ggplot2 axis the bars' categories are on, `"x"` or,
     #'   for horizontal bars, `"y"`
     #' @param panel_id Panel ID for faceted plots (optional)

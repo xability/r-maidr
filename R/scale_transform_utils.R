@@ -129,8 +129,10 @@ in_axis_zone <- function(values, built, axis = "x", panel_id = NULL) {
     return(values)
   }
   transformation <- panel_transformation(built, axis, panel_id)
-  if (is.null(transformation) || !identical(transformation$name, "time") ||
-    !is.function(transformation$inverse)) {
+  is_time <- !is.null(transformation) &&
+    identical(transformation$name, "time") &&
+    is.function(transformation$inverse)
+  if (!is_time) {
     return(values)
   }
   zone <- tryCatch(attr(transformation$inverse(0), "tzone"), error = function(e) NULL)

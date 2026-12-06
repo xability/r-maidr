@@ -492,7 +492,7 @@ in \code{Ggplot2LineLayerProcessor}.
       \item{\code{plot}}{The ggplot object}
       \item{\code{layer_index}}{Index of this layer within the plot}
       \item{\code{built}}{Built plot data, whose scale names the zone a date-time
-is written in (\code{in_axis_zone()}); NULL writes it in the data's}
+is written in (\code{in_axis_zone()}); NULL writes it in the data's zone}
       \item{\code{axis}}{The ggplot2 axis the bars' categories are on, \code{"x"} or,
 for horizontal bars, \code{"y"}}
       \item{\code{panel_id}}{Panel ID for faceted plots (optional)}
