@@ -1551,6 +1551,11 @@
   since 1970. The points keep those numbers, so they are still walked in
   time order, and the axis draws them, in the values' own time zone (see
   ggplot2 above).
+* An `image()` drawn with `ylim` or `xlim` given high to low, which R draws
+  reversed, is read in the order it is drawn: column 1 of `z` at the top
+  under a reversed `ylim`, and its rows right to left in value under a
+  reversed `xlim`. It was read as the ordinary way round, so the up arrow
+  moved down; each cell's selector turns with it (#464).
 
 ## Documentation
 
