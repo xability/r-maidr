@@ -129,8 +129,11 @@ for (scenario in scenarios) {
     built <- ggplot_build(plot)
     tz <- drawn_zone(built$layout$panel_scales_x[[1]], scenario$x)
     params <- built$layout$panel_params[[1]]$x
+    # A break outside the limits is not drawn: ggplot2 gives it as NA, but
+    # still labels it.
     breaks <- params$get_breaks()
     labels <- as.character(params$get_labels())
+    labels[is.na(breaks)] <- NA_character_
     at <- as.numeric(scenario$x)
     tick <- vapply(at, function(value) {
       hit <- which(!is.na(breaks) & abs(breaks - value) < 1e-6)

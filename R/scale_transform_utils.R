@@ -104,3 +104,39 @@ untransform_positions <- function(values, built, axis = "x", panel_id = NULL) {
   }
   restored
 }
+
+#' Put date-times into the time zone their axis is drawn in
+#'
+#' A `POSIXct` carries the zone it is written in, and ggplot2 draws a
+#' date-time axis in the scale's: its `timezone`, else the data's own.
+#' Written in the data's zone under `scale_x_datetime(timezone =
+#' "Asia/Tokyo")`, a bar over UTC date-times read "2026-01-15 00:00:00"
+#' beside the tick "09:00" it is drawn at (#448). The zone is read from the
+#' scale's transformation, whose inverse builds its date-times in it, as a
+#' line's x is recovered (`untransform_positions()`). The instants are
+#' unchanged; only the zone they are written in is.
+#'
+#' @param values Values read from the data
+#' @param built Built plot from \code{ggplot2::ggplot_build()}, or NULL
+#' @param axis \code{"x"} or \code{"y"}
+#' @param panel_id Panel index for faceted plots, or NULL for the first
+#' @return `values`, with the axis's zone when they are `POSIXct` on a
+#'   date-time axis, unchanged otherwise
+#' @keywords internal
+#' @noRd
+in_axis_zone <- function(values, built, axis = "x", panel_id = NULL) {
+  if (!inherits(values, "POSIXct") || is.null(built)) {
+    return(values)
+  }
+  transformation <- panel_transformation(built, axis, panel_id)
+  if (is.null(transformation) || !identical(transformation$name, "time") ||
+    !is.function(transformation$inverse)) {
+    return(values)
+  }
+  zone <- tryCatch(attr(transformation$inverse(0), "tzone"), error = function(e) NULL)
+  if (is.null(zone) || is.na(zone[[1]]) || !nzchar(zone[[1]])) {
+    return(values)
+  }
+  attr(values, "tzone") <- zone[[1]]
+  values
+}
