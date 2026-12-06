@@ -6,7 +6,9 @@
 # fan of ribbons. MAIDR reads it as a percentile band: Left and Right move
 # along x, a reader enters each x on the median, and Up and Down walk through
 # the quantiles, each announced with the band it bounds ("Middle 80% is 0.4
-# to 1.61"), with that band outlined.
+# to 1.61"), with that band outlined. On the median itself, maidr.js names
+# the band nearest one standard deviation either side (68.27%): of 50%, 80%
+# and 95%, the 80% band.
 #
 # Only a median with quantile intervals is read this way, which is
 # stat_lineribbon()'s default; a mean or a highest-density interval is not a

@@ -21,6 +21,13 @@ which holds only for a median with quantile intervals (\code{median_qi()},
 not a quantile, and \code{\link[=lineribbon_quantile_rows]{lineribbon_quantile_rows()}} declines the layer before
 it reaches this processor.
 
+\strong{The band read beside the median.} On the median, maidr.js names one
+band with it: the band nearest one standard deviation either side of a
+normal median, 68.27\% (\code{REFERENCE_COVERAGE} in maidr.js
+\code{src/model/percentileBand.ts}). Of 50\%, 80\% and 95\% bands that is the 80\%
+one, 11.7 points away against 18.3 for the 50\% band, so the median reads
+"Middle 80\%". maidr.js chooses the band; this processor sends the widths.
+
 \strong{Selectors.} One per band, outermost first, then the median line: the
 shape the core reads as "one element per band". ggdist draws its ribbons
 widest first, so the draw order of the band polygons is already the order
