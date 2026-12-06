@@ -30,7 +30,7 @@
 <meta name="DC.format" content="text/html">
 <meta name="DC.language" content="en">
 <meta name="DC.rights" content="MIT">
-<meta name="DC.date" content="2026-11-12">
+<meta name="DC.date" content="2026-12-05">
 </head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -533,7 +533,14 @@ the mapped column restores the original typing so <code>format_x_value()</code>
 can emit "2024-01-02" rather than "19724". Mirrors the same recovery
 in <code>Ggplot2LineLayerProcessor</code>.</p><div class="section">
 <h4 id="usage-14">Usage<a class="anchor" aria-label="anchor" href="#usage-14"></a></h4>
-<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2BarLayerProcessor</span><span class="op">$</span><span class="fu">map_continuous_x</span><span class="op">(</span><span class="va">x_pos</span>, <span class="va">plot</span>, <span class="va">layer_index</span><span class="op">)</span></span></code></pre></div><p></p></div>
+<p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2BarLayerProcessor</span><span class="op">$</span><span class="fu">map_continuous_x</span><span class="op">(</span></span>
+<span>  <span class="va">x_pos</span>,</span>
+<span>  <span class="va">plot</span>,</span>
+<span>  <span class="va">layer_index</span>,</span>
+<span>  built <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  axis <span class="op">=</span> <span class="st">"x"</span>,</span>
+<span>  panel_id <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">
 <h4 id="arguments-13">Arguments<a class="anchor" aria-label="anchor" href="#arguments-13"></a></h4>
 <p></p><div class="arguments"><dl><dt><code>x_pos</code></dt>
@@ -544,6 +551,17 @@ in <code>Ggplot2LineLayerProcessor</code>.</p><div class="section">
 
       <dt><code>layer_index</code></dt>
 <dd><p>Index of this layer within the plot</p></dd>
+
+      <dt><code>built</code></dt>
+<dd><p>Built plot data, whose scale names the zone a date-time
+is written in (<code>in_axis_zone()</code>); NULL writes it in the data's zone</p></dd>
+
+      <dt><code>axis</code></dt>
+<dd><p>The ggplot2 axis the bars' categories are on, <code>"x"</code> or,
+for horizontal bars, <code>"y"</code></p></dd>
+
+      <dt><code>panel_id</code></dt>
+<dd><p>Panel ID for faceted plots (optional)</p></dd>
 
 
 </dl><p></p></div>

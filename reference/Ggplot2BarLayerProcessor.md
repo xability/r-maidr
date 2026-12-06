@@ -536,7 +536,14 @@ emit "2024-01-02" rather than "19724". Mirrors the same recovery in
 
 #### Usage
 
-    Ggplot2BarLayerProcessor$map_continuous_x(x_pos, plot, layer_index)
+    Ggplot2BarLayerProcessor$map_continuous_x(
+      x_pos,
+      plot,
+      layer_index,
+      built = NULL,
+      axis = "x",
+      panel_id = NULL
+    )
 
 #### Arguments
 
@@ -551,6 +558,20 @@ emit "2024-01-02" rather than "19724". Mirrors the same recovery in
 - `layer_index`:
 
   Index of this layer within the plot
+
+- `built`:
+
+  Built plot data, whose scale names the zone a date-time is written in
+  (`in_axis_zone()`); NULL writes it in the data's zone
+
+- `axis`:
+
+  The ggplot2 axis the bars' categories are on, `"x"` or, for horizontal
+  bars, `"y"`
+
+- `panel_id`:
+
+  Panel ID for faceted plots (optional)
 
 #### Returns
 
