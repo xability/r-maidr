@@ -41,7 +41,9 @@ Ggplot2HeatmapLayerProcessor <- R6::R6Class(
       # string, so the layer had no highlight at all (#316). Nor where every
       # cell is drawn: a stat draws its grid a row at a time from the
       # bottom, and the model pairs a string's rects a column at a time, so
-      # cells were highlighted on other cells' tiles.
+      # cells were highlighted on other cells' tiles. So is a grid of the
+      # data's own whose tiles were not drawn in the order the model pairs
+      # them in, as on a reversed axis (`heat_drawn_cells()`).
       if (!is.null(cells) && is.character(selectors) && length(selectors) == 1L) {
         selectors <- self$binned_selector_grid(selectors, cells)
       }
@@ -386,6 +388,21 @@ Ggplot2HeatmapLayerProcessor <- R6::R6Class(
       x_values <- discrete_levels(original_data[[x_col]])
       y_values <- discrete_levels(original_data[[y_col]])
 
+      # Each axis in the order this panel draws it, left to right and bottom
+      # to top, read from the scale it is drawn with (`heat_drawn_levels()`).
+      # The levels' own order was taken for it, which is the drawn order only
+      # on an axis drawn the ordinary way round: under `scale_y_reverse()` or
+      # `scale_y_discrete(limits = rev)` the top row was read as the bottom
+      # one, so the up arrow moved down, and under `scale_x_reverse()` the
+      # columns ran right to left. A continuous scale draws a tile at its
+      # transformed value, which was matched against the untransformed
+      # levels: under `scale_y_reverse()` no tile matched one and every cell
+      # was read as missing, and under `scale_y_log10()` most were.
+      x_drawn <- heat_drawn_levels(x_values, heat_panel_scale(built, "x", panel_id))
+      y_drawn <- heat_drawn_levels(y_values, heat_panel_scale(built, "y", panel_id))
+      if (!is.null(x_drawn)) x_values <- x_drawn$levels
+      if (!is.null(y_drawn)) y_values <- y_drawn$levels
+
       # Cell VALUES, in contrast, must come from this panel's rows only.
       # `built_data` is filtered to the panel but `original_data` is not, so
       # the (x, y) lookup below matched rows in every panel and took the
@@ -420,20 +437,26 @@ Ggplot2HeatmapLayerProcessor <- R6::R6Class(
       score_matrix <- matrix(NA, nrow = length(y_values), ncol = length(x_values))
       rownames(score_matrix) <- y_values
       colnames(score_matrix) <- x_values
-      # A discrete scale draws a tile at its level's index, the position the
-      # lookup takes; a continuous one at the value itself, which is matched
-      # to its level here. Read as an index, a tile at x = 10 matched none.
-      as_index <- function(built, values) {
+      # Each tile's level, by the position it is drawn at: the drawn position
+      # of each level where the scale gave them, else a discrete scale's
+      # index, or a continuous one's value matched to its level. Read as an
+      # index, a tile at x = 10 matched none.
+      as_index <- function(built, values, drawn) {
+        if (!is.null(drawn)) {
+          return(match(as.numeric(built), drawn$positions, incomparables = NA))
+        }
         if (inherits(built, "mapped_discrete") || !is.numeric(values)) {
           return(built)
         }
         match(built, values)
       }
+      built_x <- as_index(built_data$x, x_values, x_drawn)
+      built_y <- as_index(built_data$y, y_values, y_drawn)
       score_matrix <- heat_fill_scores(
         score_matrix, panel_source, x_col, y_col, fill_col,
-        x_values, y_values,
-        as_index(built_data$x, x_values), as_index(built_data$y, y_values)
+        x_values, y_values, built_x, built_y
       )
+      cells <- heat_drawn_cells(built_data, built_x, built_y, x_values, y_values)
 
       # Reverse y_values to match DOM order (bottom row first)
       y_values_reversed <- rev(y_values)
@@ -450,7 +473,8 @@ Ggplot2HeatmapLayerProcessor <- R6::R6Class(
         x = as.character(x_values),
         y = as.character(y_values_reversed),
         fill_label = source$fill_label,
-        fill_levels = source$fill_levels
+        fill_levels = source$fill_levels,
+        cells = cells
       ))
     },
     #' @description Selectors for the tiles, scoped to the panel
@@ -840,6 +864,128 @@ heat_fill_scores <- function(score_matrix, source, x_col, y_col, fill_col,
     score_matrix[cbind(cell_y[hit], cell_x[hit])] <- score_val
   }
   score_matrix
+}
+
+#' The scale one panel of a heatmap draws an axis with
+#'
+#' One per panel under free scales, else one for all: the layout's
+#' `SCALE_X` or `SCALE_Y` names which.
+#'
+#' @param built The built ggplot2 object
+#' @param axis `"x"` or `"y"`
+#' @param panel_id The panel, or NULL for the first
+#' @return The trained scale, or NULL
+#' @keywords internal
+#' @noRd
+heat_panel_scale <- function(built, axis, panel_id = NULL) {
+  tryCatch(
+    {
+      layout <- built$layout
+      scales <- if (identical(axis, "y")) layout$panel_scales_y else layout$panel_scales_x
+      index <- 1L
+      if (!is.null(panel_id) && is.data.frame(layout$layout)) {
+        column <- if (identical(axis, "y")) "SCALE_Y" else "SCALE_X"
+        at <- layout$layout[[column]][layout$layout$PANEL == panel_id]
+        if (length(at) == 1L && !is.na(at)) {
+          index <- as.integer(at)
+        }
+      }
+      if (length(scales) < index) NULL else scales[[index]]
+    },
+    error = function(e) NULL
+  )
+}
+
+#' A heatmap axis's levels in the order they are drawn
+#'
+#' Left to right on x and bottom to top on y, as ggplot2 places them: a
+#' discrete scale at each level's place in its limits, which
+#' `limits = rev(...)` and `limits = rev` reverse, and a continuous scale at
+#' each value through its transformation, which `scale_y_reverse()` negates.
+#' The positions are those the built data holds, so a tile is matched to its
+#' level by the position it is drawn at. A level the scale places nowhere --
+#' outside its limits, missing, or absent from this panel's own scale under
+#' `scales = "free"` -- is drawn nowhere in the panel, and is left out.
+#'
+#' @param levels The axis's levels
+#' @param scale The scale the panel draws the axis with
+#'   (`heat_panel_scale()`), or NULL
+#' @return `list(levels = , positions = )`, both in drawn order, or NULL where
+#'   the scale places none of them
+#' @keywords internal
+#' @noRd
+heat_drawn_levels <- function(levels, scale) {
+  if (is.null(scale) || length(levels) == 0L) {
+    return(NULL)
+  }
+  discrete <- isTRUE(tryCatch(scale$is_discrete(), error = function(e) FALSE))
+  positions <- if (discrete) {
+    limits <- tryCatch(scale$get_limits(), error = function(e) NULL)
+    if (is.atomic(limits) && length(limits) > 0L) {
+      as.numeric(match(as.character(levels), as.character(limits)))
+    }
+  } else {
+    transformation <- scale_transformation(scale)
+    tryCatch(
+      suppressWarnings(as.numeric(
+        if (is.null(transformation)) levels else transformation$transform(levels)
+      )),
+      error = function(e) NULL
+    )
+  }
+  if (length(positions) != length(levels) || all(is.na(positions))) {
+    return(NULL)
+  }
+  placed <- which(!is.na(positions))
+  drawn <- placed[order(positions[placed])]
+  list(levels = levels[drawn], positions = positions[drawn])
+}
+
+#' Which drawn tile each cell of a heatmap is, where the frontend needs telling
+#'
+#' ggplot2 draws a layer's tiles in the order its built data lists them, so
+#' the k-th rect under the layer's group is the k-th drawn row. Given one
+#' selector over all of them, the frontend pairs the rects with the cells a
+#' column at a time, left to right and each column from the bottom. That
+#' holds where the data was sorted into that order before drawing
+#' (`reorder_layer_data()`), on axes drawn the ordinary way round, and every
+#' cell is drawn once. Where it does not -- a reversed axis, a layer drawn
+#' from data of its own, a cell with no tile -- each cell is named by its
+#' tile instead, as a grid a stat computes is.
+#'
+#' @param built_data This panel's built data
+#' @param built_x,built_y Each row's level index on x and y
+#' @param x_values,y_values The levels, in drawn order
+#' @return NULL where the rects already pair with the cells, else per-row
+#'   lists of the rect each cell is, bottom row first, `NA` where no tile is
+#'   drawn
+#' @keywords internal
+#' @noRd
+heat_drawn_cells <- function(built_data, built_x, built_y, x_values, y_values) {
+  if (length(x_values) == 0L || length(y_values) == 0L) {
+    return(NULL)
+  }
+  rows_of <- matrix(NA_integer_, nrow = length(y_values), ncol = length(x_values))
+  drawn <- !is.na(built_data$x) & !is.na(built_data$y)
+  rect <- cumsum(drawn)
+  level_of <- function(index, levels) {
+    index <- suppressWarnings(as.integer(index))
+    known <- !is.na(index) & index >= 1L & index <= length(levels)
+    known[known] <- !is.na(levels[index[known]])
+    index[!known] <- NA_integer_
+    index
+  }
+  col <- level_of(built_x, x_values)
+  row <- level_of(built_y, y_values)
+  hit <- drawn & !is.na(col) & !is.na(row)
+  rows_of[cbind(row[hit], col[hit])] <- rect[hit]
+
+  paired <- sum(drawn) == length(rows_of) && !anyNA(rows_of) &&
+    identical(as.vector(rows_of), seq_along(rows_of))
+  if (paired) {
+    return(NULL)
+  }
+  lapply(seq_len(nrow(rows_of)), function(i) as.integer(rows_of[i, ]))
 }
 
 #' Where a heatmap layer takes its x and y from, in the plot's data

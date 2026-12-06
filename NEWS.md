@@ -1062,6 +1062,19 @@
   00:00:00", the time in the data's zone; a line, point or area over the
   same column read "2026-01-15 09:00:00". The bar now writes its date-time
   in the scale's zone, as the others do (#448).
+* A heatmap is read in the order it is drawn. Its rows were read in the
+  order of the y values, which is the drawn order only on an axis drawn
+  the ordinary way round: under `scale_y_discrete(limits = rev)` the top
+  row was read as the bottom one, so the up arrow moved down, and under
+  `scale_x_reverse()` the columns ran right to left. Under
+  `scale_y_reverse()` every cell was read as missing, and under
+  `scale_y_log10()` most were: a tile is drawn at the transformed value,
+  which was matched against the untransformed ones. Each axis is now read
+  in the order its scale draws it, and where the tiles are not drawn in the
+  order maidr.js pairs one selector's rects with the cells in -- a reversed
+  axis, or tiles drawn from data of their own -- each cell is named by its
+  own tile, as a binned heatmap's are (#461).
+
 * An area under a transformed y scale reads each band in data units.
   ggplot2 transforms y before it stacks, so a band's height is in the
   scale's units, and the area wrote it as built: a band of 100 read 2 under
