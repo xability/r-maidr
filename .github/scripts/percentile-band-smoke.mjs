@@ -345,9 +345,21 @@ const terse = modes.find(entry => entry.mode === 'terse');
 if (!terse.text || /Text mode is/.test(terse.text)) {
   fail(`T: a move in terse mode said nothing new: "${terse.text}"`);
 }
+// With text off, a move says nothing of the point: the page keeps saying
+// the mode. The move still happens, which the verbose move after it shows:
+// Right in terse, Left with text off, Right in verbose lands where terse
+// did.
+const off = modes.find(entry => entry.mode === 'off');
+if (off.text !== 'Text mode is off') {
+  fail(`T: a move with text off said "${off.text}", not nothing`);
+}
 const verbose = modes.find(entry => entry.mode === 'verbose');
-if (!new RegExp(`${xLabel} is`).test(verbose.text)) {
+const terseX = number((terse.text.match(new RegExp(`^(${NUM}),`)) || [])[1] ?? 'NaN');
+const verboseX = number((verbose.text.match(new RegExp(`${xLabel} is (${NUM})`)) || [])[1] ?? 'NaN');
+if (!Number.isFinite(verboseX)) {
   fail(`T: a move back in verbose mode does not name the x: "${verbose.text}"`);
+} else if (verboseX !== terseX) {
+  fail(`T: Right in terse read ${xLabel} ${terseX}, then Left with text off and Right in verbose read ${verboseX}; the move with text off did not move`);
 }
 
 // S: sonification off and on.
