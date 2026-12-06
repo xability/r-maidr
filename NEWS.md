@@ -1082,6 +1082,13 @@
   `scale_y_sqrt()`, and a band of 10 read -10 under `scale_y_reverse()`.
   Each band now reads its own value, as it reads without the scale; a
   `position_fill()` band still reads its share (#457).
+* A stacked area under a y scale that does not add warns that its top is
+  not drawn at its total. ggplot2 stacks the bands after transforming
+  them, so under `scale_y_log10()` bands of 10 and 100 are drawn up to
+  1000, their product, while MAIDR announces their sum, 110, as the total.
+  The sum stays the announced total, and the warning names
+  `coord_transform(y = ...)`, which stacks in data units. Scales that add,
+  such as `scale_y_reverse()`, do not warn (#467).
 * Dodged and stacked bars and candlesticks over date-times are read in the
   zone their axis is drawn in, as a bar and a line are. Under
   `scale_x_datetime(timezone = "Asia/Tokyo")` each read its x in the

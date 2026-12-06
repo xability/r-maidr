@@ -56,6 +56,7 @@ which is verified to give the same answer as \code{stat = "identity"}.
 \subsection{Public methods}{
   \itemize{
     \item \href{#method-Ggplot2AreaLayerProcessor-process}{\code{Ggplot2AreaLayerProcessor$process()}}
+    \item \href{#method-Ggplot2AreaLayerProcessor-warn_nonadditive_stack}{\code{Ggplot2AreaLayerProcessor$warn_nonadditive_stack()}}
     \item \href{#method-Ggplot2AreaLayerProcessor-generate_selectors}{\code{Ggplot2AreaLayerProcessor$generate_selectors()}}
     \item \href{#method-Ggplot2AreaLayerProcessor-band_polygon_names}{\code{Ggplot2AreaLayerProcessor$band_polygon_names()}}
     \item \href{#method-Ggplot2AreaLayerProcessor-resolve_area_type}{\code{Ggplot2AreaLayerProcessor$resolve_area_type()}}
@@ -157,6 +158,37 @@ which is verified to give the same answer as \code{stat = "identity"}.
   }
   \subsection{Returns}{
     List with data, axes and type
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-Ggplot2AreaLayerProcessor-warn_nonadditive_stack"></a>}}
+\if{latex}{\out{\hypertarget{method-Ggplot2AreaLayerProcessor-warn_nonadditive_stack}{}}}
+\subsection{\code{Ggplot2AreaLayerProcessor$warn_nonadditive_stack()}}{
+  Warn when a stack's drawn top is not the sum of its bands.
+
+ggplot2 stacks bands after the y scale transforms them. Under
+\code{scale_y_log10()}, bands of 10 and 100 stack as 1 + 2 = 3, so the top
+is drawn at 1000, their product. MAIDR computes the total itself and
+announces the sum, 110, which is the data's total. The warning tells
+the author that the drawing and the total differ, and names
+\code{coord_transform()}, which stacks in data units. A scale that adds,
+such as \code{scale_y_reverse()}, does not warn.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{Ggplot2AreaLayerProcessor$warn_nonadditive_stack(built, panel_id = NULL)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{built}}{Built plot data}
+      \item{\code{panel_id}}{Panel ID for faceted plots (optional)}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    NULL, invisibly
   }
 }
 
