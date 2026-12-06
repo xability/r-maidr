@@ -1289,7 +1289,7 @@
   `plot(x, y); points(x2, y2)` moving through the second layer outlined
   the first layer's points. A layer drawn by `plot()` or `points()` now
   names the points drawn at its own coordinates; where none are, it names
-  the plot's first points, as before.
+  the plot's first points, as before (#466).
 * Each group of a `stripchart()` is a layer named after it, so the layers
   read "A" to "F" in the description and on PageUp, where each was "Scatter
   Plot". The name was written to a `fill` field maidr.js does not read for
