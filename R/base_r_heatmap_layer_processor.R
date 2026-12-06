@@ -163,6 +163,23 @@ BaseRHeatmapLayerProcessor <- R6::R6Class(
         }
       }
 
+      # image() drawn with `xlim` or `ylim` given high to low runs that axis
+      # right to left or down the plot (`image_reversed_axes()`): its first
+      # column is then the rightmost drawn, and its first row the top one.
+      # Read in matrix order, the up arrow moved down a reversed y axis.
+      reversed <- if (identical(function_name, "image")) {
+        image_reversed_axes(args)
+      } else {
+        c(x = FALSE, y = FALSE)
+      }
+      if (reversed[["x"]]) {
+        heat_matrix <- heat_matrix[, rev(seq_len(ncol(heat_matrix))), drop = FALSE]
+        col_names <- rev(col_names)
+      }
+      if (reversed[["y"]]) {
+        reverse_rows <- FALSE
+      }
+
       # points is a 2D array where points[row][col] = value
       points <- list()
       for (i in seq_len(nrow(heat_matrix))) {
@@ -305,13 +322,22 @@ BaseRHeatmapLayerProcessor <- R6::R6Class(
       # rects and highlights the vertically mirrored cell.
       n_rows <- length(extracted_data$points)
       n_cols <- if (n_rows > 0) length(extracted_data$points[[1]]) else 0
+      # On an axis image() draws reversed, the rects still arrive from the
+      # matrix's first row and column, which are drawn at the top or right.
+      reversed <- if (identical(layer_info$function_name, "image")) {
+        image_reversed_axes(layer_info$plot_call$args)
+      } else {
+        c(x = FALSE, y = FALSE)
+      }
       if (n_rows > 0 && n_cols > 0) {
         group_selector <- sub(" > rect$", "", selector[1])
         grid <- vector("list", n_rows)
         for (logical_row in seq_len(n_rows)) {
           row_selectors <- vector("list", n_cols)
+          matrix_row <- if (reversed[["y"]]) n_rows - logical_row + 1 else logical_row
           for (col in seq_len(n_cols)) {
-            child_index <- (logical_row - 1) * n_cols + col
+            matrix_col <- if (reversed[["x"]]) n_cols - col + 1 else col
+            child_index <- (matrix_row - 1) * n_cols + matrix_col
             row_selectors[[col]] <- paste0(
               group_selector, " > rect:nth-child(", child_index, ")"
             )
@@ -424,6 +450,24 @@ BaseRHeatmapLayerProcessor <- R6::R6Class(
     }
   )
 )
+
+#' Which axes an image() call draws reversed
+#'
+#' `image()` draws its axes from the first limit to the second, so `xlim`
+#' or `ylim` given high to low runs that axis right to left or down the
+#' plot. Its rects are still drawn from the matrix's first row and column.
+#'
+#' @param args Recorded image() arguments
+#' @return A logical vector named `x` and `y`
+#' @keywords internal
+#' @noRd
+image_reversed_axes <- function(args) {
+  reversed <- function(limits) {
+    limits <- suppressWarnings(as.numeric(limits))
+    length(limits) == 2L && all(is.finite(limits)) && limits[[1]] > limits[[2]]
+  }
+  c(x = reversed(args[["xlim"]]), y = reversed(args[["ylim"]]))
+}
 
 #' Does This heatmap() Call Apply revC?
 #'
