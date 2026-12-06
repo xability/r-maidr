@@ -521,6 +521,22 @@ BaseRLineLayerProcessor <- R6::R6Class(
         selectors <- self$generate_selectors_from_grob(gt, group_index, layer_info)
       }
 
+      # One `abline()` line is one grob, the one that draws the line this
+      # layer reads (`abline_grobs_drawn_by()`). Every `-abline-` grob of the
+      # plot was taken, so beside a second `abline()`, a `qqline()`, or the
+      # `v` line of its own `abline(h = , v = )`, the layer named more grobs
+      # than its one series and the frontend outlined none of them. Where no
+      # grob draws the line, the list is left as it was.
+      if (identical(self$selector_grob_type(layer_info), "abline") && length(selectors) > 1L) {
+        line <- abline_drawn_line(layer_info, self$extract_data(layer_info))
+        own <- abline_grobs_drawn_by(gt, group_index, line)
+        # Two calls drawing the same line both match; the first is taken, and
+        # the two are drawn in the same place.
+        if (length(own) > 0L) {
+          selectors <- list(paste0("#", gsub("\\.", "\\\\.", paste0(own[[1]], ".1")), " polyline"))
+        }
+      }
+
       selectors
     },
     #' @description Find every grob of the given family drawn by the plot group at `group_index`

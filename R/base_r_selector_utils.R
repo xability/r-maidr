@@ -208,3 +208,123 @@ polygon_cell_selector <- function(grob_name) {
   escaped <- gsub("\\.", "\\\\.", paste0(grob_name, ".1"))
   paste0("#", escaped, " polygon")
 }
+
+#' The line an `abline()` call drew, as its layer reads it
+#'
+#' `h` and `v` are read from the call, as `extract_abline_data()` reads them,
+#' and in the same order: a call giving `h` is read as its horizontal line
+#' whatever else it gives. A line given by `a` and `b`, or by a fitted model,
+#' is read from the two endpoints the layer holds, so a `qqline()`, whose
+#' coefficients come from its sample, is read the same way.
+#'
+#' @param layer_info Layer information with the recorded call
+#' @param series The layer's series, from its processor's `extract_data()`
+#' @return `list(kind = "h" or "v", at = )`, `list(kind = "ab", a = , b = )`,
+#'   or NULL when the line cannot be read
+#' @keywords internal
+#' @noRd
+abline_drawn_line <- function(layer_info, series) {
+  args <- layer_info$plot_call$args
+  if (!is.null(args[["h"]])) {
+    return(list(kind = "h", at = args[["h"]]))
+  }
+  if (!is.null(args[["v"]])) {
+    return(list(kind = "v", at = args[["v"]]))
+  }
+  if (length(series) != 1L || length(series[[1]]) != 2L) {
+    return(NULL)
+  }
+  coordinate <- function(axis) {
+    vapply(series[[1]], function(point) {
+      value <- suppressWarnings(as.numeric(point[[axis]]))
+      if (length(value) == 1L) value else NA_real_
+    }, numeric(1))
+  }
+  x <- coordinate("x")
+  y <- coordinate("y")
+  if (!all(is.finite(c(x, y))) || x[[1]] == x[[2]]) {
+    return(NULL)
+  }
+  b <- (y[[2]] - y[[1]]) / (x[[2]] - x[[1]])
+  list(kind = "ab", a = y[[1]] - b * x[[1]], b = b)
+}
+
+#' The `abline()` grobs of one plot that draw a given line
+#'
+#' gridGraphics names what `abline()` draws after the kind of line --
+#' `graphics-plot-<n>-abline-ab-<k>` for a line given by `a` and `b`,
+#' `-abline-h-<k>` and `-abline-v-<k>` for `h` and `v` -- and numbers each
+#' kind in the order it is drawn, so neither says which call drew a grob.
+#' What the grob holds does, in native units, which are the data's own, or
+#' their `log10()` on a logarithmic axis. An `a`, `b` line is a lines grob
+#' across the plot's x range, at `a + b * x`; on a logarithmic axis with
+#' `untf = TRUE` it is the curve through the line's own points. An `h` or
+#' `v` line is one segments grob holding every value the call gave, its
+#' `y0` or `x0` at those values.
+#'
+#' @param grob The grob tree to search
+#' @param plot_index The plot (panel) index to match
+#' @param line The line, from `abline_drawn_line()`
+#' @return Character vector of the names of the grobs drawing that line,
+#'   ascending by grob number; empty when there is none
+#' @keywords internal
+#' @noRd
+abline_grobs_drawn_by <- function(grob, plot_index, line) {
+  if (is.null(line) || !isTRUE(line$kind %in% c("ab", "h", "v"))) {
+    return(character(0))
+  }
+  pattern <- paste0("^graphics-plot-", plot_index, "-abline-", line$kind, "-[0-9]+$")
+
+  numbers <- function(values) suppressWarnings(as.numeric(values))
+  at <- function(position, values) {
+    position <- numbers(position)
+    values <- numbers(values)
+    if (length(values) == 0L || length(position) != length(values) || anyNA(values)) {
+      return(FALSE)
+    }
+    if (isTRUE(all.equal(position, values, check.attributes = FALSE))) {
+      return(TRUE)
+    }
+    all(values > 0) && isTRUE(all.equal(position, log10(values), check.attributes = FALSE))
+  }
+  through <- function(drawn) {
+    x <- numbers(drawn$x)
+    y <- numbers(drawn$y)
+    if (length(x) < 2L || length(x) != length(y) || !all(is.finite(x))) {
+      return(FALSE)
+    }
+    same <- function(expected) {
+      isTRUE(all.equal(y, suppressWarnings(expected), check.attributes = FALSE))
+    }
+    data_x <- 10^x
+    same(line$a + line$b * x) ||
+      same(log10(line$a + line$b * x)) ||
+      same(line$a + line$b * data_x) ||
+      same(log10(line$a + line$b * data_x))
+  }
+  drew <- switch(line$kind,
+    ab = through,
+    h = function(drawn) at(drawn$y0, line$at),
+    v = function(drawn) at(drawn$x0, line$at)
+  )
+
+  collect <- function(g) {
+    names <- character(0)
+    if (!is.null(g$name) && grepl(pattern, as.character(g$name)) && isTRUE(drew(g))) {
+      names <- c(names, as.character(g$name))
+    }
+    if (inherits(g, "gList")) {
+      for (i in seq_along(g)) names <- c(names, collect(g[[i]]))
+    }
+    if (inherits(g, "gTree") && !is.null(g$children)) {
+      for (i in seq_along(g$children)) names <- c(names, collect(g$children[[i]]))
+    }
+    if (!is.null(g$grobs)) {
+      for (i in seq_along(g$grobs)) names <- c(names, collect(g$grobs[[i]]))
+    }
+    names
+  }
+
+  names <- collect(grob)
+  names[order(suppressWarnings(as.integer(sub(".*-([0-9]+)$", "\\1", names))))]
+}
