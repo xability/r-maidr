@@ -18,14 +18,14 @@ maidr_data <- function(plot) {
   maidr:::Ggplot2PlotOrchestrator$new(plot)$generate_maidr_data()
 }
 
-# The "does not add" warnings a plot raises; any other warning, such as
+# The `maidr_nonadditive_stack` warnings a plot raises; any other, such as
 # ggplot2's own about a zero baseline under log10, is set aside.
 stack_warnings <- function(plot) {
   found <- character(0)
   withCallingHandlers(
     maidr_data(plot),
     warning = function(w) {
-      if (grepl("does not add", conditionMessage(w), fixed = TRUE)) {
+      if (inherits(w, "maidr_nonadditive_stack")) {
         found <<- c(found, conditionMessage(w))
       }
       invokeRestart("muffleWarning")
@@ -54,6 +54,15 @@ test_that("a stacked area under sqrt warns", {
   found <- stack_warnings(stack_plot(ggplot2::scale_y_sqrt()))
   testthat::expect_length(found, 1L)
   testthat::expect_match(found, "does not add (sqrt)", fixed = TRUE)
+})
+
+test_that("the warning is classed and names coord_transform()", {
+  testthat::skip_if_not_installed("ggplot2")
+
+  testthat::expect_warning(
+    maidr_data(stack_plot(ggplot2::scale_y_log10())),
+    class = "maidr_nonadditive_stack"
+  )
 })
 
 test_that("the warning names coord_transform()", {

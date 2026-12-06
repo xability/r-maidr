@@ -16,7 +16,7 @@ area_layer <- function(plot, row = 1L, col = 1L) {
   schema <- withCallingHandlers(
     maidr:::Ggplot2PlotOrchestrator$new(plot)$generate_maidr_data(),
     warning = function(w) {
-      if (grepl("does not add", conditionMessage(w), fixed = TRUE)) {
+      if (inherits(w, "maidr_nonadditive_stack")) {
         invokeRestart("muffleWarning")
       }
     }

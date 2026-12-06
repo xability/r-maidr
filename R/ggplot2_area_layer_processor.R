@@ -105,14 +105,16 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
       transformation <- panel_transformation(built, "y", panel_id)
       if (!transformation_adds(transformation)) {
         name <- transformation$name
-        warning(
-          "A stacked area is drawn under a y scale that does not add",
-          if (is.character(name) && length(name) == 1L) paste0(" (", name, ")"),
-          ": ggplot2 stacks the bands after transforming them, so the top of ",
-          "the stack is not drawn at their total. MAIDR reads each band's value ",
-          "and their sum. Use `coord_transform(y = ...)` instead of the scale ",
-          "to draw the stack at its total.",
-          call. = FALSE
+        named <- if (is.character(name) && length(name) == 1L) paste0(" (", name, ")") else ""
+        rlang::warn(
+          paste0(
+            "A stacked area is drawn under a y scale that does not add", named,
+            ": ggplot2 stacks the bands after transforming them, so the top of ",
+            "the stack is not drawn at their total. MAIDR reads each band's value ",
+            "and their sum. Use `coord_transform(y = ...)` instead of the scale ",
+            "to draw the stack at its total."
+          ),
+          class = "maidr_nonadditive_stack"
         )
       }
       invisible(NULL)

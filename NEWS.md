@@ -1086,9 +1086,10 @@
   not drawn at its total. ggplot2 stacks the bands after transforming
   them, so under `scale_y_log10()` bands of 10 and 100 are drawn up to
   1000, their product, while MAIDR announces their sum, 110, as the total.
-  The sum stays the announced total, and the warning names
-  `coord_transform(y = ...)`, which stacks in data units. Scales that add,
-  such as `scale_y_reverse()`, do not warn (#467).
+  The sum stays the announced total, and the warning, of class
+  `maidr_nonadditive_stack`, names `coord_transform(y = ...)`, which stacks
+  in data units. Scales that add, such as `scale_y_reverse()`, do not warn
+  (#467).
 * Dodged and stacked bars and candlesticks over date-times are read in the
   zone their axis is drawn in, as a bar and a line are. Under
   `scale_x_datetime(timezone = "Asia/Tokyo")` each read its x in the
