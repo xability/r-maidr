@@ -228,7 +228,10 @@ Ggplot2BarLayerProcessor <- R6::R6Class(
         if (self$panel_x_is_discrete(panel_params, built_data$x, panel_labels)) {
           x_values <- self$map_discrete_x(built_data$x, panel_labels)
         } else {
-          x_values <- self$map_continuous_x(built_data$x, plot, layer_index)
+          x_values <- self$map_continuous_x(
+            built_data$x, plot, layer_index,
+            built = built, axis = if (flipped) "y" else "x", panel_id = panel_id
+          )
         }
       } else {
         # Original logic for non-faceted plots
@@ -265,8 +268,13 @@ Ggplot2BarLayerProcessor <- R6::R6Class(
         x_values <- NULL
 
         # 1. Primary: per-row x values from the original data column.
+        # A date-time is written in the zone its axis is drawn in
+        # (`in_axis_zone()`).
         if (!is.null(x_col) && x_col %in% names(original_data)) {
-          x_values <- sort(unique(original_data[[x_col]]))
+          x_values <- in_axis_zone(
+            sort(unique(original_data[[x_col]])),
+            built, if (flipped) "y" else "x"
+          )
         }
 
         # 2. Extract column from expression like factor(cyl).
@@ -537,8 +545,14 @@ Ggplot2BarLayerProcessor <- R6::R6Class(
     #' @param x_pos Built x positions for this panel
     #' @param plot The ggplot object
     #' @param layer_index Index of this layer within the plot
+    #' @param built Built plot data, whose scale names the zone a date-time
+    #'   is written in (`in_axis_zone()`); NULL writes it in the data's zone
+    #' @param axis The ggplot2 axis the bars' categories are on, `"x"` or,
+    #'   for horizontal bars, `"y"`
+    #' @param panel_id Panel ID for faceted plots (optional)
     #' @return Character vector of x labels
-    map_continuous_x = function(x_pos, plot, layer_index) {
+    map_continuous_x = function(x_pos, plot, layer_index, built = NULL,
+                                axis = "x", panel_id = NULL) {
       x_values <- as.character(x_pos)
       if (!is.numeric(x_pos)) {
         return(x_values)
@@ -558,7 +572,9 @@ Ggplot2BarLayerProcessor <- R6::R6Class(
         return(x_values)
       }
 
-      original <- sort(unique(plot$data[[x_col]]))
+      original <- in_axis_zone(
+        sort(unique(plot$data[[x_col]])), built, axis, panel_id
+      )
       numeric_repr <- suppressWarnings(as.numeric(original))
       if (length(numeric_repr) == 0 || anyNA(numeric_repr)) {
         return(x_values)
