@@ -1284,6 +1284,12 @@
   the legend's order, named for its entry, after the legend's `title`
   when it has one, and highlighted through its own points. Points in a
   colour no legend names are read as before (#413).
+* Points added with `points()` to a Base R plot are outlined as the points
+  being read. A point layer took its plot's first points, so in
+  `plot(x, y); points(x2, y2)` moving through the second layer outlined
+  the first layer's points. A layer drawn by `plot()` or `points()` now
+  names the points drawn at its own coordinates; where none are, it names
+  the plot's first points, as before.
 * Each group of a `stripchart()` is a layer named after it, so the layers
   read "A" to "F" in the description and on PageUp, where each was "Scatter
   Plot". The name was written to a `fill` field maidr.js does not read for
