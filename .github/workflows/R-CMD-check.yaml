@@ -160,8 +160,9 @@ jobs:
       # or a day early west of Greenwich while the tick is drawn right: the
       # audit of 2026-12-05 found each of these in maidr's adapters (#448).
       # The page writes a date as text in the browser, so this reads line,
-      # point, bar and area layers over dates and date-times in a browser
-      # set to America/Chicago and in one set to Asia/Seoul, and checks each
+      # point, bar, area, dodged and stacked bar and candlestick layers (#456)
+      # over dates and date-times in a browser set to America/Chicago and in
+      # one set to Asia/Seoul, and checks each
       # reading against the date and time of the tick the point is drawn at.
       - name: Render charts over dates and date-times
         run: Rscript .github/scripts/date-axis-smoke.R dates
