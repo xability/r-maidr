@@ -50,14 +50,17 @@ cell_rect <- function(doc, selector) {
 }
 
 # Each cell's rect is drawn where the grid says: row 1 the bottom row, and
-# each row left to right
+# each row left to right. A cell with no tile, `null` in the grid, is passed
+# over.
 expect_grid_drawn_in_place <- function(drawn) {
   grid <- drawn$layer$selectors
   testthat::expect_type(grid, "list")
   testthat::expect_length(grid, length(drawn$layer$data$y))
   corners <- lapply(grid, function(row) {
-    vapply(row, function(selector) cell_rect(drawn$doc, selector), numeric(2))
+    named <- Filter(function(selector) is.character(selector) && !is.na(selector), row)
+    vapply(named, function(selector) cell_rect(drawn$doc, selector), numeric(2))
   })
+  corners <- Filter(function(row) length(row) > 0L, corners)
   bottoms <- vapply(corners, function(row) row["y", 1], numeric(1))
   testthat::expect_false(is.unsorted(bottoms, strictly = TRUE))
   for (row in corners) {
@@ -199,4 +202,68 @@ test_that("tiles drawn from data of their own, row by row, outline their own cel
   drawn <- drawn_heat(plot)
   testthat::expect_equal(drawn$layer$data$points, list(list(7, 8), list(5, 6)))
   expect_grid_drawn_in_place(drawn)
+})
+
+# Under coord_flip() x is drawn up the side and y along the bottom. Read as
+# the data lies, the grid's rows were the drawn columns, so the right arrow
+# moved up a tile and the up arrow right.
+flipped_cells <- data.frame(
+  group = rep(c("a", "b"), times = 3),
+  level = rep(c("p", "q", "r"), each = 2),
+  score = 1:6
+)
+
+test_that("under coord_flip() the grid is turned round as drawn", {
+  plot <- ggplot2::ggplot(flipped_cells, ggplot2::aes(group, level, fill = score)) +
+    ggplot2::geom_tile() +
+    ggplot2::coord_flip()
+  # group is drawn up the side, b at the top; level along the bottom.
+  testthat::expect_equal(
+    heat_points_matrix(plot),
+    list(matrix(
+      c(2, 4, 6, 1, 3, 5),
+      nrow = 2, byrow = TRUE, dimnames = list(c("b", "a"), c("p", "q", "r"))
+    ))
+  )
+  figure <- maidr:::Ggplot2PlotOrchestrator$new(plot)$generate_maidr_data()
+  axes <- figure$subplots[[1]][[1]]$layers[[1]]$axes
+  testthat::expect_identical(axes$x$label, "level")
+  testthat::expect_identical(axes$y$label, "group")
+
+  skip_if_no_render()
+  testthat::skip_if_not_installed("xml2")
+  expect_grid_drawn_in_place(drawn_heat(plot))
+})
+
+test_that("a binned heatmap under coord_flip() is turned round too", {
+  set.seed(3)
+  cloud <- data.frame(u = stats::runif(60, 0, 3), v = stats::runif(60, 0, 2))
+  upright <- ggplot2::ggplot(cloud, ggplot2::aes(u, v)) +
+    ggplot2::geom_bin_2d(bins = c(3, 2))
+  flipped <- upright + ggplot2::coord_flip()
+  standing <- heat_points_matrix(upright)[[1]]
+  lying <- heat_points_matrix(flipped)[[1]]
+  # The top row of the flipped grid is the upright grid's last column, read
+  # from the bottom up.
+  testthat::expect_equal(dim(lying), rev(dim(standing)))
+  turned <- t(standing)[rev(seq_len(ncol(standing))), rev(seq_len(nrow(standing)))]
+  testthat::expect_equal(unname(lying), unname(turned))
+
+  skip_if_no_render()
+  testthat::skip_if_not_installed("xml2")
+  expect_grid_drawn_in_place(drawn_heat(flipped))
+})
+
+test_that("heat_flip_grid turns rows into columns and keeps each cell's tile", {
+  grid <- list(
+    points = list(c(5, 6), c(3, 4), c(1, 2)),
+    x = c("a", "b"),
+    y = c("r", "q", "p"),
+    cells = list(c(1L, 4L), c(2L, 5L), c(3L, NA))
+  )
+  flipped <- maidr:::heat_flip_grid(grid)
+  testthat::expect_identical(flipped$x, c("p", "q", "r"))
+  testthat::expect_identical(flipped$y, c("b", "a"))
+  testthat::expect_equal(flipped$points, list(c(2, 4, 6), c(1, 3, 5)))
+  testthat::expect_identical(flipped$cells, list(c(1L, 2L, 3L), c(4L, 5L, NA)))
 })
