@@ -3,12 +3,11 @@
 #
 # ggplot2 transforms y before the stat and stacks after it, so a band's
 # height in the built data, `ymax - ymin`, is the transformed value: under
-# `scale_y_log10()` a band of 100 read 2, and under `scale_y_sqrt()` a band
-# of 16 read 4. Stacking also writes every band with `ymin < ymax`, so a
-# band below zero lost its sign: -3 read 3, and under `scale_y_reverse()`,
-# which stacks the data as negatives, the sign is what the inverse needs.
-# Each band now reads its own value in data units, as it reads without the
-# scale.
+# `scale_y_log10()` a band of 100 read 2 and a band of 0.1 read -1, under
+# `scale_y_sqrt()` a band of 16 read 4, and under `scale_y_reverse()` a band
+# of 10 read -10. Each band now reads its own value in data units, as it
+# reads without the scale. The height keeps its sign, which the inverse
+# needs; the tests over negative values guard that.
 
 area_layer <- function(plot, row = 1L, col = 1L) {
   schema <- maidr:::Ggplot2PlotOrchestrator$new(plot)$generate_maidr_data()
@@ -137,7 +136,7 @@ test_that("a stacked area under scale_y_reverse() reads each band's own y", {
   expect_bands(band_ys(layer), data_ys(stacked, "g"))
 })
 
-test_that("a stacked area over negative values keeps their sign", {
+test_that("a stacked area over negative values still keeps their sign", {
   testthat::skip_if_not_installed("ggplot2")
 
   signed <- data.frame(
@@ -153,7 +152,7 @@ test_that("a stacked area over negative values keeps their sign", {
   expect_bands(band_ys(layer), data_ys(signed, "g"))
 })
 
-test_that("an unstacked area over negative values keeps their sign", {
+test_that("an unstacked area over negative values still keeps their sign", {
   testthat::skip_if_not_installed("ggplot2")
 
   dips <- data.frame(x = 1:4, y = c(2, -1, -3, 4))
