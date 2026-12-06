@@ -1338,6 +1338,15 @@
   The same held for an x given as a column and as an expression, and in
   each panel of a facet
   ([\#450](https://github.com/xability/r-maidr/issues/450)).
+- A stacked area layer with its own `data` or `aes(fill = )` names its
+  bands by the levels it draws. The levels were read from the plot’s
+  data and fill mapping, so a layer with data of its own read its bands
+  with no names, one whose fill differed from the plot’s read them by
+  the plot’s levels, and one with `inherit.aes = FALSE` by a fill it
+  does not map. The levels are now read as ggplot2 reads them: the
+  layer’s mapping, then the plot’s unless `inherit.aes = FALSE`, on the
+  data the layer draws
+  ([\#449](https://github.com/xability/r-maidr/issues/449)).
 
 #### Base R
 

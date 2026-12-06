@@ -637,7 +637,14 @@ mapping gives on the data: the levels present, in a factor's order, or
 sorted. A scale's <code>limits</code> play no part, and a level no row holds
 numbers no group, so the levels are read from those values – a
 column, or an expression such as <code>factor(wt %% 2)</code> – and never from
-the scale.</p><div class="section">
+the scale.</p>
+<p>The values are those of the layer, as ggplot2 evaluates them: the
+layer's own fill mapping, else the plot's unless
+<code>inherit.aes = FALSE</code>, on the data the layer draws
+(<code>Layer$layer_data()</code>): its own <code>data</code>, the plot's data passed through
+a <code>data</code> function, or else the plot's data. Read from the plot's data
+and mapping, a layer with data or a fill of its own named its series
+after levels it does not draw, or named none (#449).</p><div class="section">
 <h4 id="usage-9">Usage<a class="anchor" aria-label="anchor" href="#usage-9"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">Ggplot2AreaLayerProcessor</span><span class="op">$</span><span class="fu">fill_levels</span><span class="op">(</span><span class="va">built</span><span class="op">)</span></span></code></pre></div><p></p></div>
 </div><p></p><div class="section">

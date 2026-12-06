@@ -500,6 +500,14 @@ sorted. A scale's `limits` play no part, and a level no row holds
 numbers no group, so the levels are read from those values – a column,
 or an expression such as `factor(wt %% 2)` – and never from the scale.
 
+The values are those of the layer, as ggplot2 evaluates them: the
+layer's own fill mapping, else the plot's unless `inherit.aes = FALSE`,
+on the data the layer draws (`Layer$layer_data()`): its own `data`, the
+plot's data passed through a `data` function, or else the plot's data.
+Read from the plot's data and mapping, a layer with data or a fill of
+its own named its series after levels it does not draw, or named none
+(#449).
+
 #### Usage
 
     Ggplot2AreaLayerProcessor$fill_levels(built)
