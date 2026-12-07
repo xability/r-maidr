@@ -1,7 +1,7 @@
 #' MAIDR JavaScript library version bundled with this package
 #'
 #' @keywords internal
-MAIDR_VERSION <- "4.18.1"
+MAIDR_VERSION <- "5.0.0"
 
 #' Register JS dependencies for maidr
 #'
