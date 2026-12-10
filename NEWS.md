@@ -1622,6 +1622,16 @@
   names each chromosome's stretch on the ticks, "chr1" to "chr3". The axis
   was titled "Chromosome", so a SNP on chromosome 3 was read "Chromosome is
   450" (#411).
+* The DotPad SDK pin moved with the maidr.js 5.0.0 bundle to SDK 3.0.5. Its
+  braille engine is now `ttb-engine.mjs` and `ttb-engine.wasm` with
+  `liblouis.wasm` and `liblouis-tables.data`, and its notices are
+  `LIBLOUIS-COPYING.LESSER` and `MORPHOBR-NOTICE.txt`;
+  `maidr_download_dotpad_sdk()` fetches those files into `dotpad-sdk/3.0.5`,
+  and documents carry `lib/dotpad-sdk-3.0.5/`. A copy downloaded for 3.0.3
+  is not used: download again to keep the DotPad offline.
+  `?maidr_download_dotpad_sdk`, `?"maidr-options"`, the README and the
+  getting-started vignette now describe these files, where they described a
+  14 MB liblouis build shipped with its LGPL text and wrapper sources.
 
 # maidr 0.5.0
 
