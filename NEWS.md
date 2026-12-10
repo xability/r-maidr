@@ -1082,6 +1082,15 @@
   and its y along the bottom. It was read as the data lies, so the right
   arrow moved up a tile and the up arrow right, and each axis was titled by
   the aesthetic drawn along the other (#462).
+* A binned heatmap labels its bins in data units under a transformed
+  scale. `geom_bin_2d()`, `stat_summary_2d()` and a density drawn as a
+  raster bin after the transformation, and their bins were labelled with
+  the transformed edges: under `scale_x_reverse()` a bin from 1 to 2 read
+  "-2 to -1", and under `scale_x_log10()` a bin from 10 to 100 read "1 to
+  2". Each edge is now put back through the scale's inverse and read lower
+  first, so the bin reads "1 to 2" and "10 to 100"; a bin reaching past
+  the scale's domain, as below zero under `scale_x_sqrt()`, reads from its
+  end. The bins keep the order they are drawn in (#470).
 
 * An area under a transformed y scale reads each band in data units.
   ggplot2 transforms y before it stacks, so a band's height is in the

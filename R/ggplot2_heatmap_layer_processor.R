@@ -358,8 +358,12 @@ Ggplot2HeatmapLayerProcessor <- R6::R6Class(
       # the side and y along the bottom (`heat_flip_grid()`).
       flipped <- inherits(plot$coordinates, "CoordFlip")
 
+      # Its bins are labelled in data units (`heat_bin_edges_in_data_units()`).
       if (computed) {
-        grid <- self$extract_computed_grid(built_data, fill$label)
+        grid <- self$extract_computed_grid(
+          heat_bin_edges_in_data_units(built_data, built, panel_id),
+          fill$label
+        )
         return(if (flipped) heat_flip_grid(grid) else grid)
       }
 
@@ -952,6 +956,62 @@ heat_drawn_levels <- function(levels, scale) {
   placed <- which(!is.na(positions))
   drawn <- placed[order(positions[placed])]
   list(levels = levels[drawn], positions = positions[drawn])
+}
+
+#' A computed heatmap's bin edges in data units
+#'
+#' A stat computes its grid after the scale's transformation, so the edges in
+#' the built data are transformed: under `scale_x_reverse()` a bin from 1 to
+#' 2 is built from -2 to -1, and under `scale_x_log10()` a bin from 10 to 100
+#' from 1 to 2. The bins were labelled with those numbers. Each edge is put
+#' back through the inverse of the transformation the panel draws its axis
+#' with (`heat_panel_scale()`), and each bin's edges are kept lower first, so
+#' a bin reads "1 to 2" under `scale_x_reverse()` as it does without it. An
+#' edge past the end of the transformation's domain, as a bin reaching below
+#' zero on `scale_x_sqrt()`, is read at that end: squared, -0.5 would read
+#' 0.25. The bin centres the grid is ordered and matched by are left as
+#' built, so the bins keep the order they are drawn in. An axis whose inverse
+#' gives anything but plain numbers, as a date scale's gives dates, keeps its
+#' edges as built, as does an identity scale.
+#'
+#' @param built_data This panel's built data
+#' @param built The built ggplot2 object
+#' @param panel_id The panel, or NULL for the first
+#' @return `built_data`, with `xmin`, `xmax`, `ymin` and `ymax` in data units
+#' @keywords internal
+#' @noRd
+heat_bin_edges_in_data_units <- function(built_data, built, panel_id = NULL) {
+  for (axis in c("x", "y")) {
+    columns <- paste0(axis, c("min", "max"))
+    transformation <- scale_transformation(heat_panel_scale(built, axis, panel_id))
+    undo <- !is.null(transformation) && !identical(transformation$name, "identity") &&
+      is.function(transformation$inverse) && all(columns %in% names(built_data))
+    if (!undo) {
+      next
+    }
+    ends <- tryCatch(
+      sort(suppressWarnings(as.numeric(transformation$transform(transformation$domain)))),
+      error = function(e) NULL
+    )
+    if (length(ends) != 2L) {
+      ends <- c(-Inf, Inf)
+    }
+    edges <- tryCatch(
+      lapply(built_data[columns], function(edge) {
+        suppressWarnings(transformation$inverse(pmin(pmax(edge, ends[1]), ends[2])))
+      }),
+      error = function(e) NULL
+    )
+    plain <- length(edges) == 2L && all(vapply(edges, function(edge) {
+      is.numeric(edge) && !is.object(edge) && length(edge) == nrow(built_data)
+    }, logical(1)))
+    if (!plain) {
+      next
+    }
+    built_data[[columns[1]]] <- pmin(edges[[1]], edges[[2]])
+    built_data[[columns[2]]] <- pmax(edges[[1]], edges[[2]])
+  }
+  built_data
 }
 
 #' Which drawn tile each cell of a heatmap is, where the frontend needs telling
