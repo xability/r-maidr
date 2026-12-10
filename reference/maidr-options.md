@@ -62,20 +62,20 @@ system.
 - `maidr.dotpad_sdk_url`:
 
   Character. URL of a copy of the DotPad tactile-display SDK module
-  (`DotPadSDK-3.0.3.js`) that you serve yourself. maidr.js does not
-  bundle the SDK, whose braille engine is a 14 MB liblouis build; unless
-  told otherwise it imports the vendor's copy from jsDelivr the first
-  time a DotPad is connected, from a document rendered with
-  `use_cdn = FALSE` as much as any other. Set this to keep that path off
-  the network too. Falls back to the environment variable
-  `MAIDR_DOTPAD_SDK_URL`. Default: unset.
+  (`DotPadSDK-3.0.5.js`) that you serve yourself. maidr.js does not
+  bundle the SDK and its braille engine; unless told otherwise it
+  imports the vendor's copy from jsDelivr the first time a DotPad is
+  connected, from a document rendered with `use_cdn = FALSE` as much as
+  any other. Set this to keep that path off the network too. Falls back
+  to the environment variable `MAIDR_DOTPAD_SDK_URL`. Default: unset.
 
 - `maidr.dotpad_asset_base_url`:
 
-  Character. URL of the directory holding the SDK's braille engine
-  (`liblouis.js`, `.wasm`, `.data`), needed only when it is not the
-  `lib/` folder beside the module. Falls back to the environment
-  variable `MAIDR_DOTPAD_ASSET_BASE_URL`. Default: unset.
+  Character. URL of the directory holding the SDK's braille engine and
+  its tables (`ttb-engine.mjs`, the WASM files and
+  `liblouis-tables.data`), needed only when it is not the `lib/` folder
+  beside the module. Falls back to the environment variable
+  `MAIDR_DOTPAD_ASSET_BASE_URL`. Default: unset.
 
 - `maidr.dotpad_sdk_dir`:
 
@@ -157,7 +157,7 @@ Options can be set in your `.Rprofile` to persist across sessions:
 
     # Serve the DotPad SDK from your own server instead of jsDelivr
     options(
-      maidr.dotpad_sdk_url = "https://example.org/vendor/DotPadSDK-3.0.3.js",
+      maidr.dotpad_sdk_url = "https://example.org/vendor/DotPadSDK-3.0.5.js",
       maidr.dotpad_asset_base_url = "https://example.org/vendor/lib/"
     )
 

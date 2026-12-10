@@ -31,7 +31,7 @@
 <meta name="DC.format" content="text/html">
 <meta name="DC.language" content="en">
 <meta name="DC.rights" content="MIT">
-<meta name="DC.date" content="2026-12-06">
+<meta name="DC.date" content="2026-12-10">
 </head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -327,6 +327,7 @@
 <li>A new examples article, “lattice Chart Examples”, shows every lattice reading on a small chart, each marked <strong>[experimental]</strong>, and is listed under “Experimental plot families” on the examples hub and in the pkgdown Articles menu. The README gains a lattice table under “Experimental Plot Types” and says what printing a lattice chart does; the getting-started vignette shows lattice use, and it and <code><a href="../reference/maidr-package.html">?maidr</a></code> list lattice’s readings as experimental. Five lattice example scripts ship with the package, listed by <code><a href="../reference/run_example.html">run_example()</a></code> and run with <code>run_example("&lt;name&gt;", type = "lattice")</code> (<a href="https://github.com/xability/r-maidr/issues/333" class="external-link">#333</a>).</li>
 <li>The keyboard table in the README, the getting-started vignette and the examples hub says what the arrows do on a horizontal chart. It said Up and Down move between “box plot sections”, which holds for a vertical box plot only: on a horizontal one, as the vignette’s own <code><a href="https://rdrr.io/pkg/lattice/man/xyplot.html" class="external-link">bwplot()</a></code> is, Up and Down move between the boxes and Left and Right along the sections (<a href="https://github.com/xability/r-maidr/issues/411" class="external-link">#411</a>).</li>
 <li>The Manhattan plot in the <code>volcano</code> example and in <code><a href="../reference/maidr_manhattan.html">?maidr_manhattan</a></code> titles its x axis “Genomic position”, which is what its x holds, and names each chromosome’s stretch on the ticks, “chr1” to “chr3”. The axis was titled “Chromosome”, so a SNP on chromosome 3 was read “Chromosome is 450” (<a href="https://github.com/xability/r-maidr/issues/411" class="external-link">#411</a>).</li>
+<li>The DotPad SDK pin moved with the maidr.js 5.0.0 bundle to SDK 3.0.5. Its braille engine is now <code>ttb-engine.mjs</code> and <code>ttb-engine.wasm</code> with <code>liblouis.wasm</code> and <code>liblouis-tables.data</code>, and its notices are <code>LIBLOUIS-COPYING.LESSER</code> and <code>MORPHOBR-NOTICE.txt</code>; <code><a href="../reference/maidr_download_dotpad_sdk.html">maidr_download_dotpad_sdk()</a></code> fetches those files into <code>dotpad-sdk/3.0.5</code>, and documents carry <code>lib/dotpad-sdk-3.0.5/</code>. A copy downloaded for 3.0.3 is not used: download again to keep the DotPad offline. <code><a href="../reference/maidr_download_dotpad_sdk.html">?maidr_download_dotpad_sdk</a></code>, <code><a href="../reference/maidr-options.html">?"maidr-options"</a></code>, the README and the getting-started vignette now describe these files, where they described a 14 MB liblouis build shipped with its LGPL text and wrapper sources.</li>
 </ul></div>
 </div>
     <div class="section level2">

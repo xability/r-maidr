@@ -29,7 +29,7 @@
 <meta name="DC.format" content="text/html">
 <meta name="DC.language" content="en">
 <meta name="DC.rights" content="MIT">
-<meta name="DC.date" content="2026-10-13">
+<meta name="DC.date" content="2026-12-10">
 </head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -144,20 +144,21 @@ Charts are inline either way. Default: TRUE.</p></dd>
 
 <dt><code>maidr.dotpad_sdk_url</code></dt>
 <dd><p>Character. URL of a copy of the DotPad
-tactile-display SDK module (<code>DotPadSDK-3.0.3.js</code>) that you serve
-yourself. maidr.js does not bundle the SDK, whose braille engine is a
-14 MB liblouis build; unless told otherwise it imports the vendor's
-copy from jsDelivr the first time a DotPad is connected, from a
-document rendered with <code>use_cdn = FALSE</code> as much as any other.
+tactile-display SDK module (<code>DotPadSDK-3.0.5.js</code>) that you serve
+yourself. maidr.js does not bundle the SDK and its braille engine;
+unless told otherwise it imports the vendor's copy from jsDelivr the
+first time a DotPad is connected, from a document rendered with
+<code>use_cdn = FALSE</code> as much as any other.
 Set this to keep that path off the network too. Falls back to the
 environment variable <code>MAIDR_DOTPAD_SDK_URL</code>. Default: unset.</p></dd>
 
 <dt><code>maidr.dotpad_asset_base_url</code></dt>
 <dd><p>Character. URL of the directory
-holding the SDK's braille engine (<code>liblouis.js</code>, <code>.wasm</code>,
-<code>.data</code>), needed only when it is not the <code>lib/</code> folder
-beside the module. Falls back to the environment variable
-<code>MAIDR_DOTPAD_ASSET_BASE_URL</code>. Default: unset.</p></dd>
+holding the SDK's braille engine and its tables (<code>ttb-engine.mjs</code>,
+the WASM files and <code>liblouis-tables.data</code>), needed only when it
+is not the <code>lib/</code> folder beside the module. Falls back to the
+environment variable <code>MAIDR_DOTPAD_ASSET_BASE_URL</code>.
+Default: unset.</p></dd>
 
 <dt><code>maidr.dotpad_sdk_dir</code></dt>
 <dd><p>Character. Directory where
@@ -235,7 +236,7 @@ unless they changed it.</p></dd>
 <span></span>
 <span><span class="co"># Serve the DotPad SDK from your own server instead of jsDelivr</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span></span>
-<span>  maidr.dotpad_sdk_url <span class="op">=</span> <span class="st">"https://example.org/vendor/DotPadSDK-3.0.3.js"</span>,</span>
+<span>  maidr.dotpad_sdk_url <span class="op">=</span> <span class="st">"https://example.org/vendor/DotPadSDK-3.0.5.js"</span>,</span>
 <span>  maidr.dotpad_asset_base_url <span class="op">=</span> <span class="st">"https://example.org/vendor/lib/"</span></span>
 <span><span class="op">)</span></span>
 <span></span>

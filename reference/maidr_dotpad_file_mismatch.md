@@ -1,8 +1,7 @@
 # Why a file is not the one the manifest describes, or `NULL`
 
-Size first, because it is the failure with a story: the corrupt
-`liblouis.data` that motivated the pin was 7,685 bytes short, and a size
-says so where a digest only says "different".
+Size first, so a truncated download says how many bytes are missing,
+where a digest only says "different".
 
 ## Usage
 

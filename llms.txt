@@ -702,15 +702,16 @@ options(maidr.locale_base_url = FALSE)  # never fetch a pack: English only
 
 The other is connecting a [DotPad tactile
 display](https://maidr.ai/docs/TACTILE_DISPLAY.html). maidr.js does not
-bundle the DotPad SDK, whose braille engine is a 14 MB liblouis build,
-and imports the vendor’s copy from jsDelivr the first time a DotPad is
-connected. Rendering, sonification and braille work offline regardless.
-To keep the DotPad offline too, download the pinned SDK once and every
-`use_cdn = FALSE` document carries it in its `lib/` folder:
+bundle the DotPad SDK, so pages that do not use a DotPad need not carry
+its braille engine and tables; it imports the vendor’s copy from
+jsDelivr the first time a DotPad is connected. Rendering, sonification
+and braille work offline regardless. To keep the DotPad offline too,
+download the pinned SDK once and every `use_cdn = FALSE` document
+carries it in its `lib/` folder:
 
 ``` r
 
-maidr_download_dotpad_sdk()          # ~14 MB, once, into a per-user cache
+maidr_download_dotpad_sdk()          # once, into a per-user cache
 save_html(p, "plot.html", use_cdn = FALSE)   # lib/dotpad-sdk-<version>/ beside it
 ```
 
@@ -722,7 +723,7 @@ names:
 ``` r
 
 options(
-  maidr.dotpad_sdk_url = "https://intranet.example/dotpad/DotPadSDK-3.0.3.js",
+  maidr.dotpad_sdk_url = "https://intranet.example/dotpad/DotPadSDK-3.0.5.js",
   maidr.dotpad_asset_base_url = "https://intranet.example/dotpad/lib/"
 )
 # or: Sys.setenv(MAIDR_DOTPAD_SDK_URL = "...", MAIDR_DOTPAD_ASSET_BASE_URL = "...")

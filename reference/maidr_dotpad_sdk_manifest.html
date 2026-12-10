@@ -4,24 +4,18 @@ this is that pin, with the size and digests of every file a copy consists
 of. It is read from inst/dotpad-sdk.json, a copy of the
 dist/dotpad-sdk.json the maidr npm package ships as the single source of
 truth for its own pin. .github/scripts/fetch-maidr-bundle.sh refreshes
-the file with the bundle, so the two cannot drift once the bundled
-maidr.js is one that ships it. The maidr.js this package bundles (see
-MAIDR_VERSION) predates the file and still falls back to earlier commits
-of the vendor's repository when nothing on the page names a copy. That
-fallback is exactly what a downloaded copy or a configured URL replaces,
-so what a document loads is this pin either way; the bundle catches up at
-its next refresh (tools/update-maidr-assets.R)."><meta property="og:description" content="maidr.js loads the SDK from one commit of a repository on jsDelivr, and
+the file with the bundle, so the two cannot drift. The maidr.js this
+package bundles (see MAIDR_VERSION) ships it, and loads this pin when
+nothing on the page names a copy; a downloaded copy or a configured URL
+replaces that load with the same files."><meta property="og:description" content="maidr.js loads the SDK from one commit of a repository on jsDelivr, and
 this is that pin, with the size and digests of every file a copy consists
 of. It is read from inst/dotpad-sdk.json, a copy of the
 dist/dotpad-sdk.json the maidr npm package ships as the single source of
 truth for its own pin. .github/scripts/fetch-maidr-bundle.sh refreshes
-the file with the bundle, so the two cannot drift once the bundled
-maidr.js is one that ships it. The maidr.js this package bundles (see
-MAIDR_VERSION) predates the file and still falls back to earlier commits
-of the vendor's repository when nothing on the page names a copy. That
-fallback is exactly what a downloaded copy or a configured URL replaces,
-so what a document loads is this pin either way; the bundle catches up at
-its next refresh (tools/update-maidr-assets.R)."><meta property="og:image" content="https://raw.githubusercontent.com/xability/maidr/refs/heads/main/media/logo.jpg"><meta property="og:image:alt" content="maidr hex sticker logo - accessible data visualization for R"><meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@seo_jooyoung"><meta name="twitter:site" content="@seo_jooyoung"><meta property="og:type" content="website"><meta property="og:site_name" content="maidr"><meta property="og:locale" content="en_US"><meta name="twitter:image" content="https://raw.githubusercontent.com/xability/maidr/refs/heads/main/media/logo.jpg"><meta name="twitter:image:alt" content="maidr hex sticker logo - accessible data visualization for R"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.1.0/dist/cookieconsent.css" integrity="sha384-9KcNFt4axT+TNOVPHpwGHOm4Kv0UcMjdVya1kl+EPBQG+Vmqtz28cnx0f5PZYcnF" crossorigin="anonymous"><script defer src="https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.1.0/dist/cookieconsent.umd.js" integrity="sha384-xOY5eqzqHsjfa8YYAomICWjVJ3g9q1C1tWgRF09ut5PzRJjLFSpKH7gCsIN3hKcA" crossorigin="anonymous"></script><script type="text/plain" data-category="analytics">
+the file with the bundle, so the two cannot drift. The maidr.js this
+package bundles (see MAIDR_VERSION) ships it, and loads this pin when
+nothing on the page names a copy; a downloaded copy or a configured URL
+replaces that load with the same files."><meta property="og:image" content="https://raw.githubusercontent.com/xability/maidr/refs/heads/main/media/logo.jpg"><meta property="og:image:alt" content="maidr hex sticker logo - accessible data visualization for R"><meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@seo_jooyoung"><meta name="twitter:site" content="@seo_jooyoung"><meta property="og:type" content="website"><meta property="og:site_name" content="maidr"><meta property="og:locale" content="en_US"><meta name="twitter:image" content="https://raw.githubusercontent.com/xability/maidr/refs/heads/main/media/logo.jpg"><meta name="twitter:image:alt" content="maidr hex sticker logo - accessible data visualization for R"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.1.0/dist/cookieconsent.css" integrity="sha384-9KcNFt4axT+TNOVPHpwGHOm4Kv0UcMjdVya1kl+EPBQG+Vmqtz28cnx0f5PZYcnF" crossorigin="anonymous"><script defer src="https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.1.0/dist/cookieconsent.umd.js" integrity="sha384-xOY5eqzqHsjfa8YYAomICWjVJ3g9q1C1tWgRF09ut5PzRJjLFSpKH7gCsIN3hKcA" crossorigin="anonymous"></script><script type="text/plain" data-category="analytics">
   (function(){
     var s=document.createElement('script');
     s.async=true;
@@ -51,19 +45,16 @@ this is that pin, with the size and digests of every file a copy consists
 of. It is read from inst/dotpad-sdk.json, a copy of the
 dist/dotpad-sdk.json the maidr npm package ships as the single source of
 truth for its own pin. .github/scripts/fetch-maidr-bundle.sh refreshes
-the file with the bundle, so the two cannot drift once the bundled
-maidr.js is one that ships it. The maidr.js this package bundles (see
-MAIDR_VERSION) predates the file and still falls back to earlier commits
-of the vendor&#x27;s repository when nothing on the page names a copy. That
-fallback is exactly what a downloaded copy or a configured URL replaces,
-so what a document loads is this pin either way; the bundle catches up at
-its next refresh (tools/update-maidr-assets.R).">
+the file with the bundle, so the two cannot drift. The maidr.js this
+package bundles (see MAIDR_VERSION) ships it, and loads this pin when
+nothing on the page names a copy; a downloaded copy or a configured URL
+replaces that load with the same files.">
 <meta name="DC.identifier" content="https://r.maidr.ai/reference/maidr_dotpad_sdk_manifest.html">
 <meta name="DC.type" content="Text">
 <meta name="DC.format" content="text/html">
 <meta name="DC.language" content="en">
 <meta name="DC.rights" content="MIT">
-<meta name="DC.date" content="2026-09-16">
+<meta name="DC.date" content="2026-12-10">
 </head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -122,13 +113,10 @@ this is that pin, with the size and digests of every file a copy consists
 of. It is read from <code>inst/dotpad-sdk.json</code>, a copy of the
 <code>dist/dotpad-sdk.json</code> the maidr npm package ships as the single source of
 truth for its own pin. <code>.github/scripts/fetch-maidr-bundle.sh</code> refreshes
-the file with the bundle, so the two cannot drift once the bundled
-maidr.js is one that ships it. The maidr.js this package bundles (see
-<code>MAIDR_VERSION</code>) predates the file and still falls back to earlier commits
-of the vendor's repository when nothing on the page names a copy. That
-fallback is exactly what a downloaded copy or a configured URL replaces,
-so what a document loads is this pin either way; the bundle catches up at
-its next refresh (<code>tools/update-maidr-assets.R</code>).</p>
+the file with the bundle, so the two cannot drift. The maidr.js this
+package bundles (see <code>MAIDR_VERSION</code>) ships it, and loads this pin when
+nothing on the page names a copy; a downloaded copy or a configured URL
+replaces that load with the same files.</p>
     </div>
 
     <div class="section level2">
@@ -145,22 +133,21 @@ its next refresh (<code>tools/update-maidr-assets.R</code>).</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The files are served from <code>xability/dotpad-sdk-guide</code>, a mirror of the
-vendor's <code>dotincorp/dotpad-sdk-guide</code>. The vendor publishes SDK 3.0.3
+vendor's <code>dotincorp/dotpad-sdk-guide</code>. The vendor publishes the SDK
 only as a zip archive, which jsDelivr cannot serve a file out of, so the
 mirror carries the extracted files, byte-verified against the archive;
 the manifest's <code>upstream</code> entry records the vendor commit, the archive
 path and its SHA-256.</p>
-<p>The pin matters beyond immutability. Earlier commits of the vendor's
-repository carry a corrupt <code>liblouis.data</code>: its <code>.gitattributes</code> said
-<code>* text=auto</code> and the file is braille-table text with no NUL byte in it,
-so git rewrote its line endings on commit. It is an Emscripten package
-addressed by absolute byte offsets, so every table after the first dropped
-byte was read from the wrong place and the braille line silently fell back
-to grade 1. The pinned files carry the intact bytes.</p>
-<p>The liblouis build is LGPL-2.1-or-later. Its licence text and the sources
-of the WebAssembly wrapper are listed because the vendor's README asks
-anyone who redistributes the SDK to keep them beside the runtime files,
-which is the LGPL's relinking requirement.</p>
+<p>The pin matters beyond immutability. An earlier commit of the vendor's
+repository carried a corrupt <code>liblouis.data</code>, from the SDK's old file
+layout: its <code>.gitattributes</code> said <code>* text=auto</code> and the file had no NUL
+byte in it, so git rewrote its line endings on commit. It was an
+Emscripten package addressed by absolute byte offsets, so every table
+after the first dropped byte was read from the wrong place and the braille
+line silently fell back to grade 1. The pinned files carry the intact
+bytes.</p>
+<p>The manifest lists the liblouis and MorphoBR licence notices and the
+engine's build information beside the engine and table files.</p>
 <p>Read once per session: every render path asks for the manifest several
 times over, and the answer cannot change while the package is loaded.</p>
     </div>
