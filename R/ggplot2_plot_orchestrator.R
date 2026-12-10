@@ -427,14 +427,16 @@ Ggplot2PlotOrchestrator <- R6::R6Class(
           layer_type <- private$.adapter$detect_layer_type(layer, private$.plot)
         }
 
-        # Build axes with optional format config (nested per-axis)
+        # Build axes with optional format config (nested per-axis), keyed as
+        # this layer's axes are (`layer_format_config()`)
         layer_axes <- result$axes
-        if (!is.null(private$.format_config)) {
+        format_config <- layer_format_config(private$.format_config, private$.plot, layer_type)
+        if (!is.null(format_config)) {
           layer_axes <- attach_axis_format(
-            layer_axes, "x", private$.format_config$x
+            layer_axes, "x", format_config$x
           )
           layer_axes <- attach_axis_format(
-            layer_axes, "y", private$.format_config$y
+            layer_axes, "y", format_config$y
           )
         }
         validate_axes(layer_axes, context = "ggplot2 orchestrator")

@@ -385,7 +385,9 @@ process_facet_panel <- function(
     }
 
     # Add format config per axis (attaching the whole {x, y} list as the
-    # x-axis format would drop the y format and malform the x one)
+    # x-axis format would drop the y format and malform the x one), keyed as
+    # the layer's axes are (`layer_format_config()`)
+    format_config <- layer_format_config(format_config, plot, layer_type)
     if (!is.null(format_config)) {
       axes <- attach_axis_format(axes, "x", format_config$x)
       axes <- attach_axis_format(axes, "y", format_config$y)
