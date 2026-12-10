@@ -1421,6 +1421,23 @@
   along the other
   ([\#462](https://github.com/xability/r-maidr/issues/462)).
 
+- A binned heatmap labels its bins in data units under a transformed
+  scale.
+  [`geom_bin_2d()`](https://ggplot2.tidyverse.org/reference/geom_bin_2d.html),
+  [`stat_summary_2d()`](https://ggplot2.tidyverse.org/reference/stat_summary_2d.html)
+  and a density drawn as a raster bin after the transformation, and
+  their bins were labelled with the transformed edges: under
+  [`scale_x_reverse()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html)
+  a bin from 1 to 2 read “-2 to -1”, and under
+  [`scale_x_log10()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html)
+  a bin from 10 to 100 read “1 to 2”. Each edge is now put back through
+  the scale’s inverse and read lower first, so the bin reads “1 to 2”
+  and “10 to 100”; a bin reaching past the scale’s domain, as below zero
+  under
+  [`scale_x_sqrt()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html),
+  reads from its end. The bins keep the order they are drawn in
+  ([\#470](https://github.com/xability/r-maidr/issues/470)).
+
 - An area under a transformed y scale reads each band in data units.
   ggplot2 transforms y before it stacks, so a band’s height is in the
   scale’s units, and the area wrote it as built: a band of 100 read 2
