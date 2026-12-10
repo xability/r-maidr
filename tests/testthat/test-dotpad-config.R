@@ -298,8 +298,8 @@ dotpad_lib_dir <- paste0("dotpad-sdk-", real_dotpad_manifest$version)
 fake_sdk_contents <- function() {
   contents <- list(
     charToRaw("export class DotPadSDK {}\n"),
-    "lib/liblouis.js" = charToRaw("// liblouis\n"),
-    "lib/liblouis.data" = charToRaw(strrep("tables", 100))
+    "lib/ttb-engine.mjs" = charToRaw("// tactile braille engine\n"),
+    "lib/liblouis-tables.data" = charToRaw(strrep("tables", 100))
   )
   names(contents)[1] <- real_dotpad_manifest$module
   contents
@@ -356,8 +356,9 @@ test_that("the pins describe one commit of the repository the files are served f
     )
   )
   testthat::expect_true(manifest$module %in% manifest$files$path)
-  for (engine in c("liblouis.js", "liblouis.wasm", "liblouis.data")) {
-    testthat::expect_true(paste0(manifest$asset_dir, engine) %in% manifest$files$path)
+  assets <- c("ttb-engine.mjs", "ttb-engine.wasm", "liblouis.wasm", "liblouis-tables.data")
+  for (asset in assets) {
+    testthat::expect_true(paste0(manifest$asset_dir, asset) %in% manifest$files$path)
   }
   testthat::expect_true(all(manifest$files$bytes > 0))
   testthat::expect_true(all(grepl("^[0-9a-f]{32}$", manifest$files$md5)))
@@ -391,18 +392,27 @@ test_that("the pins are the shipped manifest, read as is", {
   }
 })
 
-test_that("the pinned liblouis.data is the intact one", {
-  # The corrupt copy was 7,685 bytes short; this size is the vendor's own
-  # release, restored at the pinned commit.
+test_that("the pinned liblouis tables have the published size", {
+  # The wasm loader reads this file by byte offset. The size is written here
+  # rather than read from the manifest, which would also pass had the
+  # manifest been regenerated from truncated tables.
   files <- maidr:::maidr_dotpad_sdk_manifest()$files
-  testthat::expect_identical(files$bytes[files$path == "lib/liblouis.data"], 13751594)
+  testthat::expect_identical(
+    files$bytes[files$path == "lib/liblouis-tables.data"],
+    9503140
+  )
 })
 
-test_that("the LGPL notice and wrapper sources travel with the engine", {
+test_that("the braille engine's notices and build manifest travel with it", {
   paths <- maidr:::maidr_dotpad_sdk_manifest()$files$path
-  testthat::expect_true("lib/LICENSES/liblouis-LGPL-2.1.txt" %in% paths)
-  testthat::expect_true("lib/liblouis-web/liblouis_web.c" %in% paths)
-  testthat::expect_true("lib/liblouis-web/build_liblouis_web.sh" %in% paths)
+  notices <- c(
+    "lib/LIBLOUIS-COPYING.LESSER",
+    "lib/MORPHOBR-NOTICE.txt",
+    "lib/build-manifest.json"
+  )
+  for (notice in notices) {
+    testthat::expect_true(notice %in% paths, info = notice)
+  }
 })
 
 test_that("the SDK directory is the option, then the variable, then a per-user cache", {
@@ -485,7 +495,7 @@ test_that("a corrupt download is refused and nothing is written", {
       base <- real_dotpad_manifest$base_url
       bytes <- contents[[substring(url, nchar(base) + 1)]]
       # The failure that motivated the pin: a file that arrives short.
-      if (endsWith(url, "liblouis.data")) bytes <- bytes[-length(bytes)]
+      if (endsWith(url, "liblouis-tables.data")) bytes <- bytes[-length(bytes)]
       writeBin(bytes, destfile)
       invisible(destfile)
     },
@@ -496,9 +506,9 @@ test_that("a corrupt download is refused and nothing is written", {
 
   testthat::expect_error(
     maidr_download_dotpad_sdk(dir, quiet = TRUE),
-    "liblouis.data .* expected 600 bytes, got 599"
+    "liblouis-tables\\.data .* expected 600 bytes, got 599"
   )
-  testthat::expect_false(file.exists(file.path(dir, "lib", "liblouis.data")))
+  testthat::expect_false(file.exists(file.path(dir, "lib", "liblouis-tables.data")))
   testthat::expect_false(file.exists(file.path(dir, "manifest.json")))
   testthat::expect_false(maidr:::maidr_dotpad_sdk_available(dir))
 })
@@ -510,7 +520,7 @@ test_that("a same-size corruption is caught by its digest", {
     maidr_dotpad_download_file = function(url, destfile) {
       base <- real_dotpad_manifest$base_url
       bytes <- contents[[substring(url, nchar(base) + 1)]]
-      if (endsWith(url, "liblouis.js")) bytes[length(bytes)] <- as.raw(0x58)
+      if (endsWith(url, "ttb-engine.mjs")) bytes[length(bytes)] <- as.raw(0x58)
       writeBin(bytes, destfile)
       invisible(destfile)
     },
@@ -559,10 +569,10 @@ test_that("a copy is complete only when every file is at its size", {
   on.exit(unlink(dir, recursive = TRUE), add = TRUE)
   testthat::expect_true(maidr:::maidr_dotpad_sdk_available(dir))
 
-  writeBin(charToRaw("short"), file.path(dir, "lib", "liblouis.data"))
+  writeBin(charToRaw("short"), file.path(dir, "lib", "liblouis-tables.data"))
   testthat::expect_false(maidr:::maidr_dotpad_sdk_available(dir))
 
-  unlink(file.path(dir, "lib", "liblouis.data"))
+  unlink(file.path(dir, "lib", "liblouis-tables.data"))
   testthat::expect_false(maidr:::maidr_dotpad_sdk_available(dir))
 
   testthat::expect_false(maidr:::maidr_dotpad_sdk_available(tempfile()))
@@ -590,7 +600,7 @@ test_that("an offline document carries the copy and points at it", {
 
     copied <- file.path(out_dir, "lib", dotpad_lib_dir)
     testthat::expect_true(file.exists(file.path(copied, real_dotpad_manifest$module)))
-    testthat::expect_true(file.exists(file.path(copied, "lib", "liblouis.data")))
+    testthat::expect_true(file.exists(file.path(copied, "lib", "liblouis-tables.data")))
 
     html <- paste(readLines(out_file, warn = FALSE), collapse = "\n")
     testthat::expect_true(grepl(
@@ -863,8 +873,8 @@ test_that("a file path that leaves its directory is refused", {
     "~/.bashrc",
     "C:/Windows/System32/drivers/etc/hosts",
     "lib\\..\\..\\outside.js",
-    "lib//liblouis.js",
-    "./liblouis.js"
+    "lib//ttb-engine.mjs",
+    "./ttb-engine.mjs"
   )
   for (escape in escapes) {
     testthat::expect_false(maidr:::maidr_dotpad_path_is_safe(escape), info = escape)
