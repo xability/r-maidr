@@ -787,9 +787,12 @@ process_patchwork_panel <- function(leaf_plot, panel_name, panel_index, row, col
           # scale's number format per axis, then hold the result to the
           # canonical {x,y,z} contract.
           sub_axes <- if (!is.null(sub$axes)) sub$axes else leaf_axes
-          if (!is.null(leaf_format)) {
-            sub_axes <- attach_axis_format(sub_axes, "x", leaf_format$x)
-            sub_axes <- attach_axis_format(sub_axes, "y", leaf_format$y)
+          sub_format <- layer_format_config(
+            leaf_format, leaf_plot, if (!is.null(sub$type)) sub$type else layer_type
+          )
+          if (!is.null(sub_format)) {
+            sub_axes <- attach_axis_format(sub_axes, "x", sub_format$x)
+            sub_axes <- attach_axis_format(sub_axes, "y", sub_format$y)
           }
           validate_axes(sub_axes, context = "patchwork subplot")
 

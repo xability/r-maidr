@@ -67,8 +67,9 @@ Ggplot2HeatmapLayerProcessor <- R6::R6Class(
       layer_index <- self$get_layer_index()
       # `coord_flip()` draws x up the side and y along the bottom, and the
       # cells are turned round to match (`heat_flip_grid()`), so each axis
-      # is titled by the aesthetic drawn along it.
-      flipped <- inherits(plot$coordinates, "CoordFlip")
+      # is titled by the aesthetic drawn along it, and takes that
+      # aesthetic's number format (`layer_format_config()`).
+      flipped <- coord_flipped(plot)
       axes <- build_axes(
         x = positional_axis_label(plot, built, if (flipped) "y" else "x", layer_index),
         y = positional_axis_label(plot, built, if (flipped) "x" else "y", layer_index),
@@ -356,7 +357,7 @@ Ggplot2HeatmapLayerProcessor <- R6::R6Class(
       # (#136).
       # Under `coord_flip()` the grid is turned round once read: x runs up
       # the side and y along the bottom (`heat_flip_grid()`).
-      flipped <- inherits(plot$coordinates, "CoordFlip")
+      flipped <- coord_flipped(plot)
 
       # Its bins are labelled in data units (`heat_bin_edges_in_data_units()`).
       if (computed) {

@@ -712,6 +712,49 @@ attach_axis_format <- function(axes, which, format_obj, default_label = NULL) {
   axes
 }
 
+#' Whether a ggplot2 plot is drawn under `coord_flip()`
+#'
+#' `coord_flip()` draws x up the side and y along the bottom. A heatmap is
+#' read as it is drawn under it (`heat_flip_grid()`), and its axis formats
+#' follow (`layer_format_config()`); the other layers are read by aesthetic.
+#'
+#' @param plot A ggplot2 object
+#' @return `TRUE` or `FALSE`
+#' @keywords internal
+#' @noRd
+coord_flipped <- function(plot) {
+  inherits(plot$coordinates, "CoordFlip")
+}
+
+#' A plot's axis number formats, keyed as one layer's axes are
+#'
+#' `extract_format_config()` reads each format from an aesthetic's scale:
+#' its `x` is the x scale's, and formats the x values. A layer's axes are
+#' keyed by aesthetic too, except a heatmap's under `coord_flip()`, which are
+#' keyed by the direction they are drawn in (`heat_flip_grid()`): its x axis
+#' holds the y values. The x scale's format was attached to that axis all
+#' the same, so under `scale_x_continuous(labels = scales::label_dollar())`
+#' the y values were read as dollars and the x values unformatted. For such
+#' a layer the two formats are swapped.
+#'
+#' @param format_config The plot's formats (`extract_format_config()`), or
+#'   NULL
+#' @param plot The ggplot2 object the layer is drawn in
+#' @param layer_type The layer's type
+#' @return `format_config`, with `x` and `y` swapped for a heatmap under
+#'   `coord_flip()`
+#' @keywords internal
+#' @noRd
+layer_format_config <- function(format_config, plot, layer_type) {
+  if (is.null(format_config) || !identical(layer_type, "heat") || !coord_flipped(plot)) {
+    return(format_config)
+  }
+  swapped <- list()
+  swapped$x <- format_config$y
+  swapped$y <- format_config$x
+  swapped
+}
+
 #' Validate a canonical axes object (strict)
 #'
 #' Enforces the canonical schema. On any violation, throws an error
