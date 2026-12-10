@@ -1438,6 +1438,18 @@
   reads from its end. The bins keep the order they are drawn in
   ([\#470](https://github.com/xability/r-maidr/issues/470)).
 
+- A heatmap under
+  [`coord_flip()`](https://ggplot2.tidyverse.org/reference/coord_flip.html)
+  formats each axis by the scale of the aesthetic drawn along it. The
+  number format of a scale’s label function went to the axis of the same
+  name, which a flipped heatmap draws the other aesthetic along: under
+  `scale_x_continuous(labels = scales::label_dollar())` its y values
+  were read as dollars and its x values unformatted. Other layers are
+  read by aesthetic under
+  [`coord_flip()`](https://ggplot2.tidyverse.org/reference/coord_flip.html)
+  and keep their formats
+  ([\#471](https://github.com/xability/r-maidr/issues/471)).
+
 - An area under a transformed y scale reads each band in data units.
   ggplot2 transforms y before it stacks, so a band’s height is in the
   scale’s units, and the area wrote it as built: a band of 100 read 2
