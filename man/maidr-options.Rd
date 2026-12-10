@@ -49,18 +49,19 @@ the setup chunk, to keep \code{png} for every chunk: a document whose
 \code{knitr: opts_chunk: dev: png}, cannot be told from the default.
 Charts are inline either way. Default: TRUE.}
 \item{\code{maidr.dotpad_sdk_url}}{Character. URL of a copy of the DotPad
-tactile-display SDK module (\code{DotPadSDK-3.0.3.js}) that you serve
-yourself. maidr.js does not bundle the SDK, whose braille engine is a
-14 MB liblouis build; unless told otherwise it imports the vendor's
-copy from jsDelivr the first time a DotPad is connected, from a
-document rendered with \code{use_cdn = FALSE} as much as any other.
+tactile-display SDK module (\code{DotPadSDK-3.0.5.js}) that you serve
+yourself. maidr.js does not bundle the SDK and its braille engine;
+unless told otherwise it imports the vendor's copy from jsDelivr the
+first time a DotPad is connected, from a document rendered with
+\code{use_cdn = FALSE} as much as any other.
 Set this to keep that path off the network too. Falls back to the
 environment variable \code{MAIDR_DOTPAD_SDK_URL}. Default: unset.}
 \item{\code{maidr.dotpad_asset_base_url}}{Character. URL of the directory
-holding the SDK's braille engine (\code{liblouis.js}, \code{.wasm},
-\code{.data}), needed only when it is not the \code{lib/} folder
-beside the module. Falls back to the environment variable
-\code{MAIDR_DOTPAD_ASSET_BASE_URL}. Default: unset.}
+holding the SDK's braille engine and its tables (\code{ttb-engine.mjs},
+the WASM files and \code{liblouis-tables.data}), needed only when it
+is not the \code{lib/} folder beside the module. Falls back to the
+environment variable \code{MAIDR_DOTPAD_ASSET_BASE_URL}.
+Default: unset.}
 \item{\code{maidr.dotpad_sdk_dir}}{Character. Directory where
 \code{\link{maidr_download_dotpad_sdk}()} writes the SDK and where
 \code{show()} and \code{save_html()} look for it when a document is
@@ -127,7 +128,7 @@ options(maidr.knitr_dev = FALSE)
 
 # Serve the DotPad SDK from your own server instead of jsDelivr
 options(
-  maidr.dotpad_sdk_url = "https://example.org/vendor/DotPadSDK-3.0.3.js",
+  maidr.dotpad_sdk_url = "https://example.org/vendor/DotPadSDK-3.0.5.js",
   maidr.dotpad_asset_base_url = "https://example.org/vendor/lib/"
 )
 

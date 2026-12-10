@@ -12,8 +12,8 @@ or \code{NULL} when unset.
 }
 \description{
 maidr.js does not bundle the DotPad tactile-display SDK: its braille engine
-is a 14 MB liblouis build that every document would carry for the few
-readers who own the device. So the first time a reader connects a DotPad,
+and tables would add a large download to every document, even for readers
+who do not use a DotPad. So the first time a reader connects a DotPad,
 maidr.js imports the SDK from the vendor's published copy on jsDelivr,
 pinned to a commit. That is the one path an offline document
 (\code{use_cdn = FALSE}) still takes to the network. The document renders,
@@ -25,8 +25,9 @@ the page names its own copy of the SDK, or one was downloaded with
 maidr.js reads two globals off the page before it loads:
 \code{window.MAIDR_DOTPAD_SDK_URL}, the SDK ES module, and
 \code{window.MAIDR_DOTPAD_ASSET_BASE_URL}, the directory holding the braille
-engine's \code{liblouis.js}, \code{.wasm} and \code{.data} files (by default the \verb{lib/}
-folder beside the module). This reads the R-side settings for them: the
+engine and its tables (\code{ttb-engine.mjs}, the WASM files and
+\code{liblouis-tables.data}; by default the \verb{lib/} folder beside the module).
+This reads the R-side settings for them: the
 options \code{maidr.dotpad_sdk_url} and \code{maidr.dotpad_asset_base_url}, falling
 back to the environment variables \code{MAIDR_DOTPAD_SDK_URL} and
 \code{MAIDR_DOTPAD_ASSET_BASE_URL}, which carry the same names as the globals.
