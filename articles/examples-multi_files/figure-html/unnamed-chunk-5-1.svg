@@ -38,13 +38,13 @@
 <rect x='171.86' y='49.00' width='48.45' height='69.35' style='stroke-width: 0.75; fill: #4682B4;' />
 </g>
 <g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwzNjAuMDA=)'>
-<text x='79.82' y='140.56' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='5.53px' lengthAdjust='spacingAndGlyphs'>4</text>
-<text x='137.95' y='140.56' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='5.53px' lengthAdjust='spacingAndGlyphs'>6</text>
-<text x='196.09' y='140.56' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='5.53px' lengthAdjust='spacingAndGlyphs'>8</text>
+<text x='79.82' y='140.56' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='6.33px' lengthAdjust='spacingAndGlyphs'>4</text>
+<text x='137.95' y='140.56' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='6.33px' lengthAdjust='spacingAndGlyphs'>6</text>
+<text x='196.09' y='140.56' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='6.33px' lengthAdjust='spacingAndGlyphs'>8</text>
 </g>
 <g clip-path='url(#cpMC4wMHwyNTIuMDB8MC4wMHwxODAuMDA=)'>
-<text x='137.95' y='28.61' text-anchor='middle' style='font-size: 11.95px; font-weight: bold; font-family: "Liberation Sans";' textLength='132.67px' lengthAdjust='spacingAndGlyphs'>Cars by Cylinder Count</text>
-<text x='137.95' y='164.46' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='41.50px' lengthAdjust='spacingAndGlyphs'>Cylinders</text>
+<text x='137.95' y='28.85' text-anchor='middle' style='font-size: 11.95px; font-weight: bold; font-family: "DejaVu Sans";' textLength='154.06px' lengthAdjust='spacingAndGlyphs'>Cars by Cylinder Count</text>
+<text x='137.95' y='164.46' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='46.41px' lengthAdjust='spacingAndGlyphs'>Cylinders</text>
 </g>
 <g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwzNjAuMDA=)'>
 <line x1='49.00' y1='118.35' x2='49.00' y2='49.00' style='stroke-width: 0.75;' />
@@ -56,10 +56,10 @@
 <line x1='49.00' y1='68.82' x2='43.03' y2='68.82' style='stroke-width: 0.75;' />
 <line x1='49.00' y1='58.91' x2='43.03' y2='58.91' style='stroke-width: 0.75;' />
 <line x1='49.00' y1='49.00' x2='43.03' y2='49.00' style='stroke-width: 0.75;' />
-<text transform='translate(34.66,118.35) rotate(-90)' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='5.53px' lengthAdjust='spacingAndGlyphs'>0</text>
-<text transform='translate(34.66,98.54) rotate(-90)' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='5.53px' lengthAdjust='spacingAndGlyphs'>4</text>
-<text transform='translate(34.66,78.72) rotate(-90)' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='5.53px' lengthAdjust='spacingAndGlyphs'>8</text>
-<text transform='translate(34.66,58.91) rotate(-90)' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='11.06px' lengthAdjust='spacingAndGlyphs'>12</text>
+<text transform='translate(34.66,118.35) rotate(-90.00)' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='6.33px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text transform='translate(34.66,98.54) rotate(-90.00)' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='6.33px' lengthAdjust='spacingAndGlyphs'>4</text>
+<text transform='translate(34.66,78.72) rotate(-90.00)' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='6.33px' lengthAdjust='spacingAndGlyphs'>8</text>
+<text transform='translate(34.66,58.91) rotate(-90.00)' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='12.66px' lengthAdjust='spacingAndGlyphs'>12</text>
 </g>
 <defs>
   <clipPath id='cpMzAxLjAwfDQ3OC45MHw0OS4wMHwxMTkuMDQ='>
@@ -74,9 +74,9 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpMjUyLjAwfDUwNC4wMHwwLjAwfDE4MC4wMA==)'>
-<text x='389.95' y='28.61' text-anchor='middle' style='font-size: 11.95px; font-weight: bold; font-family: "Liberation Sans";' textLength='97.47px' lengthAdjust='spacingAndGlyphs'>MPG Distribution</text>
-<text x='389.95' y='164.46' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='22.67px' lengthAdjust='spacingAndGlyphs'>MPG</text>
-<text transform='translate(262.76,84.02) rotate(-90)' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='47.02px' lengthAdjust='spacingAndGlyphs'>Frequency</text>
+<text x='389.95' y='28.85' text-anchor='middle' style='font-size: 11.95px; font-weight: bold; font-family: "DejaVu Sans";' textLength='114.92px' lengthAdjust='spacingAndGlyphs'>MPG Distribution</text>
+<text x='389.95' y='164.46' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='22.31px' lengthAdjust='spacingAndGlyphs'>MPG</text>
+<text transform='translate(262.76,84.02) rotate(-90.00)' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='51.42px' lengthAdjust='spacingAndGlyphs'>Frequency</text>
 </g>
 <g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwzNjAuMDA=)'>
 <line x1='307.59' y1='119.04' x2='444.86' y2='119.04' style='stroke-width: 0.75;' />
@@ -85,11 +85,11 @@
 <line x1='376.23' y1='119.04' x2='376.23' y2='125.02' style='stroke-width: 0.75;' />
 <line x1='410.54' y1='119.04' x2='410.54' y2='125.02' style='stroke-width: 0.75;' />
 <line x1='444.86' y1='119.04' x2='444.86' y2='125.02' style='stroke-width: 0.75;' />
-<text x='307.59' y='140.56' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='11.06px' lengthAdjust='spacingAndGlyphs'>10</text>
-<text x='341.91' y='140.56' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='11.06px' lengthAdjust='spacingAndGlyphs'>15</text>
-<text x='376.23' y='140.56' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='11.06px' lengthAdjust='spacingAndGlyphs'>20</text>
-<text x='410.54' y='140.56' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='11.06px' lengthAdjust='spacingAndGlyphs'>25</text>
-<text x='444.86' y='140.56' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='11.06px' lengthAdjust='spacingAndGlyphs'>30</text>
+<text x='307.59' y='140.56' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='12.66px' lengthAdjust='spacingAndGlyphs'>10</text>
+<text x='341.91' y='140.56' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='12.66px' lengthAdjust='spacingAndGlyphs'>15</text>
+<text x='376.23' y='140.56' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='12.66px' lengthAdjust='spacingAndGlyphs'>20</text>
+<text x='410.54' y='140.56' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='12.66px' lengthAdjust='spacingAndGlyphs'>25</text>
+<text x='444.86' y='140.56' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='12.66px' lengthAdjust='spacingAndGlyphs'>30</text>
 <line x1='301.00' y1='116.45' x2='301.00' y2='51.60' style='stroke-width: 0.75;' />
 <line x1='301.00' y1='116.45' x2='295.03' y2='116.45' style='stroke-width: 0.75;' />
 <line x1='301.00' y1='107.19' x2='295.03' y2='107.19' style='stroke-width: 0.75;' />
@@ -99,10 +99,10 @@
 <line x1='301.00' y1='70.13' x2='295.03' y2='70.13' style='stroke-width: 0.75;' />
 <line x1='301.00' y1='60.86' x2='295.03' y2='60.86' style='stroke-width: 0.75;' />
 <line x1='301.00' y1='51.60' x2='295.03' y2='51.60' style='stroke-width: 0.75;' />
-<text transform='translate(286.66,116.45) rotate(-90)' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='5.53px' lengthAdjust='spacingAndGlyphs'>0</text>
-<text transform='translate(286.66,97.92) rotate(-90)' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='5.53px' lengthAdjust='spacingAndGlyphs'>2</text>
-<text transform='translate(286.66,79.39) rotate(-90)' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='5.53px' lengthAdjust='spacingAndGlyphs'>4</text>
-<text transform='translate(286.66,60.86) rotate(-90)' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='5.53px' lengthAdjust='spacingAndGlyphs'>6</text>
+<text transform='translate(286.66,116.45) rotate(-90.00)' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='6.33px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text transform='translate(286.66,97.92) rotate(-90.00)' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='6.33px' lengthAdjust='spacingAndGlyphs'>2</text>
+<text transform='translate(286.66,79.39) rotate(-90.00)' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='6.33px' lengthAdjust='spacingAndGlyphs'>4</text>
+<text transform='translate(286.66,60.86) rotate(-90.00)' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='6.33px' lengthAdjust='spacingAndGlyphs'>6</text>
 </g>
 <g clip-path='url(#cpMzAxLjAwfDQ3OC45MHw0OS4wMHwxMTkuMDQ=)'>
 <rect x='307.59' y='97.92' width='13.73' height='18.53' style='stroke-width: 0.75; stroke: #FFFFFF; fill: #FF7F50;' />
@@ -163,19 +163,19 @@
 <line x1='118.22' y1='299.04' x2='118.22' y2='305.02' style='stroke-width: 0.75;' />
 <line x1='160.34' y1='299.04' x2='160.34' y2='305.02' style='stroke-width: 0.75;' />
 <line x1='202.45' y1='299.04' x2='202.45' y2='305.02' style='stroke-width: 0.75;' />
-<text x='76.10' y='320.56' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='5.53px' lengthAdjust='spacingAndGlyphs'>2</text>
-<text x='118.22' y='320.56' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='5.53px' lengthAdjust='spacingAndGlyphs'>3</text>
-<text x='160.34' y='320.56' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='5.53px' lengthAdjust='spacingAndGlyphs'>4</text>
-<text x='202.45' y='320.56' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='5.53px' lengthAdjust='spacingAndGlyphs'>5</text>
+<text x='76.10' y='320.56' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='6.33px' lengthAdjust='spacingAndGlyphs'>2</text>
+<text x='118.22' y='320.56' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='6.33px' lengthAdjust='spacingAndGlyphs'>3</text>
+<text x='160.34' y='320.56' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='6.33px' lengthAdjust='spacingAndGlyphs'>4</text>
+<text x='202.45' y='320.56' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='6.33px' lengthAdjust='spacingAndGlyphs'>5</text>
 <line x1='49.00' y1='297.55' x2='49.00' y2='242.36' style='stroke-width: 0.75;' />
 <line x1='49.00' y1='297.55' x2='43.03' y2='297.55' style='stroke-width: 0.75;' />
 <line x1='49.00' y1='283.76' x2='43.03' y2='283.76' style='stroke-width: 0.75;' />
 <line x1='49.00' y1='269.96' x2='43.03' y2='269.96' style='stroke-width: 0.75;' />
 <line x1='49.00' y1='256.16' x2='43.03' y2='256.16' style='stroke-width: 0.75;' />
 <line x1='49.00' y1='242.36' x2='43.03' y2='242.36' style='stroke-width: 0.75;' />
-<text transform='translate(34.66,297.55) rotate(-90)' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='11.06px' lengthAdjust='spacingAndGlyphs'>10</text>
-<text transform='translate(34.66,269.96) rotate(-90)' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='11.06px' lengthAdjust='spacingAndGlyphs'>20</text>
-<text transform='translate(34.66,242.36) rotate(-90)' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='11.06px' lengthAdjust='spacingAndGlyphs'>30</text>
+<text transform='translate(34.66,297.55) rotate(-90.00)' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='12.66px' lengthAdjust='spacingAndGlyphs'>10</text>
+<text transform='translate(34.66,269.96) rotate(-90.00)' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='12.66px' lengthAdjust='spacingAndGlyphs'>20</text>
+<text transform='translate(34.66,242.36) rotate(-90.00)' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='12.66px' lengthAdjust='spacingAndGlyphs'>30</text>
 <polygon points='49.00,299.04 226.90,299.04 226.90,229.00 49.00,229.00 ' style='stroke-width: 0.75;' />
 </g>
 <defs>
@@ -184,9 +184,9 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpMC4wMHwyNTIuMDB8MTgwLjAwfDM2MC4wMA==)'>
-<text x='137.95' y='208.61' text-anchor='middle' style='font-size: 11.95px; font-weight: bold; font-family: "Liberation Sans";' textLength='86.66px' lengthAdjust='spacingAndGlyphs'>MPG vs Weight</text>
-<text x='137.95' y='344.46' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='77.80px' lengthAdjust='spacingAndGlyphs'>Weight (1000 lbs)</text>
-<text transform='translate(10.76,264.02) rotate(-90)' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='22.67px' lengthAdjust='spacingAndGlyphs'>MPG</text>
+<text x='137.95' y='208.85' text-anchor='middle' style='font-size: 11.95px; font-weight: bold; font-family: "DejaVu Sans";' textLength='101.31px' lengthAdjust='spacingAndGlyphs'>MPG vs Weight</text>
+<text x='137.95' y='344.46' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='88.36px' lengthAdjust='spacingAndGlyphs'>Weight (1000 lbs)</text>
+<text transform='translate(10.76,264.02) rotate(-90.00)' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='22.31px' lengthAdjust='spacingAndGlyphs'>MPG</text>
 </g>
 <defs>
   <clipPath id='cpMzAxLjAwfDQ3OC45MHwyMjkuMDB8Mjk5LjA0'>
@@ -221,9 +221,9 @@
 <line x1='335.05' y1='299.04' x2='335.05' y2='305.02' style='stroke-width: 0.75;' />
 <line x1='389.95' y1='299.04' x2='389.95' y2='305.02' style='stroke-width: 0.75;' />
 <line x1='444.86' y1='299.04' x2='444.86' y2='305.02' style='stroke-width: 0.75;' />
-<text x='335.05' y='320.56' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='5.53px' lengthAdjust='spacingAndGlyphs'>3</text>
-<text x='389.95' y='320.56' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='5.53px' lengthAdjust='spacingAndGlyphs'>4</text>
-<text x='444.86' y='320.56' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='5.53px' lengthAdjust='spacingAndGlyphs'>5</text>
+<text x='335.05' y='320.56' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='6.33px' lengthAdjust='spacingAndGlyphs'>3</text>
+<text x='389.95' y='320.56' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='6.33px' lengthAdjust='spacingAndGlyphs'>4</text>
+<text x='444.86' y='320.56' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='6.33px' lengthAdjust='spacingAndGlyphs'>5</text>
 <line x1='301.00' y1='296.91' x2='301.00' y2='239.62' style='stroke-width: 0.75;' />
 <line x1='301.00' y1='296.91' x2='295.03' y2='296.91' style='stroke-width: 0.75;' />
 <line x1='301.00' y1='285.45' x2='295.03' y2='285.45' style='stroke-width: 0.75;' />
@@ -231,9 +231,8 @@
 <line x1='301.00' y1='262.53' x2='295.03' y2='262.53' style='stroke-width: 0.75;' />
 <line x1='301.00' y1='251.08' x2='295.03' y2='251.08' style='stroke-width: 0.75;' />
 <line x1='301.00' y1='239.62' x2='295.03' y2='239.62' style='stroke-width: 0.75;' />
-<text transform='translate(286.66,296.91) rotate(-90)' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='11.06px' lengthAdjust='spacingAndGlyphs'>50</text>
-<text transform='translate(286.66,273.99) rotate(-90)' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='16.59px' lengthAdjust='spacingAndGlyphs'>150</text>
-<text transform='translate(286.66,239.62) rotate(-90)' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='16.59px' lengthAdjust='spacingAndGlyphs'>300</text>
+<text transform='translate(286.66,296.91) rotate(-90.00)' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='12.66px' lengthAdjust='spacingAndGlyphs'>50</text>
+<text transform='translate(286.66,262.53) rotate(-90.00)' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='18.98px' lengthAdjust='spacingAndGlyphs'>200</text>
 </g>
 <defs>
   <clipPath id='cpMjUyLjAwfDUwNC4wMHwxODAuMDB8MzYwLjAw'>
@@ -241,9 +240,9 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpMjUyLjAwfDUwNC4wMHwxODAuMDB8MzYwLjAw)'>
-<text x='389.95' y='208.61' text-anchor='middle' style='font-size: 11.95px; font-weight: bold; font-family: "Liberation Sans";' textLength='154.56px' lengthAdjust='spacingAndGlyphs'>Horsepower by Gear Count</text>
-<text x='389.95' y='344.46' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='27.09px' lengthAdjust='spacingAndGlyphs'>Gears</text>
-<text transform='translate(262.76,264.02) rotate(-90)' text-anchor='middle' style='font-size: 9.96px; font-family: "Liberation Sans";' textLength='53.64px' lengthAdjust='spacingAndGlyphs'>Horsepower</text>
+<text x='389.95' y='208.85' text-anchor='middle' style='font-size: 11.95px; font-weight: bold; font-family: "DejaVu Sans";' textLength='181.36px' lengthAdjust='spacingAndGlyphs'>Horsepower by Gear Count</text>
+<text x='389.95' y='344.46' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='29.22px' lengthAdjust='spacingAndGlyphs'>Gears</text>
+<text transform='translate(262.76,264.02) rotate(-90.00)' text-anchor='middle' style='font-size: 9.96px; font-family: "DejaVu Sans";' textLength='59.75px' lengthAdjust='spacingAndGlyphs'>Horsepower</text>
 </g>
 <g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwzNjAuMDA=)'>
 <polygon points='301.00,299.04 478.90,299.04 478.90,229.00 301.00,229.00 ' style='stroke-width: 0.75;' />

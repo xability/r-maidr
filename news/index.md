@@ -783,6 +783,21 @@
 
 ### Bug Fixes
 
+- With svglite 2.3.0, a chart’s text is laid out again in the fonts its
+  SVG names. svglite 2.3.0 measures R’s “sans”, “serif” and “mono” as
+  the system’s own generic families, DejaVu Sans, Serif and Sans Mono on
+  Ubuntu, where up to 2.2.2 it measured them as Arial, Times and
+  Courier, found as the closest family installed (Liberation Sans, Serif
+  and Mono on a Linux with them). maidr’s SVG names Helvetica and Arial
+  for “sans”, and lays a Base R chart out on
+  [`pdf()`](https://rdrr.io/r/grDevices/pdf.html), which measures text
+  as Helvetica, so a ggplot2 or lattice chart was laid out for wider
+  text than the browser draws: “4 cyl” at 12 px is 28.5 px wide in
+  DejaVu Sans and 24.7 px in Arial. maidr’s page now gives svglite the
+  families it measured with up to 2.2.2, so a chart is laid out as it
+  was with either version. maidr now imports ‘systemfonts’, which
+  svglite already imports, to find them.
+
 #### R Markdown and Quarto
 
 - A Quarto document holding a chart made with

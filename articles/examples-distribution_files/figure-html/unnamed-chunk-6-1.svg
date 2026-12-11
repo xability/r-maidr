@@ -61,9 +61,9 @@
 <line x1='138.40' y1='286.56' x2='138.40' y2='293.76' style='stroke-width: 0.75;' />
 <line x1='266.40' y1='286.56' x2='266.40' y2='293.76' style='stroke-width: 0.75;' />
 <line x1='394.40' y1='286.56' x2='394.40' y2='293.76' style='stroke-width: 0.75;' />
-<text x='138.40' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='35.34px' lengthAdjust='spacingAndGlyphs'>setosa</text>
-<text x='266.40' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='51.36px' lengthAdjust='spacingAndGlyphs'>versicolor</text>
-<text x='394.40' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='44.03px' lengthAdjust='spacingAndGlyphs'>virginica</text>
+<text x='138.40' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='39.30px' lengthAdjust='spacingAndGlyphs'>setosa</text>
+<text x='266.40' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='58.56px' lengthAdjust='spacingAndGlyphs'>versicolor</text>
+<text x='394.40' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='51.02px' lengthAdjust='spacingAndGlyphs'>virginica</text>
 <line x1='59.04' y1='266.43' x2='59.04' y2='61.61' style='stroke-width: 0.75;' />
 <line x1='59.04' y1='266.43' x2='51.84' y2='266.43' style='stroke-width: 0.75;' />
 <line x1='59.04' y1='237.17' x2='51.84' y2='237.17' style='stroke-width: 0.75;' />
@@ -73,17 +73,13 @@
 <line x1='59.04' y1='120.13' x2='51.84' y2='120.13' style='stroke-width: 0.75;' />
 <line x1='59.04' y1='90.87' x2='51.84' y2='90.87' style='stroke-width: 0.75;' />
 <line x1='59.04' y1='61.61' x2='51.84' y2='61.61' style='stroke-width: 0.75;' />
-<text transform='translate(41.76,266.43) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>4.5</text>
-<text transform='translate(41.76,237.17) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>5.0</text>
-<text transform='translate(41.76,207.91) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>5.5</text>
-<text transform='translate(41.76,178.65) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>6.0</text>
-<text transform='translate(41.76,149.39) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>6.5</text>
-<text transform='translate(41.76,120.13) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>7.0</text>
-<text transform='translate(41.76,90.87) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>7.5</text>
-<text transform='translate(41.76,61.61) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>8.0</text>
-<text x='266.40' y='34.47' text-anchor='middle' style='font-size: 14.40px; font-weight: bold; font-family: "Liberation Sans";' textLength='195.16px' lengthAdjust='spacingAndGlyphs'>Sepal Length by Iris Species</text>
-<text x='266.40' y='341.28' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='42.69px' lengthAdjust='spacingAndGlyphs'>Species</text>
-<text transform='translate(12.96,172.80) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='98.03px' lengthAdjust='spacingAndGlyphs'>Sepal Length (cm)</text>
+<text transform='translate(41.76,266.43) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='19.09px' lengthAdjust='spacingAndGlyphs'>4.5</text>
+<text transform='translate(41.76,207.91) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='19.09px' lengthAdjust='spacingAndGlyphs'>5.5</text>
+<text transform='translate(41.76,149.39) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='19.09px' lengthAdjust='spacingAndGlyphs'>6.5</text>
+<text transform='translate(41.76,90.87) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='19.09px' lengthAdjust='spacingAndGlyphs'>7.5</text>
+<text x='266.40' y='34.77' text-anchor='middle' style='font-size: 14.40px; font-weight: bold; font-family: "DejaVu Sans";' textLength='229.58px' lengthAdjust='spacingAndGlyphs'>Sepal Length by Iris Species</text>
+<text x='266.40' y='341.28' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='46.20px' lengthAdjust='spacingAndGlyphs'>Species</text>
+<text transform='translate(12.96,172.80) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='110.03px' lengthAdjust='spacingAndGlyphs'>Sepal Length (cm)</text>
 <polygon points='59.04,286.56 473.76,286.56 473.76,59.04 59.04,59.04 ' style='stroke-width: 0.75;' />
 </g>
 </g>

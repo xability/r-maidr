@@ -26,9 +26,9 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwzNjAuMDA=)'>
-<text x='266.40' y='34.47' text-anchor='middle' style='font-size: 14.40px; font-weight: bold; font-family: "Liberation Sans";' textLength='229.78px' lengthAdjust='spacingAndGlyphs'>Website Visitors by Day and Hour</text>
-<text x='266.40' y='341.28' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='21.34px' lengthAdjust='spacingAndGlyphs'>Day</text>
-<text transform='translate(12.96,172.80) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='26.02px' lengthAdjust='spacingAndGlyphs'>Hour</text>
+<text x='266.40' y='34.77' text-anchor='middle' style='font-size: 14.40px; font-weight: bold; font-family: "DejaVu Sans";' textLength='272.19px' lengthAdjust='spacingAndGlyphs'>Website Visitors by Day and Hour</text>
+<text x='266.40' y='341.28' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='23.70px' lengthAdjust='spacingAndGlyphs'>Day</text>
+<text transform='translate(12.96,172.80) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='28.92px' lengthAdjust='spacingAndGlyphs'>Hour</text>
 </g>
 <defs>
   <clipPath id='cpNTkuMDR8NDczLjc2fDU5LjA0fDI4Ni41Ng=='>
@@ -84,11 +84,11 @@
 <line x1='266.40' y1='286.56' x2='266.40' y2='293.76' style='stroke-width: 0.75;' />
 <line x1='349.34' y1='286.56' x2='349.34' y2='293.76' style='stroke-width: 0.75;' />
 <line x1='432.29' y1='286.56' x2='432.29' y2='293.76' style='stroke-width: 0.75;' />
-<text x='100.51' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='23.34px' lengthAdjust='spacingAndGlyphs'>Mon</text>
-<text x='183.46' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='20.23px' lengthAdjust='spacingAndGlyphs'>Tue</text>
-<text x='266.40' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='24.45px' lengthAdjust='spacingAndGlyphs'>Wed</text>
-<text x='349.34' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='20.67px' lengthAdjust='spacingAndGlyphs'>Thu</text>
-<text x='432.29' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='14.00px' lengthAdjust='spacingAndGlyphs'>Fri</text>
+<text x='100.51' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='25.31px' lengthAdjust='spacingAndGlyphs'>Mon</text>
+<text x='183.46' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='20.50px' lengthAdjust='spacingAndGlyphs'>Tue</text>
+<text x='266.40' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='26.17px' lengthAdjust='spacingAndGlyphs'>Wed</text>
+<text x='349.34' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='22.55px' lengthAdjust='spacingAndGlyphs'>Thu</text>
+<text x='432.29' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='14.30px' lengthAdjust='spacingAndGlyphs'>Fri</text>
 <line x1='59.04' y1='272.34' x2='59.04' y2='73.26' style='stroke-width: 0.75;' />
 <line x1='59.04' y1='272.34' x2='51.84' y2='272.34' style='stroke-width: 0.75;' />
 <line x1='59.04' y1='243.90' x2='51.84' y2='243.90' style='stroke-width: 0.75;' />
@@ -98,10 +98,10 @@
 <line x1='59.04' y1='130.14' x2='51.84' y2='130.14' style='stroke-width: 0.75;' />
 <line x1='59.04' y1='101.70' x2='51.84' y2='101.70' style='stroke-width: 0.75;' />
 <line x1='59.04' y1='73.26' x2='51.84' y2='73.26' style='stroke-width: 0.75;' />
-<text transform='translate(41.76,272.34) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='23.34px' lengthAdjust='spacingAndGlyphs'>9am</text>
-<text transform='translate(41.76,215.46) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='29.12px' lengthAdjust='spacingAndGlyphs'>11am</text>
-<text transform='translate(41.76,158.58) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='23.34px' lengthAdjust='spacingAndGlyphs'>1pm</text>
-<text transform='translate(41.76,101.70) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='23.34px' lengthAdjust='spacingAndGlyphs'>3pm</text>
+<text transform='translate(41.76,272.34) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='26.69px' lengthAdjust='spacingAndGlyphs'>9am</text>
+<text transform='translate(41.76,215.46) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='34.33px' lengthAdjust='spacingAndGlyphs'>11am</text>
+<text transform='translate(41.76,158.58) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='26.95px' lengthAdjust='spacingAndGlyphs'>1pm</text>
+<text transform='translate(41.76,101.70) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='26.95px' lengthAdjust='spacingAndGlyphs'>3pm</text>
 </g>
 </g>
 </svg>

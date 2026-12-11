@@ -31,7 +31,7 @@
 <meta name="DC.format" content="text/html">
 <meta name="DC.language" content="en">
 <meta name="DC.rights" content="MIT">
-<meta name="DC.date" content="2026-12-10">
+<meta name="DC.date" content="2026-12-11">
 </head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -198,7 +198,8 @@
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-development-version">Bug Fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<div class="section level4">
+<ul><li>With svglite 2.3.0, a chart’s text is laid out again in the fonts its SVG names. svglite 2.3.0 measures R’s “sans”, “serif” and “mono” as the system’s own generic families, DejaVu Sans, Serif and Sans Mono on Ubuntu, where up to 2.2.2 it measured them as Arial, Times and Courier, found as the closest family installed (Liberation Sans, Serif and Mono on a Linux with them). maidr’s SVG names Helvetica and Arial for “sans”, and lays a Base R chart out on <code><a href="https://rdrr.io/r/grDevices/pdf.html" class="external-link">pdf()</a></code>, which measures text as Helvetica, so a ggplot2 or lattice chart was laid out for wider text than the browser draws: “4 cyl” at 12 px is 28.5 px wide in DejaVu Sans and 24.7 px in Arial. maidr’s page now gives svglite the families it measured with up to 2.2.2, so a chart is laid out as it was with either version. maidr now imports ‘systemfonts’, which svglite already imports, to find them.</li>
+</ul><div class="section level4">
 <h4 id="r-markdown-and-quarto-development-version-1">R Markdown and Quarto<a class="anchor" aria-label="anchor" href="#r-markdown-and-quarto-development-version-1"></a></h4>
 <ul><li>A Quarto document holding a chart made with <code><a href="../reference/maidr_htmlwidget.html">maidr_htmlwidget()</a></code> renders again. Quarto copies every dependency of a page from disk, and stopped with “Dependency maidr-locale-config 1.0.0 is not disk-based”, or the same of <code>maidr-dotpad-config</code> when a DotPad SDK location is set. The two dependencies, which only write to the page’s <code>&lt;head&gt;</code>, now name the bundle’s directory without declaring any file in it (<a href="https://github.com/xability/r-maidr/issues/352" class="external-link">#352</a>).</li>
 <li>A Base R chart in an R Markdown or Quarto document is read from the chunk’s own graphics device. maidr read whichever device was current when ‘knitr’ wrote the figure, which is the chunk’s only when no other device is open: with a <code><a href="https://rdrr.io/r/grDevices/pdf.html" class="external-link">pdf()</a></code> left open, or the IDE’s screen when the document is rendered from the console, a chunk’s Base R chart came out as a static image, and a chart drawn at the console and never shown could be shown in place of the figure of a chunk that drew no Base R chart (<a href="https://github.com/xability/r-maidr/issues/352" class="external-link">#352</a>).</li>

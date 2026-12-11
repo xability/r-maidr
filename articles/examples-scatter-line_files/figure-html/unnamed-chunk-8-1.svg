@@ -41,25 +41,25 @@
 <line x1='176.80' y1='286.56' x2='176.80' y2='293.76' style='stroke-width: 0.75;' />
 <line x1='279.20' y1='286.56' x2='279.20' y2='293.76' style='stroke-width: 0.75;' />
 <line x1='381.60' y1='286.56' x2='381.60' y2='293.76' style='stroke-width: 0.75;' />
-<text x='74.40' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>0</text>
-<text x='176.80' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>2</text>
-<text x='279.20' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>4</text>
-<text x='381.60' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>6</text>
+<text x='74.40' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='7.64px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='176.80' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='7.64px' lengthAdjust='spacingAndGlyphs'>2</text>
+<text x='279.20' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='7.64px' lengthAdjust='spacingAndGlyphs'>4</text>
+<text x='381.60' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='7.64px' lengthAdjust='spacingAndGlyphs'>6</text>
 <polygon points='59.04,286.56 473.76,286.56 473.76,59.04 59.04,59.04 ' style='stroke-width: 0.75;' />
-<text x='266.40' y='34.47' text-anchor='middle' style='font-size: 14.40px; font-weight: bold; font-family: "Liberation Sans";' textLength='151.94px' lengthAdjust='spacingAndGlyphs'>Overnight Hypnogram</text>
-<text x='266.40' y='341.28' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='110.69px' lengthAdjust='spacingAndGlyphs'>Hours after lights out</text>
-<text transform='translate(12.96,172.80) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='63.36px' lengthAdjust='spacingAndGlyphs'>Sleep stage</text>
+<text x='266.40' y='34.77' text-anchor='middle' style='font-size: 14.40px; font-weight: bold; font-family: "DejaVu Sans";' textLength='180.05px' lengthAdjust='spacingAndGlyphs'>Overnight Hypnogram</text>
+<text x='266.40' y='341.28' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='127.52px' lengthAdjust='spacingAndGlyphs'>Hours after lights out</text>
+<text transform='translate(12.96,172.80) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='70.50px' lengthAdjust='spacingAndGlyphs'>Sleep stage</text>
 <line x1='59.04' y1='278.13' x2='59.04' y2='67.47' style='stroke-width: 0.75;' />
 <line x1='59.04' y1='278.13' x2='51.84' y2='278.13' style='stroke-width: 0.75;' />
 <line x1='59.04' y1='225.47' x2='51.84' y2='225.47' style='stroke-width: 0.75;' />
 <line x1='59.04' y1='172.80' x2='51.84' y2='172.80' style='stroke-width: 0.75;' />
 <line x1='59.04' y1='120.13' x2='51.84' y2='120.13' style='stroke-width: 0.75;' />
 <line x1='59.04' y1='67.47' x2='51.84' y2='67.47' style='stroke-width: 0.75;' />
-<text x='44.64' y='282.26' text-anchor='end' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='15.34px' lengthAdjust='spacingAndGlyphs'>N3</text>
-<text x='44.64' y='229.60' text-anchor='end' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='15.34px' lengthAdjust='spacingAndGlyphs'>N2</text>
-<text x='44.64' y='176.93' text-anchor='end' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='15.34px' lengthAdjust='spacingAndGlyphs'>N1</text>
-<text x='44.64' y='124.26' text-anchor='end' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='26.67px' lengthAdjust='spacingAndGlyphs'>REM</text>
-<text x='44.64' y='71.60' text-anchor='end' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='35.80px' lengthAdjust='spacingAndGlyphs'>Awake</text>
+<text x='44.64' y='282.51' text-anchor='end' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='16.62px' lengthAdjust='spacingAndGlyphs'>N3</text>
+<text x='44.64' y='229.84' text-anchor='end' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='16.62px' lengthAdjust='spacingAndGlyphs'>N2</text>
+<text x='44.64' y='177.17' text-anchor='end' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='16.62px' lengthAdjust='spacingAndGlyphs'>N1</text>
+<text x='44.64' y='124.51' text-anchor='end' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='26.28px' lengthAdjust='spacingAndGlyphs'>REM</text>
+<text x='44.64' y='71.84' text-anchor='end' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='38.81px' lengthAdjust='spacingAndGlyphs'>Awake</text>
 </g>
 </g>
 </svg>

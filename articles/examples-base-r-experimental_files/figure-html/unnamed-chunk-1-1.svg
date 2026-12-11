@@ -33,12 +33,10 @@
 <line x1='278.00' y1='286.56' x2='278.00' y2='293.76' style='stroke-width: 0.75;' />
 <line x1='310.73' y1='286.56' x2='310.73' y2='293.76' style='stroke-width: 0.75;' />
 <line x1='343.46' y1='286.56' x2='343.46' y2='293.76' style='stroke-width: 0.75;' />
-<text x='179.80' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='20.67px' lengthAdjust='spacingAndGlyphs'>-0.3</text>
-<text x='212.53' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='20.67px' lengthAdjust='spacingAndGlyphs'>-0.2</text>
-<text x='245.26' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='20.67px' lengthAdjust='spacingAndGlyphs'>-0.1</text>
-<text x='278.00' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.0</text>
-<text x='310.73' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.1</text>
-<text x='343.46' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.2</text>
+<text x='179.80' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='23.42px' lengthAdjust='spacingAndGlyphs'>-0.3</text>
+<text x='245.26' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='23.42px' lengthAdjust='spacingAndGlyphs'>-0.1</text>
+<text x='310.73' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='19.09px' lengthAdjust='spacingAndGlyphs'>0.1</text>
+<text x='343.46' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='19.09px' lengthAdjust='spacingAndGlyphs'>0.2</text>
 <line x1='159.84' y1='266.60' x2='159.84' y2='102.94' style='stroke-width: 0.75;' />
 <line x1='159.84' y1='266.60' x2='152.64' y2='266.60' style='stroke-width: 0.75;' />
 <line x1='159.84' y1='233.87' x2='152.64' y2='233.87' style='stroke-width: 0.75;' />
@@ -46,16 +44,14 @@
 <line x1='159.84' y1='168.40' x2='152.64' y2='168.40' style='stroke-width: 0.75;' />
 <line x1='159.84' y1='135.67' x2='152.64' y2='135.67' style='stroke-width: 0.75;' />
 <line x1='159.84' y1='102.94' x2='152.64' y2='102.94' style='stroke-width: 0.75;' />
-<text transform='translate(142.56,266.60) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='20.67px' lengthAdjust='spacingAndGlyphs'>-0.3</text>
-<text transform='translate(142.56,233.87) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='20.67px' lengthAdjust='spacingAndGlyphs'>-0.2</text>
-<text transform='translate(142.56,201.14) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='20.67px' lengthAdjust='spacingAndGlyphs'>-0.1</text>
-<text transform='translate(142.56,168.40) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.0</text>
-<text transform='translate(142.56,135.67) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.1</text>
-<text transform='translate(142.56,102.94) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='16.67px' lengthAdjust='spacingAndGlyphs'>0.2</text>
+<text transform='translate(142.56,266.60) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='23.42px' lengthAdjust='spacingAndGlyphs'>-0.3</text>
+<text transform='translate(142.56,201.14) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='23.42px' lengthAdjust='spacingAndGlyphs'>-0.1</text>
+<text transform='translate(142.56,135.67) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='19.09px' lengthAdjust='spacingAndGlyphs'>0.1</text>
+<text transform='translate(142.56,102.94) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='19.09px' lengthAdjust='spacingAndGlyphs'>0.2</text>
 <polygon points='159.84,286.56 372.96,286.56 372.96,73.44 159.84,73.44 ' style='stroke-width: 0.75;' />
-<text x='266.40' y='41.67' text-anchor='middle' style='font-size: 14.40px; font-weight: bold; font-family: "Liberation Sans";' textLength='160.73px' lengthAdjust='spacingAndGlyphs'>US arrests: PC1 vs PC2</text>
-<text x='266.40' y='341.28' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='23.34px' lengthAdjust='spacingAndGlyphs'>PC1</text>
-<text transform='translate(113.76,180.00) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='23.34px' lengthAdjust='spacingAndGlyphs'>PC2</text>
+<text x='266.40' y='41.97' text-anchor='middle' style='font-size: 14.40px; font-weight: bold; font-family: "DejaVu Sans";' textLength='185.70px' lengthAdjust='spacingAndGlyphs'>US arrests: PC1 vs PC2</text>
+<text x='266.40' y='341.28' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='23.25px' lengthAdjust='spacingAndGlyphs'>PC1</text>
+<text transform='translate(113.76,180.00) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='23.25px' lengthAdjust='spacingAndGlyphs'>PC2</text>
 </g>
 <defs>
   <clipPath id='cpMTU5Ljg0fDM3Mi45Nnw3My40NHwyODYuNTY='>
@@ -63,56 +59,56 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpMTU5Ljg0fDM3Mi45Nnw3My40NHwyODYuNTY=)'>
-<text x='249.32' y='224.90' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='47.36px' lengthAdjust='spacingAndGlyphs'>Alabama</text>
-<text x='221.25' y='222.13' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='36.02px' lengthAdjust='spacingAndGlyphs'>Alaska</text>
-<text x='226.69' y='138.33' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='40.69px' lengthAdjust='spacingAndGlyphs'>Arizona</text>
-<text x='282.11' y='224.27' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='50.02px' lengthAdjust='spacingAndGlyphs'>Arkansas</text>
-<text x='204.55' y='101.62' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='50.70px' lengthAdjust='spacingAndGlyphs'>California</text>
-<text x='233.93' y='127.20' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='48.70px' lengthAdjust='spacingAndGlyphs'>Colorado</text>
-<text x='317.53' y='122.53' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='63.36px' lengthAdjust='spacingAndGlyphs'>Connecticut</text>
-<text x='276.61' y='157.71' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='50.70px' lengthAdjust='spacingAndGlyphs'>Delaware</text>
-<text x='190.32' y='174.50' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='36.69px' lengthAdjust='spacingAndGlyphs'>Florida</text>
-<text x='230.30' y='230.42' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='42.69px' lengthAdjust='spacingAndGlyphs'>Georgia</text>
-<text x='304.55' y='100.35' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='36.03px' lengthAdjust='spacingAndGlyphs'>Hawaii</text>
-<text x='325.71' y='182.41' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='30.02px' lengthAdjust='spacingAndGlyphs'>Idaho</text>
-<text x='237.87' y='141.29' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='33.36px' lengthAdjust='spacingAndGlyphs'>Illinois</text>
-<text x='292.71' y='165.71' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='39.36px' lengthAdjust='spacingAndGlyphs'>Indiana</text>
-<text x='343.58' y='167.68' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='25.34px' lengthAdjust='spacingAndGlyphs'>Iowa</text>
-<text x='301.19' y='160.03' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='40.02px' lengthAdjust='spacingAndGlyphs'>Kansas</text>
-<text x='299.85' y='215.65' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='49.34px' lengthAdjust='spacingAndGlyphs'>Kentucky</text>
-<text x='232.46' y='212.82' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='51.38px' lengthAdjust='spacingAndGlyphs'>Louisiana</text>
-<text x='347.74' y='190.03' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='32.69px' lengthAdjust='spacingAndGlyphs'>Maine</text>
-<text x='226.69' y='191.20' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='49.36px' lengthAdjust='spacingAndGlyphs'>Maryland</text>
-<text x='292.14' y='104.77' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='80.02px' lengthAdjust='spacingAndGlyphs'>Massachusetts</text>
-<text x='216.65' y='164.35' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='48.03px' lengthAdjust='spacingAndGlyphs'>Michigan</text>
-<text x='327.25' y='143.57' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='55.36px' lengthAdjust='spacingAndGlyphs'>Minnesota</text>
-<text x='249.00' y='281.77' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='58.03px' lengthAdjust='spacingAndGlyphs'>Mississippi</text>
-<text x='257.72' y='160.56' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='44.69px' lengthAdjust='spacingAndGlyphs'>Missouri</text>
-<text x='312.49' y='197.20' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='46.69px' lengthAdjust='spacingAndGlyphs'>Montana</text>
-<text x='314.83' y='163.76' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='51.36px' lengthAdjust='spacingAndGlyphs'>Nebraska</text>
-<text x='194.36' y='136.97' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='41.36px' lengthAdjust='spacingAndGlyphs'>Nevada</text>
-<text x='347.37' y='170.67' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='85.38px' lengthAdjust='spacingAndGlyphs'>New Hampshire</text>
-<text x='272.71' y='104.52' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='62.69px' lengthAdjust='spacingAndGlyphs'>New Jersey</text>
-<text x='220.38' y='179.27' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='65.36px' lengthAdjust='spacingAndGlyphs'>New Mexico</text>
-<text x='229.04' y='134.78' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='50.70px' lengthAdjust='spacingAndGlyphs'>New York</text>
-<text x='245.31' y='275.32' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='77.38px' lengthAdjust='spacingAndGlyphs'>North Carolina</text>
-<text x='365.07' y='200.29' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='70.69px' lengthAdjust='spacingAndGlyphs'>North Dakota</text>
-<text x='284.57' y='138.50' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='25.34px' lengthAdjust='spacingAndGlyphs'>Ohio</text>
-<text x='287.07' y='159.43' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='54.69px' lengthAdjust='spacingAndGlyphs'>Oklahoma</text>
-<text x='276.28' y='146.41' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='40.02px' lengthAdjust='spacingAndGlyphs'>Oregon</text>
-<text x='303.85' y='145.20' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='71.38px' lengthAdjust='spacingAndGlyphs'>Pennsylvania</text>
-<text x='303.13' y='103.97' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='70.70px' lengthAdjust='spacingAndGlyphs'>Rhode Island</text>
-<text x='239.57' y='261.75' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='79.38px' lengthAdjust='spacingAndGlyphs'>South Carolina</text>
-<text x='335.84' y='210.62' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='72.69px' lengthAdjust='spacingAndGlyphs'>South Dakota</text>
-<text x='248.91' y='212.10' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='58.03px' lengthAdjust='spacingAndGlyphs'>Tennessee</text>
-<text x='238.57' y='153.47' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='31.34px' lengthAdjust='spacingAndGlyphs'>Texas</text>
-<text x='294.02' y='104.91' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='25.34px' lengthAdjust='spacingAndGlyphs'>Utah</text>
-<text x='359.51' y='237.07' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='44.69px' lengthAdjust='spacingAndGlyphs'>Vermont</text>
-<text x='280.80' y='180.71' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='39.81px' lengthAdjust='spacingAndGlyphs'>Virginia</text>
-<text x='284.31' y='126.82' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='62.92px' lengthAdjust='spacingAndGlyphs'>Washington</text>
-<text x='339.35' y='237.14' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='70.25px' lengthAdjust='spacingAndGlyphs'>West Virginia</text>
-<text x='338.51' y='144.54' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='54.69px' lengthAdjust='spacingAndGlyphs'>Wisconsin</text>
-<text x='296.31' y='186.29' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='49.91px' lengthAdjust='spacingAndGlyphs'>Wyoming</text>
+<text x='249.32' y='225.08' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='52.92px' lengthAdjust='spacingAndGlyphs'>Alabama</text>
+<text x='221.25' y='222.31' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='39.25px' lengthAdjust='spacingAndGlyphs'>Alaska</text>
+<text x='226.69' y='138.52' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='45.08px' lengthAdjust='spacingAndGlyphs'>Arizona</text>
+<text x='282.11' y='224.46' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='54.72px' lengthAdjust='spacingAndGlyphs'>Arkansas</text>
+<text x='204.55' y='101.81' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='56.98px' lengthAdjust='spacingAndGlyphs'>California</text>
+<text x='233.93' y='127.39' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='53.66px' lengthAdjust='spacingAndGlyphs'>Colorado</text>
+<text x='317.53' y='122.72' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='71.86px' lengthAdjust='spacingAndGlyphs'>Connecticut</text>
+<text x='276.61' y='157.89' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='56.55px' lengthAdjust='spacingAndGlyphs'>Delaware</text>
+<text x='190.32' y='174.68' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='40.83px' lengthAdjust='spacingAndGlyphs'>Florida</text>
+<text x='230.30' y='230.63' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='47.08px' lengthAdjust='spacingAndGlyphs'>Georgia</text>
+<text x='304.55' y='100.54' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='40.22px' lengthAdjust='spacingAndGlyphs'>Hawaii</text>
+<text x='325.71' y='182.59' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='33.48px' lengthAdjust='spacingAndGlyphs'>Idaho</text>
+<text x='237.87' y='141.47' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='38.06px' lengthAdjust='spacingAndGlyphs'>Illinois</text>
+<text x='292.71' y='165.90' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='44.44px' lengthAdjust='spacingAndGlyphs'>Indiana</text>
+<text x='343.58' y='167.90' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='28.06px' lengthAdjust='spacingAndGlyphs'>Iowa</text>
+<text x='301.19' y='160.25' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='42.50px' lengthAdjust='spacingAndGlyphs'>Kansas</text>
+<text x='299.85' y='215.86' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='54.83px' lengthAdjust='spacingAndGlyphs'>Kentucky</text>
+<text x='232.46' y='213.00' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='56.67px' lengthAdjust='spacingAndGlyphs'>Louisiana</text>
+<text x='347.74' y='190.21' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='36.05px' lengthAdjust='spacingAndGlyphs'>Maine</text>
+<text x='226.69' y='191.41' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='55.69px' lengthAdjust='spacingAndGlyphs'>Maryland</text>
+<text x='292.14' y='104.96' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='88.69px' lengthAdjust='spacingAndGlyphs'>Massachusetts</text>
+<text x='216.65' y='164.56' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='53.81px' lengthAdjust='spacingAndGlyphs'>Michigan</text>
+<text x='327.25' y='143.75' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='61.95px' lengthAdjust='spacingAndGlyphs'>Minnesota</text>
+<text x='249.00' y='281.98' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='63.92px' lengthAdjust='spacingAndGlyphs'>Mississippi</text>
+<text x='257.72' y='160.75' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='49.41px' lengthAdjust='spacingAndGlyphs'>Missouri</text>
+<text x='312.49' y='197.42' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='52.34px' lengthAdjust='spacingAndGlyphs'>Montana</text>
+<text x='314.83' y='163.94' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='56.66px' lengthAdjust='spacingAndGlyphs'>Nebraska</text>
+<text x='194.36' y='137.15' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='45.83px' lengthAdjust='spacingAndGlyphs'>Nevada</text>
+<text x='347.37' y='170.88' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='94.95px' lengthAdjust='spacingAndGlyphs'>New Hampshire</text>
+<text x='272.71' y='104.76' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='66.62px' lengthAdjust='spacingAndGlyphs'>New Jersey</text>
+<text x='220.38' y='179.46' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='71.92px' lengthAdjust='spacingAndGlyphs'>New Mexico</text>
+<text x='229.04' y='134.96' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='54.97px' lengthAdjust='spacingAndGlyphs'>New York</text>
+<text x='245.31' y='275.50' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='86.77px' lengthAdjust='spacingAndGlyphs'>North Carolina</text>
+<text x='365.07' y='200.47' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='79.92px' lengthAdjust='spacingAndGlyphs'>North Dakota</text>
+<text x='284.57' y='138.69' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='27.73px' lengthAdjust='spacingAndGlyphs'>Ohio</text>
+<text x='287.07' y='159.62' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='61.09px' lengthAdjust='spacingAndGlyphs'>Oklahoma</text>
+<text x='276.28' y='146.67' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='44.09px' lengthAdjust='spacingAndGlyphs'>Oregon</text>
+<text x='303.85' y='145.41' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='78.88px' lengthAdjust='spacingAndGlyphs'>Pennsylvania</text>
+<text x='303.13' y='104.15' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='77.84px' lengthAdjust='spacingAndGlyphs'>Rhode Island</text>
+<text x='239.57' y='261.93' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='88.08px' lengthAdjust='spacingAndGlyphs'>South Carolina</text>
+<text x='335.84' y='210.80' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='81.23px' lengthAdjust='spacingAndGlyphs'>South Dakota</text>
+<text x='248.91' y='212.32' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='62.58px' lengthAdjust='spacingAndGlyphs'>Tennessee</text>
+<text x='238.57' y='153.69' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='33.20px' lengthAdjust='spacingAndGlyphs'>Texas</text>
+<text x='294.02' y='105.10' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='28.45px' lengthAdjust='spacingAndGlyphs'>Utah</text>
+<text x='359.51' y='237.28' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='50.73px' lengthAdjust='spacingAndGlyphs'>Vermont</text>
+<text x='280.80' y='180.91' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='45.25px' lengthAdjust='spacingAndGlyphs'>Virginia</text>
+<text x='284.31' y='127.03' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='70.53px' lengthAdjust='spacingAndGlyphs'>Washington</text>
+<text x='339.35' y='237.35' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='78.56px' lengthAdjust='spacingAndGlyphs'>West Virginia</text>
+<text x='338.51' y='144.72' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='59.91px' lengthAdjust='spacingAndGlyphs'>Wisconsin</text>
+<text x='296.31' y='186.50' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='56.36px' lengthAdjust='spacingAndGlyphs'>Wyoming</text>
 </g>
 <g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwzNjAuMDA=)'>
 <line x1='164.55' y1='73.44' x2='363.08' y2='73.44' style='stroke-width: 0.75; stroke: #DF536B;' />
@@ -124,14 +120,14 @@
 <line x1='306.36' y1='73.44' x2='306.36' y2='66.24' style='stroke-width: 0.75; stroke: #DF536B;' />
 <line x1='334.72' y1='73.44' x2='334.72' y2='66.24' style='stroke-width: 0.75; stroke: #DF536B;' />
 <line x1='363.08' y1='73.44' x2='363.08' y2='66.24' style='stroke-width: 0.75; stroke: #DF536B;' />
-<text x='164.55' y='56.16' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-8</text>
-<text x='192.91' y='56.16' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-6</text>
-<text x='221.28' y='56.16' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-4</text>
-<text x='249.64' y='56.16' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-2</text>
-<text x='278.00' y='56.16' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>0</text>
-<text x='306.36' y='56.16' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>2</text>
-<text x='334.72' y='56.16' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>4</text>
-<text x='363.08' y='56.16' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>6</text>
+<text x='164.55' y='56.16' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='11.97px' lengthAdjust='spacingAndGlyphs'>-8</text>
+<text x='192.91' y='56.16' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='11.97px' lengthAdjust='spacingAndGlyphs'>-6</text>
+<text x='221.28' y='56.16' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='11.97px' lengthAdjust='spacingAndGlyphs'>-4</text>
+<text x='249.64' y='56.16' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='11.97px' lengthAdjust='spacingAndGlyphs'>-2</text>
+<text x='278.00' y='56.16' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='7.64px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='306.36' y='56.16' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='7.64px' lengthAdjust='spacingAndGlyphs'>2</text>
+<text x='334.72' y='56.16' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='7.64px' lengthAdjust='spacingAndGlyphs'>4</text>
+<text x='363.08' y='56.16' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='7.64px' lengthAdjust='spacingAndGlyphs'>6</text>
 <line x1='372.96' y1='281.85' x2='372.96' y2='83.32' style='stroke-width: 0.75; stroke: #DF536B;' />
 <line x1='372.96' y1='281.85' x2='380.16' y2='281.85' style='stroke-width: 0.75; stroke: #DF536B;' />
 <line x1='372.96' y1='253.49' x2='380.16' y2='253.49' style='stroke-width: 0.75; stroke: #DF536B;' />
@@ -141,21 +137,21 @@
 <line x1='372.96' y1='140.04' x2='380.16' y2='140.04' style='stroke-width: 0.75; stroke: #DF536B;' />
 <line x1='372.96' y1='111.68' x2='380.16' y2='111.68' style='stroke-width: 0.75; stroke: #DF536B;' />
 <line x1='372.96' y1='83.32' x2='380.16' y2='83.32' style='stroke-width: 0.75; stroke: #DF536B;' />
-<text transform='translate(398.88,281.85) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-8</text>
-<text transform='translate(398.88,253.49) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-6</text>
-<text transform='translate(398.88,225.12) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-4</text>
-<text transform='translate(398.88,196.76) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-2</text>
-<text transform='translate(398.88,168.40) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>0</text>
-<text transform='translate(398.88,140.04) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>2</text>
-<text transform='translate(398.88,111.68) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>4</text>
-<text transform='translate(398.88,83.32) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>6</text>
+<text transform='translate(398.88,281.85) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='11.97px' lengthAdjust='spacingAndGlyphs'>-8</text>
+<text transform='translate(398.88,253.49) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='11.97px' lengthAdjust='spacingAndGlyphs'>-6</text>
+<text transform='translate(398.88,225.12) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='11.97px' lengthAdjust='spacingAndGlyphs'>-4</text>
+<text transform='translate(398.88,196.76) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='11.97px' lengthAdjust='spacingAndGlyphs'>-2</text>
+<text transform='translate(398.88,168.40) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='7.64px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text transform='translate(398.88,140.04) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='7.64px' lengthAdjust='spacingAndGlyphs'>2</text>
+<text transform='translate(398.88,111.68) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='7.64px' lengthAdjust='spacingAndGlyphs'>4</text>
+<text transform='translate(398.88,83.32) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='7.64px' lengthAdjust='spacingAndGlyphs'>6</text>
 <polygon points='159.84,286.56 372.96,286.56 372.96,73.44 159.84,73.44 ' style='stroke-width: 0.75;' />
 </g>
 <g clip-path='url(#cpMTU5Ljg0fDM3Mi45Nnw3My40NHwyODYuNTY=)'>
-<text x='193.37' y='214.41' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='38.02px' lengthAdjust='spacingAndGlyphs'>Murder</text>
-<text x='185.90' y='191.45' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='39.34px' lengthAdjust='spacingAndGlyphs'>Assault</text>
-<text x='234.07' y='84.44' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='54.03px' lengthAdjust='spacingAndGlyphs'>UrbanPop</text>
-<text x='192.18' y='154.59' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "Liberation Sans";' textLength='28.69px' lengthAdjust='spacingAndGlyphs'>Rape</text>
+<text x='193.37' y='214.59' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "DejaVu Sans";' textLength='42.66px' lengthAdjust='spacingAndGlyphs'>Murder</text>
+<text x='185.90' y='191.63' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "DejaVu Sans";' textLength='43.70px' lengthAdjust='spacingAndGlyphs'>Assault</text>
+<text x='234.07' y='84.65' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "DejaVu Sans";' textLength='58.09px' lengthAdjust='spacingAndGlyphs'>UrbanPop</text>
+<text x='192.18' y='154.84' text-anchor='middle' style='font-size: 12.00px;fill: #DF536B; font-family: "DejaVu Sans";' textLength='30.45px' lengthAdjust='spacingAndGlyphs'>Rape</text>
 <line x1='278.00' y1='168.40' x2='210.30' y2='201.78' style='stroke-width: 0.75; stroke: #DF536B;' />
 <polyline points='214.30,195.79 210.30,201.78 217.48,202.25 ' style='stroke-width: 0.75; stroke: #DF536B;' />
 <line x1='278.00' y1='168.40' x2='204.32' y2='183.40' style='stroke-width: 0.75; stroke: #DF536B;' />

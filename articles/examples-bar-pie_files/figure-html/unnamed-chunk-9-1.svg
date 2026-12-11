@@ -26,12 +26,12 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwzNjAuMDA=)'>
-<text x='252.00' y='192.41' text-anchor='middle' style='font-size: 48.00px;fill: #16A085; font-family: "Liberation Sans";' textLength='256.14px' lengthAdjust='spacingAndGlyphs'>accessibility</text>
-<text x='247.01' y='226.39' text-anchor='middle' style='font-size: 36.58px;fill: #E74C3C; font-family: "Liberation Sans";' textLength='183.00px' lengthAdjust='spacingAndGlyphs'>sonification</text>
-<text x='278.04' y='160.47' text-anchor='middle' style='font-size: 31.49px;fill: #E67E22; font-family: "Liberation Sans";' textLength='84.03px' lengthAdjust='spacingAndGlyphs'>braille</text>
-<text x='237.37' y='244.73' text-anchor='middle' style='font-size: 25.37px;fill: #9B59B6; font-family: "Liberation Sans";' textLength='149.45px' lengthAdjust='spacingAndGlyphs'>screenreader</text>
-<text x='267.93' y='133.64' text-anchor='middle' style='font-size: 21.80px;fill: #9B59B6; font-family: "Liberation Sans";' textLength='89.70px' lengthAdjust='spacingAndGlyphs'>keyboard</text>
-<text x='263.26' y='118.30' text-anchor='middle' style='font-size: 18.23px;fill: #2ECC71; font-family: "Liberation Sans";' textLength='64.78px' lengthAdjust='spacingAndGlyphs'>contrast</text>
+<text x='252.00' y='193.24' text-anchor='middle' style='font-size: 48.00px;fill: #16A085; font-family: "DejaVu Sans";' textLength='292.84px' lengthAdjust='spacingAndGlyphs'>accessibility</text>
+<text x='271.36' y='157.37' text-anchor='middle' style='font-size: 36.58px;fill: #E74C3C; font-family: "DejaVu Sans";' textLength='210.42px' lengthAdjust='spacingAndGlyphs'>sonification</text>
+<text x='246.66' y='224.73' text-anchor='middle' style='font-size: 31.49px;fill: #E67E22; font-family: "DejaVu Sans";' textLength='97.84px' lengthAdjust='spacingAndGlyphs'>braille</text>
+<text x='237.37' y='245.12' text-anchor='middle' style='font-size: 25.37px;fill: #9B59B6; font-family: "DejaVu Sans";' textLength='167.45px' lengthAdjust='spacingAndGlyphs'>screenreader</text>
+<text x='284.61' y='123.44' text-anchor='middle' style='font-size: 21.80px;fill: #9B59B6; font-family: "DejaVu Sans";' textLength='101.08px' lengthAdjust='spacingAndGlyphs'>keyboard</text>
+<text x='228.92' y='259.09' text-anchor='middle' style='font-size: 18.23px;fill: #2ECC71; font-family: "DejaVu Sans";' textLength='75.12px' lengthAdjust='spacingAndGlyphs'>contrast</text>
 </g>
 </g>
 </svg>

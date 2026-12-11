@@ -29,48 +29,48 @@
 <rect x='0.00' y='0.00' width='504.00' height='360.00' style='stroke-width: 1.07; stroke: none; fill: #FFFFFF;' />
 </g>
 <defs>
-  <clipPath id='cpMzIuNzh8NDk4LjUyfDIyLjc3fDMyOS4xMg=='>
-    <rect x='32.78' y='22.77' width='465.74' height='306.35' />
+  <clipPath id='cpMzQuNjV8NDk4LjUyfDIzLjMyfDMyOC4yOQ=='>
+    <rect x='34.65' y='23.32' width='463.87' height='304.97' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpMzIuNzh8NDk4LjUyfDIyLjc3fDMyOS4xMg==)'>
-<polyline points='32.78,283.06 498.52,283.06 ' style='stroke-width: 0.53; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='32.78,175.94 498.52,175.94 ' style='stroke-width: 0.53; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='32.78,68.83 498.52,68.83 ' style='stroke-width: 0.53; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='32.78,229.50 498.52,229.50 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='32.78,122.38 498.52,122.38 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='55.69,329.12 55.69,22.77 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='93.86,329.12 93.86,22.77 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='132.04,329.12 132.04,22.77 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='170.21,329.12 170.21,22.77 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='208.39,329.12 208.39,22.77 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='246.56,329.12 246.56,22.77 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='284.74,329.12 284.74,22.77 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='322.91,329.12 322.91,22.77 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='361.09,329.12 361.09,22.77 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='399.26,329.12 399.26,22.77 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='437.44,329.12 437.44,22.77 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='475.62,329.12 475.62,22.77 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
-<polyline points='55.69,315.19 93.86,293.77 132.04,229.50 170.21,175.94 208.39,122.38 246.56,68.83 284.74,36.69 322.91,47.40 361.09,100.96 399.26,175.94 437.44,250.92 475.62,304.48 ' style='stroke-width: 2.56; stroke: #FF6347; stroke-linecap: butt;' />
+<g clip-path='url(#cpMzQuNjV8NDk4LjUyfDIzLjMyfDMyOC4yOQ==)'>
+<polyline points='34.65,282.44 498.52,282.44 ' style='stroke-width: 0.53; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='34.65,175.81 498.52,175.81 ' style='stroke-width: 0.53; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='34.65,69.17 498.52,69.17 ' style='stroke-width: 0.53; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='34.65,229.13 498.52,229.13 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='34.65,122.49 498.52,122.49 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='57.46,328.29 57.46,23.32 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='95.48,328.29 95.48,23.32 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='133.51,328.29 133.51,23.32 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='171.53,328.29 171.53,23.32 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='209.55,328.29 209.55,23.32 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='247.57,328.29 247.57,23.32 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='285.60,328.29 285.60,23.32 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='323.62,328.29 323.62,23.32 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='361.64,328.29 361.64,23.32 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='399.66,328.29 399.66,23.32 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='437.68,328.29 437.68,23.32 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='475.71,328.29 475.71,23.32 ' style='stroke-width: 1.07; stroke: #EBEBEB; stroke-linecap: butt;' />
+<polyline points='57.46,314.43 95.48,293.11 133.51,229.13 171.53,175.81 209.55,122.49 247.57,69.17 285.60,37.18 323.62,47.85 361.64,101.16 399.66,175.81 437.68,250.45 475.71,303.77 ' style='stroke-width: 2.56; stroke: #FF6347; stroke-linecap: butt;' />
 </g>
 <g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwzNjAuMDA=)'>
-<text x='27.85' y='232.53' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='9.78px' lengthAdjust='spacingAndGlyphs'>10</text>
-<text x='27.85' y='125.41' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='9.78px' lengthAdjust='spacingAndGlyphs'>20</text>
-<text x='55.69' y='340.10' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='14.19px' lengthAdjust='spacingAndGlyphs'>Jan</text>
-<text x='93.86' y='340.10' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='15.16px' lengthAdjust='spacingAndGlyphs'>Feb</text>
-<text x='132.04' y='340.10' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='15.14px' lengthAdjust='spacingAndGlyphs'>Mar</text>
-<text x='170.21' y='340.10' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='13.69px' lengthAdjust='spacingAndGlyphs'>Apr</text>
-<text x='208.39' y='340.10' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='16.62px' lengthAdjust='spacingAndGlyphs'>May</text>
-<text x='246.56' y='340.10' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='14.19px' lengthAdjust='spacingAndGlyphs'>Jun</text>
-<text x='284.74' y='340.10' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='11.25px' lengthAdjust='spacingAndGlyphs'>Jul</text>
-<text x='322.91' y='340.10' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='15.66px' lengthAdjust='spacingAndGlyphs'>Aug</text>
-<text x='361.09' y='340.10' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='15.66px' lengthAdjust='spacingAndGlyphs'>Sep</text>
-<text x='399.26' y='340.10' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='13.69px' lengthAdjust='spacingAndGlyphs'>Oct</text>
-<text x='437.44' y='340.10' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='15.66px' lengthAdjust='spacingAndGlyphs'>Nov</text>
-<text x='475.62' y='340.10' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "Liberation Sans";' textLength='15.66px' lengthAdjust='spacingAndGlyphs'>Dec</text>
-<text x='265.65' y='352.24' text-anchor='middle' style='font-size: 11.00px; font-family: "Liberation Sans";' textLength='30.59px' lengthAdjust='spacingAndGlyphs'>Month</text>
-<text transform='translate(13.05,175.94) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; font-family: "Liberation Sans";' textLength='80.09px' lengthAdjust='spacingAndGlyphs'>Temperature (C)</text>
-<text x='32.78' y='14.55' style='font-size: 13.20px; font-family: "Liberation Sans";' textLength='176.08px' lengthAdjust='spacingAndGlyphs'>Average Monthly Temperature</text>
+<text x='29.72' y='232.33' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='11.19px' lengthAdjust='spacingAndGlyphs'>10</text>
+<text x='29.72' y='125.70' text-anchor='end' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='11.19px' lengthAdjust='spacingAndGlyphs'>20</text>
+<text x='57.46' y='339.64' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='13.56px' lengthAdjust='spacingAndGlyphs'>Jan</text>
+<text x='95.48' y='339.64' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='15.56px' lengthAdjust='spacingAndGlyphs'>Feb</text>
+<text x='133.51' y='339.64' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='16.59px' lengthAdjust='spacingAndGlyphs'>Mar</text>
+<text x='171.53' y='339.64' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='15.20px' lengthAdjust='spacingAndGlyphs'>Apr</text>
+<text x='209.55' y='339.64' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='18.19px' lengthAdjust='spacingAndGlyphs'>May</text>
+<text x='247.57' y='339.64' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='13.75px' lengthAdjust='spacingAndGlyphs'>Jun</text>
+<text x='285.60' y='339.64' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='10.61px' lengthAdjust='spacingAndGlyphs'>Jul</text>
+<text x='323.62' y='339.64' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='17.17px' lengthAdjust='spacingAndGlyphs'>Aug</text>
+<text x='361.64' y='339.64' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='16.56px' lengthAdjust='spacingAndGlyphs'>Sep</text>
+<text x='399.66' y='339.64' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='15.22px' lengthAdjust='spacingAndGlyphs'>Oct</text>
+<text x='437.68' y='339.64' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='17.16px' lengthAdjust='spacingAndGlyphs'>Nov</text>
+<text x='475.71' y='339.64' text-anchor='middle' style='font-size: 8.80px;fill: #4D4D4D; font-family: "DejaVu Sans";' textLength='17.03px' lengthAdjust='spacingAndGlyphs'>Dec</text>
+<text x='266.58' y='352.23' text-anchor='middle' style='font-size: 11.00px; font-family: "DejaVu Sans";' textLength='34.47px' lengthAdjust='spacingAndGlyphs'>Month</text>
+<text transform='translate(13.50,175.81) rotate(-90.00)' text-anchor='middle' style='font-size: 11.00px; font-family: "DejaVu Sans";' textLength='89.44px' lengthAdjust='spacingAndGlyphs'>Temperature (C)</text>
+<text x='34.65' y='15.10' style='font-size: 13.20px; font-family: "DejaVu Sans";' textLength='198.83px' lengthAdjust='spacingAndGlyphs'>Average Monthly Temperature</text>
 </g>
 </g>
 </svg>

@@ -37,31 +37,31 @@
 <polyline points='216.17,105.14 213.65,101.76 ' style='stroke-width: 0.75;' />
 </g>
 <g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwzNjAuMDA=)'>
-<text x='211.14' y='102.67' text-anchor='end' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='42.69px' lengthAdjust='spacingAndGlyphs'>Chrome</text>
+<text x='211.14' y='102.85' text-anchor='end' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='47.08px' lengthAdjust='spacingAndGlyphs'>Chrome</text>
 </g>
 <g clip-path='url(#cpNTkuMDR8NDczLjc2fDU5LjA0fDI4Ni41Ng==)'>
 <polygon points='242.03,253.46 244.68,254.22 247.37,254.89 250.07,255.47 252.79,255.96 255.52,256.36 258.27,256.67 261.02,256.89 263.78,257.03 266.55,257.07 269.31,257.02 272.07,256.88 274.82,256.64 277.57,256.32 280.30,255.91 283.02,255.41 285.72,254.82 288.40,254.14 291.05,253.38 293.68,252.53 296.28,251.59 298.85,250.57 301.38,249.46 303.88,248.27 306.33,247.00 308.74,245.66 311.11,244.23 313.43,242.72 315.70,241.14 317.91,239.49 320.07,237.77 322.17,235.97 324.21,234.11 326.19,232.18 328.11,230.19 329.95,228.13 331.73,226.02 333.44,223.85 335.08,221.62 336.65,219.34 338.13,217.02 266.40,172.80 ' style='stroke-width: 0.75; fill: #2ECC71;' />
 <polyline points='296.28,251.59 297.78,255.53 ' style='stroke-width: 0.75;' />
 </g>
 <g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwzNjAuMDA=)'>
-<text x='299.27' y='263.76' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='31.34px' lengthAdjust='spacingAndGlyphs'>Safari</text>
+<text x='299.27' y='263.94' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='34.83px' lengthAdjust='spacingAndGlyphs'>Safari</text>
 </g>
 <g clip-path='url(#cpNTkuMDR8NDczLjc2fDU5LjA0fDI4Ni41Ng==)'>
 <polygon points='338.13,217.02 339.78,214.23 341.31,211.39 342.74,208.49 344.05,205.53 345.25,202.53 346.33,199.48 347.29,196.40 348.14,193.28 348.87,190.13 266.40,172.80 ' style='stroke-width: 0.75; fill: #9B59B6;' />
 <polyline points='344.66,204.04 348.58,205.60 ' style='stroke-width: 0.75;' />
 </g>
 <g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwzNjAuMDA=)'>
-<text x='352.49' y='210.26' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='28.02px' lengthAdjust='spacingAndGlyphs'>Edge</text>
+<text x='352.49' y='210.47' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='30.22px' lengthAdjust='spacingAndGlyphs'>Edge</text>
 </g>
 <g clip-path='url(#cpNTkuMDR8NDczLjc2fDU5LjA0fDI4Ni41Ng==)'>
 <polygon points='348.87,190.13 349.51,186.70 350.02,183.25 350.38,179.77 350.59,176.29 350.67,172.80 266.40,172.80 ' style='stroke-width: 0.75; fill: #E67E22;' />
 <polyline points='350.22,181.51 354.41,181.95 ' style='stroke-width: 0.75;' />
 </g>
 <g clip-path='url(#cpMC4wMHw1MDQuMDB8MC4wMHwzNjAuMDA=)'>
-<text x='358.60' y='186.67' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='36.67px' lengthAdjust='spacingAndGlyphs'>Firefox</text>
-<text x='266.40' y='34.47' text-anchor='middle' style='font-size: 14.40px; font-weight: bold; font-family: "Liberation Sans";' textLength='151.92px' lengthAdjust='spacingAndGlyphs'>Browser Market Share</text>
-<text x='266.40' y='341.28' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='44.02px' lengthAdjust='spacingAndGlyphs'>Browser</text>
-<text transform='translate(12.96,172.80) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='54.02px' lengthAdjust='spacingAndGlyphs'>Share (%)</text>
+<text x='358.60' y='186.86' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='39.72px' lengthAdjust='spacingAndGlyphs'>Firefox</text>
+<text x='266.40' y='34.77' text-anchor='middle' style='font-size: 14.40px; font-weight: bold; font-family: "DejaVu Sans";' textLength='180.83px' lengthAdjust='spacingAndGlyphs'>Browser Market Share</text>
+<text x='266.40' y='341.28' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='48.64px' lengthAdjust='spacingAndGlyphs'>Browser</text>
+<text transform='translate(12.96,172.80) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='59.25px' lengthAdjust='spacingAndGlyphs'>Share (%)</text>
 </g>
 </g>
 </svg>

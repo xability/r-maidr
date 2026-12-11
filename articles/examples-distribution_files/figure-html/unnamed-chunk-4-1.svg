@@ -44,13 +44,13 @@
 <line x1='350.36' y1='286.56' x2='350.36' y2='293.76' style='stroke-width: 0.75;' />
 <line x1='409.67' y1='286.56' x2='409.67' y2='293.76' style='stroke-width: 0.75;' />
 <line x1='468.98' y1='286.56' x2='468.98' y2='293.76' style='stroke-width: 0.75;' />
-<text x='113.12' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='13.34px' lengthAdjust='spacingAndGlyphs'>10</text>
-<text x='172.43' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='13.34px' lengthAdjust='spacingAndGlyphs'>20</text>
-<text x='231.74' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='13.34px' lengthAdjust='spacingAndGlyphs'>30</text>
-<text x='291.05' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='13.34px' lengthAdjust='spacingAndGlyphs'>40</text>
-<text x='350.36' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='13.34px' lengthAdjust='spacingAndGlyphs'>50</text>
-<text x='409.67' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='13.34px' lengthAdjust='spacingAndGlyphs'>60</text>
-<text x='468.98' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='13.34px' lengthAdjust='spacingAndGlyphs'>70</text>
+<text x='113.12' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='15.28px' lengthAdjust='spacingAndGlyphs'>10</text>
+<text x='172.43' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='15.28px' lengthAdjust='spacingAndGlyphs'>20</text>
+<text x='231.74' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='15.28px' lengthAdjust='spacingAndGlyphs'>30</text>
+<text x='291.05' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='15.28px' lengthAdjust='spacingAndGlyphs'>40</text>
+<text x='350.36' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='15.28px' lengthAdjust='spacingAndGlyphs'>50</text>
+<text x='409.67' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='15.28px' lengthAdjust='spacingAndGlyphs'>60</text>
+<text x='468.98' y='312.48' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='15.28px' lengthAdjust='spacingAndGlyphs'>70</text>
 <line x1='59.04' y1='278.15' x2='59.04' y2='59.52' style='stroke-width: 0.75;' />
 <line x1='59.04' y1='278.15' x2='51.84' y2='278.15' style='stroke-width: 0.75;' />
 <line x1='59.04' y1='246.92' x2='51.84' y2='246.92' style='stroke-width: 0.75;' />
@@ -60,14 +60,14 @@
 <line x1='59.04' y1='121.99' x2='51.84' y2='121.99' style='stroke-width: 0.75;' />
 <line x1='59.04' y1='90.76' x2='51.84' y2='90.76' style='stroke-width: 0.75;' />
 <line x1='59.04' y1='59.52' x2='51.84' y2='59.52' style='stroke-width: 0.75;' />
-<text transform='translate(41.76,278.15) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='30.02px' lengthAdjust='spacingAndGlyphs'>0.000</text>
-<text transform='translate(41.76,215.68) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='30.02px' lengthAdjust='spacingAndGlyphs'>0.010</text>
-<text transform='translate(41.76,153.22) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='30.02px' lengthAdjust='spacingAndGlyphs'>0.020</text>
-<text transform='translate(41.76,90.76) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='30.02px' lengthAdjust='spacingAndGlyphs'>0.030</text>
+<text transform='translate(41.76,278.15) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='34.38px' lengthAdjust='spacingAndGlyphs'>0.000</text>
+<text transform='translate(41.76,215.68) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='34.38px' lengthAdjust='spacingAndGlyphs'>0.010</text>
+<text transform='translate(41.76,153.22) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='34.38px' lengthAdjust='spacingAndGlyphs'>0.020</text>
+<text transform='translate(41.76,90.76) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='34.38px' lengthAdjust='spacingAndGlyphs'>0.030</text>
 <polygon points='59.04,286.56 473.76,286.56 473.76,59.04 59.04,59.04 ' style='stroke-width: 0.75;' />
-<text x='266.40' y='34.47' text-anchor='middle' style='font-size: 14.40px; font-weight: bold; font-family: "Liberation Sans";' textLength='276.70px' lengthAdjust='spacingAndGlyphs'>Age Distribution of Survey Respondents</text>
-<text x='266.40' y='341.28' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='21.34px' lengthAdjust='spacingAndGlyphs'>Age</text>
-<text transform='translate(12.96,172.80) rotate(-90)' text-anchor='middle' style='font-size: 12.00px; font-family: "Liberation Sans";' textLength='40.02px' lengthAdjust='spacingAndGlyphs'>Density</text>
+<text x='266.40' y='34.77' text-anchor='middle' style='font-size: 14.40px; font-weight: bold; font-family: "DejaVu Sans";' textLength='326.09px' lengthAdjust='spacingAndGlyphs'>Age Distribution of Survey Respondents</text>
+<text x='266.40' y='341.28' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='23.22px' lengthAdjust='spacingAndGlyphs'>Age</text>
+<text transform='translate(12.96,172.80) rotate(-90.00)' text-anchor='middle' style='font-size: 12.00px; font-family: "DejaVu Sans";' textLength='45.62px' lengthAdjust='spacingAndGlyphs'>Density</text>
 </g>
 <g clip-path='url(#cpNTkuMDR8NDczLjc2fDU5LjA0fDI4Ni41Ng==)'>
 <line x1='59.04' y1='278.15' x2='473.76' y2='278.15' style='stroke-width: 0.19; stroke: #BEBEBE;' />
