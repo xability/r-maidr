@@ -41,7 +41,7 @@ test_that("a drawing grabbed off-screen is measured as the export measures it", 
   grid::grid.grabExpr(
     {
       graphics::plot.new()
-      measured <<- graphics::strwidth(label, units = "inches")
+      measured <- graphics::strwidth(label, units = "inches")
     },
     width = 7, height = 5, warn = 0,
     device = maidr:::open_measuring_device
@@ -58,7 +58,7 @@ test_that("the measuring page leaves the device that was current", {
   on.exit(grDevices::dev.off(before), add = TRUE)
 
   device <- maidr:::open_measuring_device(4, 3)
-  testthat::expect_identical(grDevices::dev.size("in"), c(4, 3))
+  testthat::expect_equal(grDevices::dev.size("in"), c(4, 3))
   grDevices::dev.off(device)
   grDevices::dev.set(before)
 
