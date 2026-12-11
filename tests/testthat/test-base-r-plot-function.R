@@ -38,7 +38,7 @@ pf_native_strings <- function(call, env = parent.frame()) {
     parent = env
   )
 
-  svglite::svglite(file, width = 7, height = 5)
+  reference_svglite(file)
   tryCatch(eval(call, reference), finally = grDevices::dev.off())
   pf_strings(xml2::read_xml(file))
 }
@@ -399,7 +399,7 @@ pf_replayed_strings <- function(call, env = parent.frame()) {
 
   file <- tempfile(fileext = ".svg")
   on.exit(unlink(file), add = TRUE)
-  svglite::svglite(file, width = 7, height = 5)
+  reference_svglite(file)
   tryCatch(
     for (entry in recorded) {
       maidr:::replay_plot_call(
