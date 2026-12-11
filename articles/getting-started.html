@@ -60,7 +60,7 @@
 <meta name="DC.format" content="text/html">
 <meta name="DC.language" content="en">
 <meta name="DC.rights" content="MIT">
-<meta name="DC.date" content="2026-12-10">
+<meta name="DC.date" content="2026-12-11">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -461,13 +461,24 @@ newest MAIDR.js without updating the R package</p>
 <h3 id="the-dotpad-sdk">The DotPad SDK<a class="anchor" aria-label="anchor" href="#the-dotpad-sdk"></a>
 </h3>
 <p>One thing an offline document still fetches: the SDK for the <a href="https://maidr.ai/docs/TACTILE_DISPLAY.html" class="external-link">DotPad tactile
-display</a>. maidr.js does not bundle it (its licence does not permit
-redistribution) and imports the vendor’s copy from jsDelivr the first
-time a reader connects a DotPad. The document renders, sonifies and
-brailles without the network; only that first connect needs it.</p>
-<p>To keep the DotPad offline as well, serve the SDK yourself and tell
-maidr where it is before rendering. Options and environment variables of
-the same names both work; an option wins when both are set:</p>
+display</a>. maidr.js does not bundle it: its braille engine and tables
+come to about 14 MB, which every document would carry for the few
+readers with a DotPad. This package does not include it either. The
+first time a reader connects a DotPad, maidr.js imports the SDK from
+jsDelivr, which serves Dot Inc.’s files from the MAIDR project’s mirror,
+<code>xability/dotpad-sdk-guide</code>, pinned to a commit. The document
+renders, sonifies and brailles without the network; only that first
+connect needs it.</p>
+<p>To keep the DotPad offline as well, run
+<code><a href="../reference/maidr_download_dotpad_sdk.html">maidr_download_dotpad_sdk()</a></code> once: every
+<code>use_cdn = FALSE</code> document then carries the SDK in its
+<code>lib/</code> folder. Or serve the SDK yourself and tell maidr where
+it is before rendering. If you serve it, keep
+<code>LIBLOUIS-COPYING.LESSER</code>, <code>MORPHOBR-NOTICE.txt</code>
+and <code>build-manifest.json</code> in <code>lib/</code> beside the
+engine, as Dot Inc.’s SDK guide asks of anyone who redistributes it.
+Options and environment variables of the same names both work; an option
+wins when both are set:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span></span>
 <span>  maidr.dotpad_sdk_url <span class="op">=</span> <span class="st">"https://intranet.example/dotpad/DotPadSDK-3.0.5.js"</span>,</span>
