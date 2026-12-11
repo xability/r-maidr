@@ -1648,6 +1648,14 @@
   `?maidr_download_dotpad_sdk`, `?"maidr-options"`, the README and the
   getting-started vignette now describe these files, where they described a
   14 MB liblouis build shipped with its LGPL text and wrapper sources.
+* The getting-started vignette said the DotPad SDK's licence does not
+  permit redistribution. Dot Inc.'s SDK guide says instead what anyone who
+  redistributes the SDK must keep beside it. The vignette now gives the
+  reason maidr.js leaves the SDK out, its size (about 14 MB), and says that
+  maidr does not include it either, that jsDelivr serves Dot Inc.'s files
+  from the MAIDR mirror `xability/dotpad-sdk-guide`, that
+  `maidr_download_dotpad_sdk()` keeps a DotPad offline, and which licence
+  files to keep when serving the SDK yourself.
 
 # maidr 0.5.0
 
