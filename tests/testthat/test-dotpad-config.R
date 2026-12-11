@@ -1,7 +1,8 @@
-# The DotPad SDK is the one thing maidr.js fetches at runtime that this
-# package cannot bundle for it (upstream may not redistribute it), so an
-# offline document reaches jsDelivr the first time a DotPad connects unless
-# the page names its own copy. These settings are how an R session names one.
+# The DotPad SDK is the one thing maidr.js fetches at runtime that neither it
+# nor this package bundles (its braille engine and tables come to about
+# 14 MB), so an offline document reaches jsDelivr the first time a DotPad
+# connects unless the page names its own copy. These settings are how an R
+# session names one.
 
 with_dotpad_settings <- function(code, sdk = NULL, asset = NULL,
                                  env_sdk = NULL, env_asset = NULL) {

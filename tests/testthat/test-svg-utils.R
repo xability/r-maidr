@@ -396,8 +396,8 @@ test_that("the offline branch inlines KaTeX alongside the script", {
   # What this guards is the offline branch emitting the CDN loader, so it
   # looks for the loader, not for the bare host: since maidr.js 4.7.0 the
   # inlined bundle itself carries jsDelivr URLs (the DotPad SDK, which
-  # upstream cannot redistribute and imports from the vendor's copy on first
-  # connect), and grepping the whole document for the host matched those.
+  # maidr.js does not bundle and imports from jsDelivr on first connect),
+  # and grepping the whole document for the host matched those.
   #
   # The one maidr URL the offline branch does write is where maidr.js may
   # fetch a language other than English (test-locale-config.R): a string in

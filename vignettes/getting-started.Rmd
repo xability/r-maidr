@@ -311,14 +311,21 @@ lookup. See `?"maidr-options"` for the details.
 
 One thing an offline document still fetches: the SDK for the
 [DotPad tactile display](https://maidr.ai/docs/TACTILE_DISPLAY.html). maidr.js
-does not bundle it (its licence does not permit redistribution) and imports the
-vendor's copy from jsDelivr the first time a reader connects a DotPad. The
+does not bundle it: its braille engine and tables come to about 14 MB, which
+every document would carry for the few readers with a DotPad. This package does
+not include it either. The first time a reader connects a DotPad, maidr.js
+imports the SDK from jsDelivr, which serves Dot Inc.'s files from the MAIDR
+project's mirror, `xability/dotpad-sdk-guide`, pinned to a commit. The
 document renders, sonifies and brailles without the network; only that first
 connect needs it.
 
-To keep the DotPad offline as well, serve the SDK yourself and tell maidr where
-it is before rendering. Options and environment variables of the same names
-both work; an option wins when both are set:
+To keep the DotPad offline as well, run `maidr_download_dotpad_sdk()` once:
+every `use_cdn = FALSE` document then carries the SDK in its `lib/` folder.
+Or serve the SDK yourself and tell maidr where it is before rendering. If you
+serve it, keep `LIBLOUIS-COPYING.LESSER`, `MORPHOBR-NOTICE.txt` and
+`build-manifest.json` in `lib/` beside the engine, as Dot Inc.'s SDK guide asks
+of anyone who redistributes it. Options and environment variables of the same
+names both work; an option wins when both are set:
 
 ```{r dotpad-sdk, eval = FALSE}
 options(
