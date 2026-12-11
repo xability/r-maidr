@@ -1827,13 +1827,18 @@ test_that("drawn at 7 x 7 in, a Base R chart is the drawing ggplotify makes of i
   on.exit(grDevices::dev.off(), add = TRUE)
   ours <- maidr:::base_r_drawing_grob(draw, c(width = 7, height = 7))
   # as.grob()'s own steps (ggplotify's base2grob() and grid2grob()), with
-  # the grab measured as maidr's is.
+  # the drawing recorded and grabbed on the device maidr measures on:
+  # grid.echo() records a function on a page of its own, where a legend()
+  # measures its box, and grid.grabExpr() grabs on another.
   old_par <- graphics::par(no.readonly = TRUE)
   theirs <- grid::grid.grabExpr(
-    gridGraphics::grid.echo(utils::getFromNamespace("plot_fun", "ggplotify")(function() {
-      graphics::par(xpd = FALSE)
-      draw()
-    })),
+    gridGraphics::grid.echo(
+      utils::getFromNamespace("plot_fun", "ggplotify")(function() {
+        graphics::par(xpd = FALSE)
+        draw()
+      }),
+      device = maidr:::open_measuring_device
+    ),
     warn = 0,
     device = maidr:::open_measuring_device
   )
