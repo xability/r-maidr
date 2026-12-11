@@ -1143,8 +1143,9 @@
   Helvetica does. svglite 2.3.0 asks the system for "sans" instead (DejaVu
   Sans on most Linux systems), and text R places from its width, such as a
   `dotchart()`'s labels, moved by a pixel or two from where R draws it,
-  in single plots and in `layout()`, `par(fig = )` and `par(mfg = )` pages. Charts are now laid out, recorded and
-  measured on the svglite device they are exported with, so the layout
+  in single plots and in `layout()`, `par(fig = )` and `par(mfg = )`
+  pages. Charts are now laid out, recorded and measured on the svglite
+  device they are exported with, so the layout
   follows the export's font whatever svglite picks. ggplot2, lattice,
   pheatmap and ComplexHeatmap charts are measured on that device too.
 * Each `abline()` on a Base R plot is outlined by its own line. A layer
