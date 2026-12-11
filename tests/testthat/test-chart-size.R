@@ -1837,7 +1837,10 @@ test_that("drawn at 7 x 7 in, a Base R chart is the drawing ggplotify makes of i
         graphics::par(xpd = FALSE)
         draw()
       }),
-      device = maidr:::open_measuring_device
+      device = function(width, height) {
+        maidr:::open_measuring_device(width, height)
+        grDevices::dev.control("enable")
+      }
     ),
     warn = 0,
     device = maidr:::open_measuring_device
