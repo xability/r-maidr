@@ -42,6 +42,52 @@ svg_font_stacks <- list(
   mono = "Courier, Courier New, Nimbus Mono L, monospace"
 )
 
+#' The fonts svglite measures R's generic families with on maidr's page
+#'
+#' Every label maidr exports names one of the stacks above, which start with
+#' Helvetica and Arial and go on to fonts of the same widths, and a Base R
+#' chart is laid out on `pdf()`, which measures text as Helvetica. Up to
+#' 2.2.2, svglite measured "sans" as Arial, "serif" as Times ("Times New
+#' Roman" on Windows) and "mono" as Courier, each as the closest family
+#' installed: Liberation Sans, Serif and Mono on a Linux with them, fonts
+#' of the same widths. svglite 2.3.0 takes the system's own "sans",
+#' "serif" and "mono" instead, which fontconfig resolves to DejaVu Sans,
+#' Serif and Sans Mono on Ubuntu: a "b" at 12 px is 7.62 px wide there and
+#' 6.67 px in Arial and Liberation Sans. A ggplot2 or lattice chart was then laid out for wider
+#' text than its SVG asks the browser to draw. The page is given the
+#' families svglite measured with up to 2.2.2, found as svglite found them,
+#' so a chart is laid out as it was on every svglite version.
+#'
+#' A family that does not resolve to itself is left out, for svglite to
+#' choose: svglite warns when the family it is given is not one installed.
+#'
+#' @return A named list of family names, for svglite's `system_fonts`
+#' @keywords internal
+#' @noRd
+svg_system_fonts <- function() {
+  wanted <- c(
+    sans = "Arial",
+    serif = if (.Platform$OS.type == "windows") "Times New Roman" else "Times",
+    mono = "Courier"
+  )
+  installed <- function(name) {
+    found <- tryCatch(
+      systemfonts::font_info(name)$family[1],
+      error = function(e) NA_character_
+    )
+    if (length(found) != 1L || is.na(found) || !nzchar(found)) {
+      return(NA_character_)
+    }
+    again <- tryCatch(
+      systemfonts::font_info(found)$family[1],
+      error = function(e) NA_character_
+    )
+    if (identical(again, found)) found else NA_character_
+  }
+  families <- vapply(wanted, installed, character(1))
+  as.list(families[!is.na(families)])
+}
+
 #' Open the svglite page a chart is drawn on
 #'
 #' @param width,height Page size in inches.
@@ -54,6 +100,7 @@ open_svg_device <- function(width, height) {
     bg = "transparent",
     pointsize = 12,
     standalone = TRUE,
+    system_fonts = svg_system_fonts(),
     fix_text_size = FALSE
   )
 }

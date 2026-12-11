@@ -5,8 +5,9 @@
 # and gridGraphics, which draws the chart again for maidr, stopped on it
 # ("Unrecognised text argument type"). It also drew a missing `mtext()` text
 # or tick label as "NA", where R draws nothing. Each drawing here is held to
-# R's own: the same code drawn by svglite on a page of the same size, every
-# string compared with where and how it is drawn.
+# R's own: the same code drawn by svglite on a page of the same size, in the
+# fonts maidr's page measures with (`reference_svglite()`), every string
+# compared with where and how it is drawn.
 
 skip_if_not_installed("svglite")
 skip_if_not_installed("xml2")
@@ -40,7 +41,7 @@ drawn_lines <- function(file) {
 
 svglite_page <- function(size, draw, read = drawn_strings) {
   file <- tempfile(fileext = ".svg")
-  svglite::svglite(
+  reference_svglite(
     file,
     width = size[["width"]], height = size[["height"]],
     bg = "transparent", pointsize = 12, fix_text_size = FALSE
