@@ -1136,6 +1136,17 @@
 
 ### Base R
 
+* A Base R chart is laid out with the font it is exported in. maidr laid
+  a chart out on an off-screen `pdf(NULL)` page, measuring its text with
+  Helvetica's metrics, and exported it with svglite in svglite's own font;
+  the two agreed only while svglite's "sans" was Arial, which measures as
+  Helvetica does. svglite 2.3.0 asks the system for "sans" instead (DejaVu
+  Sans on most Linux systems), and text R places from its width, such as a
+  `dotchart()`'s labels, moved by a pixel or two from where R draws it,
+  in single plots and in `layout()`, `par(fig = )` and `par(mfg = )` pages. Charts are now laid out, recorded and
+  measured on the svglite device they are exported with, so the layout
+  follows the export's font whatever svglite picks. ggplot2, lattice,
+  pheatmap and ComplexHeatmap charts are measured on that device too.
 * Each `abline()` on a Base R plot is outlined by its own line. A layer
   drawn by `abline()` or `qqline()` named every line `abline()` drew on its
   plot, one selector each for its one series, so beside a second

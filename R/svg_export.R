@@ -105,6 +105,32 @@ open_svg_device <- function(width, height) {
   )
 }
 
+#' Open an off-screen page that measures text as the exported chart does
+#'
+#' maidr lays a chart out before it exports it, and the layout is measured
+#' on the current device: Base R places margins, titles and labels from the
+#' widths of their text, ggplot2 and pheatmap size their rows and columns
+#' from them, and lattice its panels. The chart is then drawn on svglite
+#' ([open_svg_device()]). Laid out on `pdf(NULL)`, text was measured with
+#' the PDF device's Helvetica metrics and drawn with svglite's font, which
+#' agreed only while svglite's "sans" was Arial, metric-compatible with
+#' Helvetica. svglite 2.3.0 asks the system for "sans" instead (DejaVu Sans
+#' on most Linux systems), and Base R text moved a pixel or two from where
+#' R draws it. This page is the export's own device, so a chart is measured
+#' with the font it is drawn in, whatever svglite picks.
+#'
+#' Also the `device` given to [grid::grid.grabExpr()], which calls it with
+#' the page's width and height.
+#'
+#' @param width,height Page size in inches.
+#' @return The device's number, invisibly. Close it with `dev.off()`.
+#' @keywords internal
+#' @noRd
+open_measuring_device <- function(width = 7, height = 7) {
+  open_svg_device(width, height)
+  invisible(grDevices::dev.cur())
+}
+
 #' Export the grid scene on the current (svglite) device
 #'
 #' Must be called with the chart already drawn on a device opened by

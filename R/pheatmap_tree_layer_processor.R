@@ -157,8 +157,7 @@ pheatmap_node_name <- function(side, k) {
 #' @keywords internal
 pheatmap_measure_units <- function(units) {
   current <- grDevices::dev.cur()
-  grDevices::pdf(NULL)
-  scratch <- grDevices::dev.cur()
+  scratch <- open_measuring_device()
   on.exit(
     {
       grDevices::dev.off(scratch)

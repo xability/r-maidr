@@ -266,14 +266,14 @@ Ggplot2PlotOrchestrator <- R6::R6Class(
         }
       }
 
-      # Suppress native R graphics window by using a null PDF device.
+      # Suppress native R graphics window by using an off-screen device that
+      # measures text as the export draws it (`open_measuring_device()`).
       # This ensures only the HTML output is displayed. `finally` guards
       # the device/tempfile cleanup against build errors.
       # Build ONCE and derive the gtable from the built object:
       # ggplotGrob() would re-run the whole ggplot_build() internally.
       current_dev <- grDevices::dev.cur()
-      null_pdf <- tempfile(fileext = ".pdf")
-      grDevices::pdf(null_pdf, width = 7, height = 5)
+      open_measuring_device(7, 5)
       built_final <- tryCatch(
         {
           built <- ggplot2::ggplot_build(plot_for_render)
@@ -283,7 +283,6 @@ Ggplot2PlotOrchestrator <- R6::R6Class(
         finally = {
           grDevices::dev.off()
           if (current_dev > 1) grDevices::dev.set(current_dev)
-          unlink(null_pdf)
         }
       )
 
@@ -594,12 +593,12 @@ Ggplot2PlotOrchestrator <- R6::R6Class(
         }
       }
 
-      # Suppress native R graphics window by using a null PDF device.
+      # Suppress native R graphics window by using an off-screen device that
+      # measures text as the export draws it (`open_measuring_device()`).
       # Build ONCE and derive the gtable from the built object; `finally`
       # guards cleanup against build errors.
       current_dev <- grDevices::dev.cur()
-      null_pdf <- tempfile(fileext = ".pdf")
-      grDevices::pdf(null_pdf, width = 7, height = 5)
+      open_measuring_device(7, 5)
       built <- tryCatch(
         {
           built_plot <- ggplot2::ggplot_build(plot_for_render)
@@ -609,7 +608,6 @@ Ggplot2PlotOrchestrator <- R6::R6Class(
         finally = {
           grDevices::dev.off()
           if (current_dev > 1) grDevices::dev.set(current_dev)
-          unlink(null_pdf)
         }
       )
 
@@ -656,10 +654,10 @@ Ggplot2PlotOrchestrator <- R6::R6Class(
       # `reorder_patchwork_leaves()`).
       plot_for_render <- reorder_patchwork_leaves(plot_for_render)
 
-      # Suppress native R graphics window by using a null PDF device
+      # Suppress native R graphics window by using an off-screen device that
+      # measures text as the export draws it (`open_measuring_device()`)
       current_dev <- grDevices::dev.cur()
-      null_pdf <- tempfile(fileext = ".pdf")
-      grDevices::pdf(null_pdf, width = 7, height = 5)
+      open_measuring_device(7, 5)
 
       tryCatch(
         {
@@ -673,7 +671,6 @@ Ggplot2PlotOrchestrator <- R6::R6Class(
           # Close null device and restore previous device
           grDevices::dev.off()
           if (current_dev > 1) grDevices::dev.set(current_dev)
-          unlink(null_pdf)
         }
       )
 
