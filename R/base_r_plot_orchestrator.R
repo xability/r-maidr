@@ -1218,18 +1218,17 @@ BaseRPlotOrchestrator <- R6::R6Class(
         stop(private$.drawing_failure)
       }
 
-      # Suppress native R graphics window by using a null PDF device
+      # Suppress native R graphics window by using an off-screen device
       # This ensures only the HTML output is displayed. The drawing itself is
-      # made on a page of the chart's size (`base_r_drawing_grob()`).
+      # made on a page of the chart's size (`base_r_drawing_grob()`). Text is
+      # measured here as the export draws it (`open_measuring_device()`).
       current_dev <- grDevices::dev.cur()
-      null_pdf <- tempfile(fileext = ".pdf")
       canvas <- private$.canvas
-      grDevices::pdf(null_pdf, width = canvas[["width"]], height = canvas[["height"]])
+      open_measuring_device(canvas[["width"]], canvas[["height"]])
       on.exit(
         {
           grDevices::dev.off()
           if (current_dev > 1) grDevices::dev.set(current_dev)
-          unlink(null_pdf)
         },
         add = TRUE
       )
@@ -1349,7 +1348,8 @@ BaseRPlotOrchestrator <- R6::R6Class(
             draw(),
             warn = 0,
             width = canvas[["width"]],
-            height = canvas[["height"]]
+            height = canvas[["height"]],
+            device = open_measuring_device
           ))
           NULL
         },
@@ -1916,7 +1916,8 @@ base_r_drawing_grob <- function(draw, size, cells_in_cm = FALSE) {
       expr,
       warn = 0,
       width = size[["width"]],
-      height = size[["height"]]
+      height = size[["height"]],
+      device = open_measuring_device
     )
   }
 
@@ -1957,7 +1958,7 @@ base_r_drawing_grob <- function(draw, size, cells_in_cm = FALSE) {
 #' @noRd
 base_r_recorded_drawing <- function(draw, size) {
   current <- grDevices::dev.cur()
-  grDevices::pdf(NULL, width = size[["width"]], height = size[["height"]])
+  open_measuring_device(size[["width"]], size[["height"]])
   device <- grDevices::dev.cur()
   on.exit(
     {
@@ -2121,7 +2122,8 @@ base_r_plot_room <- function(draw, size) {
         },
         warn = 0,
         width = size[["width"]],
-        height = size[["height"]]
+        height = size[["height"]],
+        device = open_measuring_device
       ))
       min(rooms)
     },
@@ -2214,7 +2216,7 @@ thin_axis_labels <- function(drawing, size) {
 
   # The viewports the labels are placed in, on a page of the chart's size.
   current <- grDevices::dev.cur()
-  grDevices::pdf(NULL, width = size[["width"]], height = size[["height"]])
+  open_measuring_device(size[["width"]], size[["height"]])
   on.exit(
     {
       grDevices::dev.off()

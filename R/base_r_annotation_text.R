@@ -414,7 +414,7 @@ base_r_axis_width <- function(x) {
 #' @noRd
 base_r_title_as_drawn <- function(recording, i, size) {
   current <- grDevices::dev.cur()
-  grDevices::pdf(NULL, width = size[["width"]], height = size[["height"]])
+  open_measuring_device(size[["width"]], size[["height"]])
   device <- grDevices::dev.cur()
   on.exit(
     {

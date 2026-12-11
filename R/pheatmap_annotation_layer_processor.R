@@ -179,8 +179,7 @@ pheatmap_track_from_legend <- function(fill, entry) {
 pheatmap_track_cells_placed <- function(grob, count, variables, side) {
   n <- count * variables
   current <- grDevices::dev.cur()
-  grDevices::pdf(NULL)
-  scratch <- grDevices::dev.cur()
+  scratch <- open_measuring_device()
   on.exit(
     {
       grDevices::dev.off(scratch)

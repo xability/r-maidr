@@ -495,7 +495,8 @@ complexheatmap_capture <- function(plot, canvas) {
   grob <- grid::grid.grabExpr(
     drawn <- ComplexHeatmap::draw(plot),
     width = canvas[["width"]],
-    height = canvas[["height"]]
+    height = canvas[["height"]],
+    device = open_measuring_device
   )
   is_heatmap <- vapply(drawn@ht_list, function(h) inherits(h, "Heatmap"), logical(1))
   heatmaps <- list()
