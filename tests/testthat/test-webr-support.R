@@ -289,6 +289,12 @@ test_that("the page script hands the document to maidrWebRShow or embeds it", {
   expect_match(js, "min-height: 0 !important", fixed = TRUE)
   expect_match(js, "new MutationObserver(later)", fixed = TRUE)
   expect_match(js, "width:100%;height:450px", fixed = TRUE)
+  # The frame delegates what a page's own frame does, opened from disk too (#373).
+  expect_match(
+    js,
+    "f.setAttribute('allow', \"bluetooth 'self' 'src'; serial 'self' 'src'; hid 'self' 'src'\");",
+    fixed = TRUE
+  )
   # The document travels as a JSON string, so nothing in it is code, and a
   # closing tag in it cannot end the script it sits in.
   expect_match(js, '"<p>100% \\"quoted\\"<\\/p>"', fixed = TRUE)
