@@ -29,7 +29,11 @@ jobs:
       fail-fast: false
       matrix:
         config:
-          - {os: macos-15-intel, r: 'release'}  # Intel, better binary availability
+          # Apple silicon: Homebrew no longer builds bottles for Intel macOS
+          # (2026), so on macos-15-intel setup-r's `brew install qpdf ...`
+          # builds from source and fails after about 80 minutes
+          # (r-lib/actions#1129). CRAN builds arm64 binaries, as for Intel.
+          - {os: macos-latest, r: 'release'}
           - {os: windows-latest, r: 'release'}
           - {os: ubuntu-latest,  r: 'release'}
           - {os: ubuntu-latest,  r: 'oldrel-1'}
