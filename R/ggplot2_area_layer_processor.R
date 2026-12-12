@@ -74,14 +74,50 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
 
       axes <- self$extract_layer_axes(plot, layout)
       axes <- self$attach_fill_axis(plot, built, axes, panel_id)
+      type <- self$resolve_area_type(plot, series)
+      if (identical(type, "stacked_area")) {
+        self$warn_nonadditive_stack(built, panel_id)
+      }
 
       list(
         data = series,
         selectors = self$generate_selectors(plot, gt, panel_ctx, length(series)),
         title = if (!is.null(layout$title)) layout$title else "",
         axes = axes,
-        type = self$resolve_area_type(plot, series)
+        type = type
       )
+    },
+
+    #' @description Warn when a stack's drawn top is not the sum of its bands.
+    #'
+    #' ggplot2 stacks bands after the y scale transforms them. Under
+    #' `scale_y_log10()`, bands of 10 and 100 stack as 1 + 2 = 3, so the top
+    #' is drawn at 1000, their product. MAIDR computes the total itself and
+    #' announces the sum, 110, which is the data's total. The warning tells
+    #' the author that the drawing and the total differ, and names
+    #' `coord_transform()`, which stacks in data units. A scale that adds,
+    #' such as `scale_y_reverse()`, does not warn.
+    #'
+    #' @param built Built plot data
+    #' @param panel_id Panel ID for faceted plots (optional)
+    #' @return NULL, invisibly
+    warn_nonadditive_stack = function(built, panel_id = NULL) {
+      transformation <- panel_transformation(built, "y", panel_id)
+      if (!transformation_adds(transformation)) {
+        name <- transformation$name
+        named <- if (is.character(name) && length(name) == 1L) paste0(" (", name, ")") else ""
+        rlang::warn(
+          paste0(
+            "A stacked area is drawn under a y scale that does not add", named,
+            ": ggplot2 stacks the bands after transforming them, so the top of ",
+            "the stack is not drawn at their total. MAIDR reads each band's value ",
+            "and their sum. Use `coord_transform(y = ...)` instead of the scale ",
+            "to draw the stack at its total."
+          ),
+          class = "maidr_nonadditive_stack"
+        )
+      }
+      invisible(NULL)
     },
 
     #' @description One selector per band, so navigation highlights a band.
@@ -208,7 +244,7 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
     #' @param panel_id Panel ID for faceted plots (optional)
     #' @return A list of series, each a list of MAIDR points
     extract_series = function(built, layer_data, panel_id = NULL) {
-      rows <- self$drop_alignment_vertices(built, layer_data)
+      rows <- self$drop_alignment_vertices(built, layer_data, panel_id)
       if (is.null(rows) || nrow(rows) == 0) {
         return(list())
       }
@@ -216,19 +252,27 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
       group_col <- if ("group" %in% names(rows)) "group" else NULL
       groups <- if (is.null(group_col)) rep(1L, nrow(rows)) else rows[[group_col]]
       labels <- self$resolve_series_labels(built, rows, panel_id)
+      filled <- self$is_filled(built)
 
       series <- list()
       for (key in unique(groups)) {
         subset <- rows[groups == key, , drop = FALSE]
         subset <- subset[order(subset$x), , drop = FALSE]
         label <- labels[[as.character(key)]]
+        xs <- self$x_values(built, subset$x, panel_id)
+        # The band's height, not its top edge, in data units.
+        heights <- vapply(
+          seq_len(nrow(subset)),
+          function(i) self$band_height(subset, i),
+          numeric(1)
+        )
+        ys <- if (filled) heights else self$y_values(built, heights, panel_id)
 
         points <- vector("list", nrow(subset))
         for (i in seq_len(nrow(subset))) {
           point <- list(
-            x = self$scalar(subset$x[i]),
-            # The band's height, not its top edge.
-            y = self$band_height(subset, i)
+            x = xs[[i]],
+            y = ys[[i]]
           )
           if (!is.null(label) && nzchar(label)) {
             point$z <- label
@@ -253,15 +297,19 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
     #' why this returns the input unchanged rather than empty when the lookup
     #' fails.
     #'
+    #' The built x is in the scale's transformed space, so the data's values
+    #' are matched there too (`source_x_values()`).
+    #'
     #' @param built Built plot data
     #' @param layer_data This layer's computed rows
+    #' @param panel_id Panel ID for faceted plots (optional)
     #' @return The data-bearing rows
-    drop_alignment_vertices = function(built, layer_data) {
+    drop_alignment_vertices = function(built, layer_data, panel_id = NULL) {
       if (is.null(layer_data) || !"x" %in% names(layer_data)) {
         return(layer_data)
       }
 
-      source_x <- self$source_x_values(built)
+      source_x <- self$source_x_values(built, panel_id)
       if (is.null(source_x)) {
         # The lookup failed and the axis could be anything. Filtering on a
         # rule chosen for one kind of axis would drop real rows from the
@@ -297,15 +345,27 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
     #' "Discrete" and "could not be read" are answered differently, because
     #' the caller must do different things with them. The integer rule that is
     #' exact for a discrete axis would silently drop the fractional rows of a
-    #' continuous one, and an x mapped through an expression -- `aes(x = year
-    #' / 2)`, say -- resolves to no column and lands here while still being
-    #' continuous. Collapsing the two into one NULL is how that axis loses
-    #' half its data to a rule that was never about it.
+    #' continuous one. An x mapped through an expression -- `aes(x = year /
+    #' 2)`, `aes(x = d + 0)` -- names no column, and is read from the values
+    #' the mapping gives on the data, as ggplot2 evaluates it. Read as "could
+    #' not be read", it kept every vertex `StatAlign` adds, and a date axis
+    #' wrote those a few minutes either side of a day as that day again.
+    #' Dates and date-times are built as their numbers, so they are matched
+    #' as numbers.
+    #'
+    #' ggplot2 transforms x before the stat runs, so under `scale_x_log10()`,
+    #' `scale_x_sqrt()` or `scale_x_reverse()` the built x is the transformed
+    #' value. Matched in data units, nothing matched, and the area kept every
+    #' vertex `StatAlign` adds (#450). The values are put through the panel's
+    #' transformation, the same function on the same values ggplot2 applied,
+    #' so they match exactly. A value the transformation sends out of range,
+    #' as `log10(0)`, is one ggplot2 drops too.
     #'
     #' @param built Built plot data
+    #' @param panel_id Panel ID for faceted plots (optional)
     #' @return `list(kind = "discrete")`, `list(kind = "numeric", values =)`,
     #'   or NULL when the axis could not be read at all
-    source_x_values = function(built) {
+    source_x_values = function(built, panel_id = NULL) {
       plot <- built$plot
       if (is.null(plot)) {
         return(NULL)
@@ -330,18 +390,37 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
       }
 
       mapping <- if (!is.null(layer)) layer$mapping else NULL
-      column <- self$mapped_column(if (!is.null(mapping) && !is.null(mapping$x)) {
+      x_mapping <- if (!is.null(mapping) && !is.null(mapping$x)) {
         mapping$x
       } else {
         plot$mapping$x
-      })
-      if (is.null(column) || !column %in% names(data)) {
+      }
+      column <- self$mapped_column(x_mapping)
+      values <- if (!is.null(column) && column %in% names(data)) {
+        data[[column]]
+      } else if (!is.null(x_mapping)) {
+        tryCatch(rlang::eval_tidy(x_mapping, data = data), error = function(e) NULL)
+      }
+      if (is.null(values) || length(values) != nrow(data)) {
         return(NULL)
       }
 
-      values <- data[[column]]
+      if (inherits(values, c("Date", "POSIXt"))) {
+        return(list(kind = "numeric", values = unique(as.numeric(values))))
+      }
       if (is.numeric(values)) {
-        return(list(kind = "numeric", values = unique(values)))
+        transformation <- panel_transformation(built, "x", panel_id)
+        if (!is.null(transformation) && is.function(transformation$transform)) {
+          values <- tryCatch(
+            transformation$transform(values),
+            error = function(e) NULL
+          )
+          if (!is.numeric(values)) {
+            return(NULL)
+          }
+          values <- values[is.finite(values)]
+        }
+        return(list(kind = "numeric", values = unique(as.numeric(values))))
       }
 
       # A discrete x is drawn at integer positions assigned by the *scale*,
@@ -356,11 +435,12 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
     #' @description The band's own height at one row.
     #'
     #' Falls back to `y` when the edges are absent, since an unstacked layer
-    #' whose baseline is the axis draws a band of exactly that height.
+    #' whose baseline is the axis draws a band of exactly that height. The
+    #' height is in the scale's units; `y_values()` returns it to data units.
     #'
     #' @param rows The rows of one series
     #' @param i Which row
-    #' @return The series' value at that row
+    #' @return The series' value at that row, in the scale's units
     band_height = function(rows, i) {
       has_edges <- all(c("ymin", "ymax") %in% names(rows))
       if (has_edges && is.finite(rows$ymin[i]) && is.finite(rows$ymax[i])) {
@@ -394,21 +474,52 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
     },
 
     #' @description The fill levels, in the order ggplot2 numbered the groups.
+    #'
+    #' ggplot2 numbers the groups in `add_group()` from the values the fill
+    #' mapping gives on the data: the levels present, in a factor's order, or
+    #' sorted. A scale's `limits` play no part, and a level no row holds
+    #' numbers no group, so the levels are read from those values -- a
+    #' column, or an expression such as `factor(wt %% 2)` -- and never from
+    #' the scale.
+    #'
+    #' The values are those of the layer, as ggplot2 evaluates them: the
+    #' layer's own fill mapping, else the plot's unless
+    #' `inherit.aes = FALSE`, on the data the layer draws
+    #' (`Layer$layer_data()`): its own `data`, the plot's data passed through
+    #' a `data` function, or else the plot's data. Read from the plot's data
+    #' and mapping, a layer with data or a fill of its own named its series
+    #' after levels it does not draw, or named none (#449).
     #' @param built Built plot data
     #' @return A character vector of levels, possibly empty
     fill_levels = function(built) {
       plot <- built$plot
-      if (is.null(plot) || !is.data.frame(plot$data) || nrow(plot$data) == 0) {
+      layer <- self$get_own_layer(plot)
+      if (is.null(layer)) {
+        return(character(0))
+      }
+      mapping <- layer$mapping$fill
+      if (is.null(mapping) && !isFALSE(layer$inherit.aes)) {
+        mapping <- plot$mapping$fill
+      }
+      if (is.null(mapping)) {
         return(character(0))
       }
 
-      column <- self$mapped_column(plot$mapping$fill)
-      if (is.null(column) || !column %in% names(plot$data)) {
+      data <- tryCatch(layer$layer_data(plot$data), error = function(e) NULL)
+      if (!is.data.frame(data) || nrow(data) == 0) {
         return(character(0))
       }
 
-      values <- plot$data[[column]]
-      if (is.factor(values)) levels(values) else sort(unique(as.character(values)))
+      # A mapping that cannot be evaluated on the data names no series, as
+      # a layer with no fill names none.
+      values <- tryCatch(
+        rlang::eval_tidy(mapping, data = data),
+        error = function(e) NULL
+      )
+      if (is.null(values)) {
+        return(character(0))
+      }
+      if (is.factor(values)) levels(droplevels(values)) else sort(unique(as.character(values)))
     },
 
     #' @description Add the legend title as the z axis, when there is one.
@@ -443,20 +554,72 @@ Ggplot2AreaLayerProcessor <- R6::R6Class(
     #' `aes(x = factor(year))` maps a call rather than a bare name, and the
     #' column the data actually holds is its argument -- so the call is
     #' unwrapped rather than labelled, which would give `"factor(year)"` and
-    #' match nothing.
+    #' match nothing. Any other expression names no column
+    #' (`mapping_column()`).
     #'
     #' @param quo The mapped quosure, or NULL
     #' @return The column name, or NULL when there is no mapping
     mapped_column = function(quo) {
-      if (is.null(quo)) {
-        return(NULL)
+      mapping_column(quo)
+    },
+
+    #' @description The x of each point of a band, as the payload carries it.
+    #'
+    #' ggplot2 builds a date axis in days since 1970 and a date-time axis in
+    #' seconds, and a band over either read those numbers: "t is
+    #' 1,767,243,600" where a line over the same column read the date-time.
+    #' A date or date-time is read back through the scale and written as a
+    #' line writes it (`time_text()`), so a move between the two lands on the
+    #' same x. Any other x is written in data units (`scalar()`): under
+    #' `scale_x_log10()` a band built at 0.30103 is written at 2, as a point
+    #' layer writes it (#158). The area had written the built number, so it
+    #' read a log axis in logarithms and a reversed one in negatives (#450).
+    #'
+    #' @param built Built plot data
+    #' @param x The band's built x values
+    #' @param panel_id Panel ID for faceted plots (optional)
+    #' @return A list with one x per value
+    x_values = function(built, x, panel_id = NULL) {
+      values <- untransform_positions(x, built, "x", panel_id)
+      if (inherits(values, c("Date", "POSIXt"))) {
+        return(as.list(time_text(values)))
       }
-      expr <- rlang::quo_get_expr(quo)
-      if (is.call(expr) && expr[[1]] == "factor") {
-        as.character(expr[[2]])
-      } else {
-        rlang::as_label(expr)
+      lapply(values, self$scalar)
+    },
+
+    #' @description Put each band's height into data units.
+    #'
+    #' ggplot2 transforms y before the stat and stacks after it, so a band's
+    #' height in the built data is the transformed value: `log10(100) = 2`
+    #' under `scale_y_log10()`, and `-y` under `scale_y_reverse()`. The
+    #' panel's inverse returns it to the value the band was drawn from. The
+    #' area had written the height as built, so a band of 100 read 2 on a log
+    #' axis (#457). A date or date-time y has no value to restore, since a
+    #' height of 3 days is not the date 3 days after the epoch, so it keeps
+    #' the height.
+    #'
+    #' @param built Built plot data
+    #' @param heights The bands' heights, in the scale's units
+    #' @param panel_id Panel ID for faceted plots (optional)
+    #' @return A numeric vector of values, one per height
+    y_values = function(built, heights, panel_id = NULL) {
+      restored <- untransform_positions(heights, built, "y", panel_id)
+      if (!is.numeric(restored) || inherits(restored, c("Date", "POSIXt", "difftime"))) {
+        return(heights)
       }
+      as.numeric(restored)
+    },
+
+    #' @description Whether the layer is stacked to proportions.
+    #'
+    #' A `position_fill()` band is a share of its stack, which has no data
+    #' units to restore, so its height is written as built.
+    #'
+    #' @param built Built plot data
+    #' @return TRUE when the layer's position is `PositionFill`
+    is_filled = function(built) {
+      layer <- self$get_own_layer(built$plot)
+      !is.null(layer) && inherits(layer$position, "PositionFill")
     },
 
     #' @description Convert one coordinate to a JSON-safe scalar.

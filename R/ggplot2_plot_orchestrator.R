@@ -266,14 +266,14 @@ Ggplot2PlotOrchestrator <- R6::R6Class(
         }
       }
 
-      # Suppress native R graphics window by using a null PDF device.
+      # Suppress native R graphics window by using an off-screen device that
+      # measures text as the export draws it (`open_measuring_device()`).
       # This ensures only the HTML output is displayed. `finally` guards
       # the device/tempfile cleanup against build errors.
       # Build ONCE and derive the gtable from the built object:
       # ggplotGrob() would re-run the whole ggplot_build() internally.
       current_dev <- grDevices::dev.cur()
-      null_pdf <- tempfile(fileext = ".pdf")
-      grDevices::pdf(null_pdf, width = 7, height = 5)
+      open_measuring_device(7, 5)
       built_final <- tryCatch(
         {
           built <- ggplot2::ggplot_build(plot_for_render)
@@ -283,7 +283,6 @@ Ggplot2PlotOrchestrator <- R6::R6Class(
         finally = {
           grDevices::dev.off()
           if (current_dev > 1) grDevices::dev.set(current_dev)
-          unlink(null_pdf)
         }
       )
 
@@ -342,15 +341,22 @@ Ggplot2PlotOrchestrator <- R6::R6Class(
       }
       if (is.null(y_label)) y_label <- ""
 
-      # Extract title/subtitle/caption from built labels (includes user labs())
+      # Extract title/subtitle/caption from built labels (includes user
+      # labs()), each read as written where it is plotmath
+      # (`plotmath_text()`): `labs(title = quote(alpha^2))` stopped the
+      # reading, and an `expression()` the payload, so the chart was drawn
+      # as a picture.
       plot_title <- built_labels$title
       if (is.null(plot_title)) plot_title <- private$.plot$labels$title
+      plot_title <- plotmath_text(plot_title)
 
       plot_subtitle <- built_labels$subtitle
       if (is.null(plot_subtitle)) plot_subtitle <- private$.plot$labels$subtitle
+      plot_subtitle <- plotmath_text(plot_subtitle)
 
       plot_caption <- built_labels$caption
       if (is.null(plot_caption)) plot_caption <- private$.plot$labels$caption
+      plot_caption <- plotmath_text(plot_caption)
 
       layout <- list(
         title = if (!is.null(plot_title)) plot_title else "",
@@ -420,14 +426,16 @@ Ggplot2PlotOrchestrator <- R6::R6Class(
           layer_type <- private$.adapter$detect_layer_type(layer, private$.plot)
         }
 
-        # Build axes with optional format config (nested per-axis)
+        # Build axes with optional format config (nested per-axis), keyed as
+        # this layer's axes are (`layer_format_config()`)
         layer_axes <- result$axes
-        if (!is.null(private$.format_config)) {
+        format_config <- layer_format_config(private$.format_config, private$.plot, layer_type)
+        if (!is.null(format_config)) {
           layer_axes <- attach_axis_format(
-            layer_axes, "x", private$.format_config$x
+            layer_axes, "x", format_config$x
           )
           layer_axes <- attach_axis_format(
-            layer_axes, "y", private$.format_config$y
+            layer_axes, "y", format_config$y
           )
         }
         validate_axes(layer_axes, context = "ggplot2 orchestrator")
@@ -585,12 +593,12 @@ Ggplot2PlotOrchestrator <- R6::R6Class(
         }
       }
 
-      # Suppress native R graphics window by using a null PDF device.
+      # Suppress native R graphics window by using an off-screen device that
+      # measures text as the export draws it (`open_measuring_device()`).
       # Build ONCE and derive the gtable from the built object; `finally`
       # guards cleanup against build errors.
       current_dev <- grDevices::dev.cur()
-      null_pdf <- tempfile(fileext = ".pdf")
-      grDevices::pdf(null_pdf, width = 7, height = 5)
+      open_measuring_device(7, 5)
       built <- tryCatch(
         {
           built_plot <- ggplot2::ggplot_build(plot_for_render)
@@ -600,7 +608,6 @@ Ggplot2PlotOrchestrator <- R6::R6Class(
         finally = {
           grDevices::dev.off()
           if (current_dev > 1) grDevices::dev.set(current_dev)
-          unlink(null_pdf)
         }
       )
 
@@ -647,10 +654,10 @@ Ggplot2PlotOrchestrator <- R6::R6Class(
       # `reorder_patchwork_leaves()`).
       plot_for_render <- reorder_patchwork_leaves(plot_for_render)
 
-      # Suppress native R graphics window by using a null PDF device
+      # Suppress native R graphics window by using an off-screen device that
+      # measures text as the export draws it (`open_measuring_device()`)
       current_dev <- grDevices::dev.cur()
-      null_pdf <- tempfile(fileext = ".pdf")
-      grDevices::pdf(null_pdf, width = 7, height = 5)
+      open_measuring_device(7, 5)
 
       tryCatch(
         {
@@ -664,7 +671,6 @@ Ggplot2PlotOrchestrator <- R6::R6Class(
           # Close null device and restore previous device
           grDevices::dev.off()
           if (current_dev > 1) grDevices::dev.set(current_dev)
-          unlink(null_pdf)
         }
       )
 

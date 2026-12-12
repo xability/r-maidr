@@ -1041,7 +1041,7 @@ grid_panel_regions <- function(config, inches) {
   current <- grDevices::dev.cur()
   opened <- tryCatch(
     {
-      grDevices::pdf(NULL, width = inches[[1]], height = inches[[2]])
+      open_measuring_device(inches[[1]], inches[[2]])
       TRUE
     },
     error = function(e) FALSE

@@ -222,7 +222,13 @@ Ggplot2DodgedBarLayerProcessor <- R6::R6Class(
         aes_values$y <- held
       }
 
-      x_values <- aes_values$x
+      # A date-time category is written in the zone its axis is drawn in, as
+      # a line writes it (#456).
+      x_values <- axis_time_values(
+        aes_values$x, built,
+        if (self$is_flipped_layer(built)) "y" else "x",
+        panel_ctx$panel_id
+      )
       y_values <- aes_values$y
       fill_values <- aes_values$fill
 

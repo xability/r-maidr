@@ -28,8 +28,11 @@ Ggplot2HeatmapLayerProcessor <- R6::R6Class(
       selectors <- self$generate_selectors(plot, gt, panel_ctx = panel_ctx)
 
       fill_label <- extracted_data$fill_label
+      fill_levels <- extracted_data$fill_levels
       cells <- extracted_data$cells
-      data <- extracted_data[!names(extracted_data) %in% c("fill_label", "cells")]
+      data <- extracted_data[
+        !names(extracted_data) %in% c("fill_label", "fill_levels", "cells")
+      ]
 
       # A grid a stat computed is named cell by cell, with `null` where no
       # tile was drawn, which the frontend's heatmap model reads as a hole.
@@ -38,7 +41,9 @@ Ggplot2HeatmapLayerProcessor <- R6::R6Class(
       # string, so the layer had no highlight at all (#316). Nor where every
       # cell is drawn: a stat draws its grid a row at a time from the
       # bottom, and the model pairs a string's rects a column at a time, so
-      # cells were highlighted on other cells' tiles.
+      # cells were highlighted on other cells' tiles. So is a grid of the
+      # data's own whose tiles were not drawn in the order the model pairs
+      # them in, as on a reversed axis (`heat_drawn_cells()`).
       if (!is.null(cells) && is.character(selectors) && length(selectors) == 1L) {
         selectors <- self$binned_selector_grid(selectors, cells)
       }
@@ -60,13 +65,26 @@ Ggplot2HeatmapLayerProcessor <- R6::R6Class(
       # as missing under no title: `stat_summary_2d(fill = "steelblue")` was
       # read under "value", the title its stat would have given a legend.
       layer_index <- self$get_layer_index()
+      # `coord_flip()` draws x up the side and y along the bottom, and the
+      # cells are turned round to match (`heat_flip_grid()`), so each axis
+      # is titled by the aesthetic drawn along it, and takes that
+      # aesthetic's number format (`layer_format_config()`).
+      flipped <- coord_flipped(plot)
       axes <- build_axes(
-        x = positional_axis_label(plot, built, "x", layer_index),
-        y = positional_axis_label(plot, built, "y", layer_index),
+        x = positional_axis_label(plot, built, if (flipped) "y" else "x", layer_index),
+        y = positional_axis_label(plot, built, if (flipped) "x" else "y", layer_index),
         z = if (!is.null(fill_label)) {
           resolve_legend_label(plot, built, "fill", layer_index) %||% fill_label
         }
       )
+      # A cell of categories holds its category's place in the legend, and
+      # is read by the category's name (`heat_level_format()`). maidr.js
+      # 4.17.0 states the description's "Min value" and "Max value" without
+      # the format, so those two read the first and last places, 1 and the
+      # number of categories, until it reads them through it.
+      if (length(fill_levels) > 0L && !is.null(axes$z)) {
+        axes <- attach_axis_format(axes, "z", heat_level_format(fill_levels))
+      }
 
       list(
         data = data,
@@ -337,13 +355,31 @@ Ggplot2HeatmapLayerProcessor <- R6::R6Class(
       # *centre* that matches none of them -- a complete, well-formed and
       # entirely empty grid, 200x200 of missing against 18 drawn tiles
       # (#136).
+      # Under `coord_flip()` the grid is turned round once read: x runs up
+      # the side and y along the bottom (`heat_flip_grid()`).
+      flipped <- coord_flipped(plot)
+
+      # Its bins are labelled in data units (`heat_bin_edges_in_data_units()`).
       if (computed) {
-        return(self$extract_computed_grid(built_data, fill$label))
+        grid <- self$extract_computed_grid(
+          heat_bin_edges_in_data_units(built_data, built, panel_id),
+          fill$label
+        )
+        return(if (flipped) heat_flip_grid(grid) else grid)
       }
 
       # The values each tile was drawn from, evaluated as ggplot2 evaluates
-      # them (`heat_source_frame()`).
-      source <- heat_source_frame(plot, layer_index)
+      # them (`heat_source_frame()`). A fill of categories is placed in its
+      # legend, which lists the discrete fill scale's limits in order. Their
+      # NA, which ggplot2 draws in its `na.value` grey, is no category: such
+      # a tile is read as missing, as a numeric fill's NA is.
+      fill_scale <- tryCatch(built$plot$scales$get_scales("fill"), error = function(e) NULL)
+      fill_levels <- if (!is.null(fill_scale) && isTRUE(fill_scale$is_discrete())) {
+        tryCatch(as.character(fill_scale$get_limits()), error = function(e) NULL)
+      }
+      fill_levels <- fill_levels[!is.na(fill_levels)]
+      fill_labels <- heat_legend_labels(fill_scale, fill_levels)
+      source <- heat_source_frame(plot, layer_index, fill_levels, fill_labels)
       original_data <- source$data
       x_col <- ".maidr_heat_x"
       y_col <- ".maidr_heat_y"
@@ -365,6 +401,21 @@ Ggplot2HeatmapLayerProcessor <- R6::R6Class(
       # positions from the full scale, so every panel shares them.
       x_values <- discrete_levels(original_data[[x_col]])
       y_values <- discrete_levels(original_data[[y_col]])
+
+      # Each axis in the order this panel draws it, left to right and bottom
+      # to top, read from the scale it is drawn with (`heat_drawn_levels()`).
+      # The levels' own order was taken for it, which is the drawn order only
+      # on an axis drawn the ordinary way round: under `scale_y_reverse()` or
+      # `scale_y_discrete(limits = rev)` the top row was read as the bottom
+      # one, so the up arrow moved down, and under `scale_x_reverse()` the
+      # columns ran right to left. A continuous scale draws a tile at its
+      # transformed value, which was matched against the untransformed
+      # levels: under `scale_y_reverse()` no tile matched one and every cell
+      # was read as missing, and under `scale_y_log10()` most were.
+      x_drawn <- heat_drawn_levels(x_values, heat_panel_scale(built, "x", panel_id))
+      y_drawn <- heat_drawn_levels(y_values, heat_panel_scale(built, "y", panel_id))
+      if (!is.null(x_drawn)) x_values <- x_drawn$levels
+      if (!is.null(y_drawn)) y_values <- y_drawn$levels
 
       # Cell VALUES, in contrast, must come from this panel's rows only.
       # `built_data` is filtered to the panel but `original_data` is not, so
@@ -400,19 +451,28 @@ Ggplot2HeatmapLayerProcessor <- R6::R6Class(
       score_matrix <- matrix(NA, nrow = length(y_values), ncol = length(x_values))
       rownames(score_matrix) <- y_values
       colnames(score_matrix) <- x_values
-      # A discrete scale draws a tile at its level's index, the position the
-      # lookup takes; a continuous one at the value itself, which is matched
-      # to its level here. Read as an index, a tile at x = 10 matched none.
-      as_index <- function(built, values) {
+      # Each tile's level, by the position it is drawn at: the drawn position
+      # of each level where the scale gave them, else a discrete scale's
+      # index, or a continuous one's value matched to its level. Read as an
+      # index, a tile at x = 10 matched none.
+      as_index <- function(built, values, drawn) {
+        if (!is.null(drawn)) {
+          return(match(as.numeric(built), drawn$positions, incomparables = NA))
+        }
         if (inherits(built, "mapped_discrete") || !is.numeric(values)) {
           return(built)
         }
         match(built, values)
       }
+      built_x <- as_index(built_data$x, x_values, x_drawn)
+      built_y <- as_index(built_data$y, y_values, y_drawn)
       score_matrix <- heat_fill_scores(
         score_matrix, panel_source, x_col, y_col, fill_col,
-        x_values, y_values,
-        as_index(built_data$x, x_values), as_index(built_data$y, y_values)
+        x_values, y_values, built_x, built_y
+      )
+      cells <- heat_drawn_cells(
+        built_data, built_x, built_y, x_values, y_values,
+        keep_single = !flipped
       )
 
       # Reverse y_values to match DOM order (bottom row first)
@@ -425,12 +485,15 @@ Ggplot2HeatmapLayerProcessor <- R6::R6Class(
       # Reverse points array to match reversed y_values
       points <- rev(points)
 
-      return(list(
+      grid <- list(
         points = points,
         x = as.character(x_values),
         y = as.character(y_values_reversed),
-        fill_label = source$fill_label
-      ))
+        fill_label = source$fill_label,
+        fill_levels = source$fill_levels,
+        cells = cells
+      )
+      if (flipped) heat_flip_grid(grid) else grid
     },
     #' @description Selectors for the tiles, scoped to the panel
     #' @param plot The ggplot2 object
@@ -484,18 +547,24 @@ Ggplot2HeatmapLayerProcessor <- R6::R6Class(
 #' which stopped the reading. A grid a stat computes is read from what the
 #' stat computed instead ([heat_stat_fill()]). A fill of categories is read
 #' by the numbers its legend shows, as `factor(score * 10)` shows 10, 20
-#' and 30, and as missing where the names are not numbers, as
-#' `fill = grade` and the colours `after_scale()` gives: a factor was read
-#' as its level codes.
+#' and 30, and by the names it shows where they are not numbers, as
+#' `fill = grade` shows "high", "low" and "mid" ([heat_fill_numbers()]); the
+#' colours `after_scale()` gives, under no legend, are missing. A factor was
+#' read as its level codes.
 #'
 #' @param plot The ggplot2 object
 #' @param layer_index The layer's index in `plot$layers`
+#' @param fill_levels The categories of the fill's legend in its order, or
+#'   NULL where it has none (`heat_fill_numbers()`)
+#' @param fill_labels What the legend shows for each of `fill_levels`
+#'   (`heat_legend_labels()`)
 #' @return A list: `data`, the layer's data with each tile's x, y and fill in
 #'   the columns `.maidr_heat_x`, `.maidr_heat_y` and `.maidr_heat_fill`;
-#'   and `fill_label`, the fill's name as ggplot2 labels it ("score * 2"),
-#'   or `NULL` when the fill is not mapped
+#'   `fill_label`, the fill's name as ggplot2 labels it ("score * 2"), or
+#'   `NULL` when the fill is not mapped; and `fill_levels`, the names of the
+#'   places the fill's cells hold, as the legend shows them, or `NULL`
 #' @keywords internal
-heat_source_frame <- function(plot, layer_index) {
+heat_source_frame <- function(plot, layer_index, fill_levels = NULL, fill_labels = fill_levels) {
   layer <- plot$layers[[layer_index]]
   data <- tryCatch(layer$layer_data(plot$data), error = function(e) plot$data)
   if (!is.data.frame(data)) {
@@ -536,32 +605,107 @@ heat_source_frame <- function(plot, layer_index) {
 
   x <- read("x", 1L)
   y <- read("y", 2L)
-  fill <- heat_fill_numbers(read("fill"))
+  fill <- heat_fill_numbers(read("fill"), fill_levels, fill_labels)
+  placed_in <- attr(fill, "maidr_levels")
+  attr(fill, "maidr_levels") <- NULL
   data[[".maidr_heat_x"]] <- x
   data[[".maidr_heat_y"]] <- y
   data[[".maidr_heat_fill"]] <- fill
-  list(data = data, fill_label = fill_label)
+  list(data = data, fill_label = fill_label, fill_levels = placed_in)
 }
 
 #' A heatmap's fill values as the numbers its legend shows
 #'
 #' Each cell holds a number. A category's is the one its legend shows, where
-#' its name is a number, as `factor(score * 10)` shows 10, 20 and 30;
-#' categories named otherwise, and colours as `after_scale()` gives, have
-#' none. Read as numbers, a factor gave its level codes, and the rest came
-#' out missing with a coercion warning.
+#' its name is a number, as `factor(score * 10)` shows 10, 20 and 30. Where
+#' a name is not one, as `fill = grade` shows "high", "low" and "mid", a
+#' category is its place in the legend, 1 for the first: the layer's z axis
+#' names each place (`heat_level_format()`), so the cell is read by its
+#' category's name, or by the label the legend shows for it where a scale
+#' relabels it (`heat_legend_labels()`), numbers too. Where there is no
+#' legend to place them in, as for the colours `after_scale()` gives, they
+#' are missing. Read as numbers, a factor gave its level codes, and the rest
+#' came out missing with a coercion warning; then categories named otherwise
+#' were all read as missing.
 #'
 #' @param values The fill's values
-#' @return `values`, its categories as their numbers or, where any name is
-#'   not one, all missing
+#' @param levels The legend's categories in its order, or NULL where it has
+#'   none
+#' @param labels What the legend shows for each of `levels`
+#' @return `values`, its categories as their numbers or as their places in
+#'   `levels`, with `labels` as the attribute `maidr_levels`; or, where any
+#'   name is not a number and there are no levels, all missing
 #' @keywords internal
-heat_fill_numbers <- function(values) {
+heat_fill_numbers <- function(values, levels = NULL, labels = levels) {
   if (!is.factor(values) && !is.character(values)) {
     return(values)
   }
   shown <- as.character(values)
   numbers <- suppressWarnings(as.numeric(shown))
-  if (identical(is.na(numbers), is.na(shown))) numbers else rep(NA, length(values))
+  # Numbers its legend shows as they are, unrelabelled -- a scale giving
+  # them their own names again is no relabelling -- are read as numbers.
+  if (identical(is.na(numbers), is.na(shown)) && identical(labels, levels)) {
+    return(numbers)
+  }
+  if (length(levels) == 0L) {
+    return(rep(NA, length(values)))
+  }
+  structure(as.numeric(match(shown, levels)), maidr_levels = labels)
+}
+
+#' What a heatmap's fill legend shows for each of its categories
+#'
+#' A discrete fill scale's `labels`, as `scale_fill_discrete(labels = )` or
+#' `scale_fill_manual(labels = )` gives them, replace the categories' names
+#' in the legend, and a function of them, as `labels = toupper`, or plotmath
+#' does too. Each category is named by the label shown for it; one the
+#' legend gives none, as a category its `breaks` leave out, keeps its name.
+#'
+#' @param scale The discrete fill scale, or NULL
+#' @param levels The legend's categories in its order
+#' @return A character vector as long as `levels`
+#' @keywords internal
+heat_legend_labels <- function(scale, levels) {
+  if (is.null(scale) || length(levels) == 0L) {
+    return(levels)
+  }
+  shown <- tryCatch(
+    {
+      breaks <- scale$get_breaks()
+      labels <- scale$get_labels(breaks)
+      if (length(labels) != length(breaks)) {
+        stop("one label per break")
+      }
+      drawn <- !is.na(breaks)
+      as.character(labels[drawn])[match(levels, as.character(breaks[drawn]))]
+    },
+    error = function(e) NULL
+  )
+  if (length(shown) != length(levels)) {
+    return(levels)
+  }
+  ifelse(is.na(shown), levels, shown)
+}
+
+#' A z axis format that names the categories of a heatmap's fill
+#'
+#' A cell of categories holds its category's place in the legend
+#' (`heat_fill_numbers()`); the frontend reads the z axis's `format`
+#' function on each value it announces, so the cell is read by the name.
+#' The names are a JSON array, which is a JavaScript one: `toJSON()` escapes
+#' quotes and backslashes, and U+2028 and U+2029 are legal in a JavaScript
+#' string since ES2019. A name like `</script>` reaches the page escaped,
+#' in the chart's attribute.
+#'
+#' @param levels The names, in the legend's order
+#' @return An AxisFormat holding a `function`
+#' @keywords internal
+heat_level_format <- function(levels) {
+  names <- as.character(jsonlite::toJSON(as.character(levels)))
+  list(`function` = paste0(
+    "var names = ", names, "; var name = names[value - 1]; ",
+    "return name === undefined ? String(value) : name;"
+  ))
 }
 
 #' The values a stat computed a heatmap's fill from
@@ -738,6 +882,221 @@ heat_fill_scores <- function(score_matrix, source, x_col, y_col, fill_col,
     score_matrix[cbind(cell_y[hit], cell_x[hit])] <- score_val
   }
   score_matrix
+}
+
+#' The scale one panel of a heatmap draws an axis with
+#'
+#' One per panel under free scales, else one for all: the layout's
+#' `SCALE_X` or `SCALE_Y` names which.
+#'
+#' @param built The built ggplot2 object
+#' @param axis `"x"` or `"y"`
+#' @param panel_id The panel, or NULL for the first
+#' @return The trained scale, or NULL
+#' @keywords internal
+#' @noRd
+heat_panel_scale <- function(built, axis, panel_id = NULL) {
+  tryCatch(
+    {
+      layout <- built$layout
+      scales <- if (identical(axis, "y")) layout$panel_scales_y else layout$panel_scales_x
+      index <- 1L
+      if (!is.null(panel_id) && is.data.frame(layout$layout)) {
+        column <- if (identical(axis, "y")) "SCALE_Y" else "SCALE_X"
+        at <- layout$layout[[column]][layout$layout$PANEL == panel_id]
+        if (length(at) == 1L && !is.na(at)) {
+          index <- as.integer(at)
+        }
+      }
+      if (length(scales) < index) NULL else scales[[index]]
+    },
+    error = function(e) NULL
+  )
+}
+
+#' A heatmap axis's levels in the order they are drawn
+#'
+#' Left to right on x and bottom to top on y, as ggplot2 places them: a
+#' discrete scale at each level's place in its limits, which
+#' `limits = rev(...)` and `limits = rev` reverse, and a continuous scale at
+#' each value through its transformation, which `scale_y_reverse()` negates.
+#' The positions are those the built data holds, so a tile is matched to its
+#' level by the position it is drawn at. A level the scale places nowhere --
+#' outside its limits, missing, or absent from this panel's own scale under
+#' `scales = "free"` -- is drawn nowhere in the panel, and is left out.
+#'
+#' @param levels The axis's levels
+#' @param scale The scale the panel draws the axis with
+#'   (`heat_panel_scale()`), or NULL
+#' @return `list(levels = , positions = )`, both in drawn order, or NULL where
+#'   the scale places none of them
+#' @keywords internal
+#' @noRd
+heat_drawn_levels <- function(levels, scale) {
+  if (is.null(scale) || length(levels) == 0L) {
+    return(NULL)
+  }
+  discrete <- isTRUE(tryCatch(scale$is_discrete(), error = function(e) FALSE))
+  positions <- if (discrete) {
+    limits <- tryCatch(scale$get_limits(), error = function(e) NULL)
+    if (is.atomic(limits) && length(limits) > 0L) {
+      as.numeric(match(as.character(levels), as.character(limits)))
+    }
+  } else {
+    transformation <- scale_transformation(scale)
+    tryCatch(
+      suppressWarnings(as.numeric(
+        if (is.null(transformation)) levels else transformation$transform(levels)
+      )),
+      error = function(e) NULL
+    )
+  }
+  if (length(positions) != length(levels) || all(is.na(positions))) {
+    return(NULL)
+  }
+  placed <- which(!is.na(positions))
+  drawn <- placed[order(positions[placed])]
+  list(levels = levels[drawn], positions = positions[drawn])
+}
+
+#' A computed heatmap's bin edges in data units
+#'
+#' A stat computes its grid after the scale's transformation, so the edges in
+#' the built data are transformed: under `scale_x_reverse()` a bin from 1 to
+#' 2 is built from -2 to -1, and under `scale_x_log10()` a bin from 10 to 100
+#' from 1 to 2. The bins were labelled with those numbers. Each edge is put
+#' back through the inverse of the transformation the panel draws its axis
+#' with (`heat_panel_scale()`), and each bin's edges are kept lower first, so
+#' a bin reads "1 to 2" under `scale_x_reverse()` as it does without it. An
+#' edge past the end of the transformation's domain, as a bin reaching below
+#' zero on `scale_x_sqrt()`, is read at that end: squared, -0.5 would read
+#' 0.25. The bin centres the grid is ordered and matched by are left as
+#' built, so the bins keep the order they are drawn in. An axis whose inverse
+#' gives anything but plain numbers, as a date scale's gives dates, keeps its
+#' edges as built, as does an identity scale.
+#'
+#' @param built_data This panel's built data
+#' @param built The built ggplot2 object
+#' @param panel_id The panel, or NULL for the first
+#' @return `built_data`, with `xmin`, `xmax`, `ymin` and `ymax` in data units
+#' @keywords internal
+#' @noRd
+heat_bin_edges_in_data_units <- function(built_data, built, panel_id = NULL) {
+  for (axis in c("x", "y")) {
+    columns <- paste0(axis, c("min", "max"))
+    transformation <- scale_transformation(heat_panel_scale(built, axis, panel_id))
+    undo <- !is.null(transformation) && !identical(transformation$name, "identity") &&
+      is.function(transformation$inverse) && all(columns %in% names(built_data))
+    if (!undo) {
+      next
+    }
+    ends <- tryCatch(
+      sort(suppressWarnings(as.numeric(transformation$transform(transformation$domain)))),
+      error = function(e) NULL
+    )
+    if (length(ends) != 2L) {
+      ends <- c(-Inf, Inf)
+    }
+    edges <- tryCatch(
+      lapply(built_data[columns], function(edge) {
+        suppressWarnings(transformation$inverse(pmin(pmax(edge, ends[1]), ends[2])))
+      }),
+      error = function(e) NULL
+    )
+    plain <- length(edges) == 2L && all(vapply(edges, function(edge) {
+      is.numeric(edge) && !is.object(edge) && length(edge) == nrow(built_data)
+    }, logical(1)))
+    if (!plain) {
+      next
+    }
+    built_data[[columns[1]]] <- pmin(edges[[1]], edges[[2]])
+    built_data[[columns[2]]] <- pmax(edges[[1]], edges[[2]])
+  }
+  built_data
+}
+
+#' Which drawn tile each cell of a heatmap is, where the frontend needs telling
+#'
+#' ggplot2 draws a layer's tiles in the order its built data lists them, so
+#' the k-th rect under the layer's group is the k-th drawn row. Given one
+#' selector over all of them, the frontend pairs the rects with the cells a
+#' column at a time, left to right and each column from the bottom. That
+#' holds where the data was sorted into that order before drawing
+#' (`reorder_layer_data()`), on axes drawn the ordinary way round, and every
+#' cell is drawn once. Where it does not -- a reversed axis, a layer drawn
+#' from data of its own, a cell with no tile -- each cell is named by its
+#' tile instead, as a grid a stat computes is.
+#'
+#' @param built_data This panel's built data
+#' @param built_x,built_y Each row's level index on x and y
+#' @param x_values,y_values The levels, in drawn order
+#' @param keep_single `FALSE` to name each cell even where the rects already
+#'   pair with the cells, as a grid turned round by `heat_flip_grid()` needs
+#' @return NULL where the rects already pair with the cells, else per-row
+#'   lists of the rect each cell is, bottom row first, `NA` where no tile is
+#'   drawn
+#' @keywords internal
+#' @noRd
+heat_drawn_cells <- function(built_data, built_x, built_y, x_values, y_values,
+                             keep_single = TRUE) {
+  if (length(x_values) == 0L || length(y_values) == 0L) {
+    return(NULL)
+  }
+  rows_of <- matrix(NA_integer_, nrow = length(y_values), ncol = length(x_values))
+  drawn <- !is.na(built_data$x) & !is.na(built_data$y)
+  rect <- cumsum(drawn)
+  level_of <- function(index, levels) {
+    index <- suppressWarnings(as.integer(index))
+    known <- !is.na(index) & index >= 1L & index <= length(levels)
+    known[known] <- !is.na(levels[index[known]])
+    index[!known] <- NA_integer_
+    index
+  }
+  col <- level_of(built_x, x_values)
+  row <- level_of(built_y, y_values)
+  hit <- drawn & !is.na(col) & !is.na(row)
+  rows_of[cbind(row[hit], col[hit])] <- rect[hit]
+
+  paired <- sum(drawn) == length(rows_of) && !anyNA(rows_of) &&
+    identical(as.vector(rows_of), seq_along(rows_of))
+  if (keep_single && paired) {
+    return(NULL)
+  }
+  lapply(seq_len(nrow(rows_of)), function(i) as.integer(rows_of[i, ]))
+}
+
+#' A heatmap's grid turned round for `coord_flip()`
+#'
+#' `coord_flip()` draws a heatmap's x up the side and its y along the
+#' bottom, and leaves the data as it was. Read as the data lies, the grid's
+#' rows were the drawn columns: the right arrow moved up a tile and the up
+#' arrow right. Turned round, the rows are the x levels, the top one first,
+#' and the columns the y levels, left to right; each cell keeps its value
+#' and its tile.
+#'
+#' @param grid A heatmap's `points`, `x`, `y` and `cells`, read unflipped:
+#'   `points` and `y` top row first, `cells` bottom row first
+#' @return `grid`, turned round
+#' @keywords internal
+#' @noRd
+heat_flip_grid <- function(grid) {
+  rows <- length(grid$y)
+  cols <- length(grid$x)
+  if (rows == 0L || cols == 0L || length(grid$points) != rows) {
+    return(grid)
+  }
+  # values[i, j]: y level i from the bottom, x level j from the left.
+  values <- matrix(unlist(lapply(grid$points, as.numeric)), nrow = rows, byrow = TRUE)
+  values <- values[rev(seq_len(rows)), , drop = FALSE]
+  old_x <- grid$x
+  grid$points <- lapply(rev(seq_len(cols)), function(j) as.numeric(values[, j]))
+  grid$x <- rev(grid$y)
+  grid$y <- rev(old_x)
+  if (length(grid$cells) == rows) {
+    tiles <- matrix(unlist(grid$cells), nrow = rows, byrow = TRUE)
+    grid$cells <- lapply(seq_len(cols), function(j) as.integer(tiles[, j]))
+  }
+  grid
 }
 
 #' Where a heatmap layer takes its x and y from, in the plot's data

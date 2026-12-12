@@ -56,6 +56,7 @@ which is verified to give the same answer as \code{stat = "identity"}.
 \subsection{Public methods}{
   \itemize{
     \item \href{#method-Ggplot2AreaLayerProcessor-process}{\code{Ggplot2AreaLayerProcessor$process()}}
+    \item \href{#method-Ggplot2AreaLayerProcessor-warn_nonadditive_stack}{\code{Ggplot2AreaLayerProcessor$warn_nonadditive_stack()}}
     \item \href{#method-Ggplot2AreaLayerProcessor-generate_selectors}{\code{Ggplot2AreaLayerProcessor$generate_selectors()}}
     \item \href{#method-Ggplot2AreaLayerProcessor-band_polygon_names}{\code{Ggplot2AreaLayerProcessor$band_polygon_names()}}
     \item \href{#method-Ggplot2AreaLayerProcessor-resolve_area_type}{\code{Ggplot2AreaLayerProcessor$resolve_area_type()}}
@@ -67,6 +68,9 @@ which is verified to give the same answer as \code{stat = "identity"}.
     \item \href{#method-Ggplot2AreaLayerProcessor-fill_levels}{\code{Ggplot2AreaLayerProcessor$fill_levels()}}
     \item \href{#method-Ggplot2AreaLayerProcessor-attach_fill_axis}{\code{Ggplot2AreaLayerProcessor$attach_fill_axis()}}
     \item \href{#method-Ggplot2AreaLayerProcessor-mapped_column}{\code{Ggplot2AreaLayerProcessor$mapped_column()}}
+    \item \href{#method-Ggplot2AreaLayerProcessor-x_values}{\code{Ggplot2AreaLayerProcessor$x_values()}}
+    \item \href{#method-Ggplot2AreaLayerProcessor-y_values}{\code{Ggplot2AreaLayerProcessor$y_values()}}
+    \item \href{#method-Ggplot2AreaLayerProcessor-is_filled}{\code{Ggplot2AreaLayerProcessor$is_filled()}}
     \item \href{#method-Ggplot2AreaLayerProcessor-scalar}{\code{Ggplot2AreaLayerProcessor$scalar()}}
     \item \href{#method-Ggplot2AreaLayerProcessor-clone}{\code{Ggplot2AreaLayerProcessor$clone()}}
   }
@@ -154,6 +158,37 @@ which is verified to give the same answer as \code{stat = "identity"}.
   }
   \subsection{Returns}{
     List with data, axes and type
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-Ggplot2AreaLayerProcessor-warn_nonadditive_stack"></a>}}
+\if{latex}{\out{\hypertarget{method-Ggplot2AreaLayerProcessor-warn_nonadditive_stack}{}}}
+\subsection{\code{Ggplot2AreaLayerProcessor$warn_nonadditive_stack()}}{
+  Warn when a stack's drawn top is not the sum of its bands.
+
+ggplot2 stacks bands after the y scale transforms them. Under
+\code{scale_y_log10()}, bands of 10 and 100 stack as 1 + 2 = 3, so the top
+is drawn at 1000, their product. MAIDR computes the total itself and
+announces the sum, 110, which is the data's total. The warning tells
+the author that the drawing and the total differ, and names
+\code{coord_transform()}, which stacks in data units. A scale that adds,
+such as \code{scale_y_reverse()}, does not warn.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{Ggplot2AreaLayerProcessor$warn_nonadditive_stack(built, panel_id = NULL)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{built}}{Built plot data}
+      \item{\code{panel_id}}{Panel ID for faceted plots (optional)}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    NULL, invisibly
   }
 }
 
@@ -312,9 +347,16 @@ A layer whose x values cannot be recovered keeps every row rather than
 losing the chart -- a noisy reading being better than none -- which is
 why this returns the input unchanged rather than empty when the lookup
 fails.
+
+The built x is in the scale's transformed space, so the data's values
+are matched there too (\code{source_x_values()}).
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{Ggplot2AreaLayerProcessor$drop_alignment_vertices(built, layer_data)}
+    \preformatted{Ggplot2AreaLayerProcessor$drop_alignment_vertices(
+  built,
+  layer_data,
+  panel_id = NULL
+)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
@@ -322,6 +364,7 @@ fails.
     \describe{
       \item{\code{built}}{Built plot data}
       \item{\code{layer_data}}{This layer's computed rows}
+      \item{\code{panel_id}}{Panel ID for faceted plots (optional)}
     }
     \if{html}{\out{</div>}}
   }
@@ -344,18 +387,30 @@ the other. The caller has an exact rule for that case.
 "Discrete" and "could not be read" are answered differently, because
 the caller must do different things with them. The integer rule that is
 exact for a discrete axis would silently drop the fractional rows of a
-continuous one, and an x mapped through an expression -- \code{aes(x = year / 2)}, say -- resolves to no column and lands here while still being
-continuous. Collapsing the two into one NULL is how that axis loses
-half its data to a rule that was never about it.
+continuous one. An x mapped through an expression -- \code{aes(x = year / 2)}, \code{aes(x = d + 0)} -- names no column, and is read from the values
+the mapping gives on the data, as ggplot2 evaluates it. Read as "could
+not be read", it kept every vertex \code{StatAlign} adds, and a date axis
+wrote those a few minutes either side of a day as that day again.
+Dates and date-times are built as their numbers, so they are matched
+as numbers.
+
+ggplot2 transforms x before the stat runs, so under \code{scale_x_log10()},
+\code{scale_x_sqrt()} or \code{scale_x_reverse()} the built x is the transformed
+value. Matched in data units, nothing matched, and the area kept every
+vertex \code{StatAlign} adds (#450). The values are put through the panel's
+transformation, the same function on the same values ggplot2 applied,
+so they match exactly. A value the transformation sends out of range,
+as \code{log10(0)}, is one ggplot2 drops too.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{Ggplot2AreaLayerProcessor$source_x_values(built)}
+    \preformatted{Ggplot2AreaLayerProcessor$source_x_values(built, panel_id = NULL)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
     \if{html}{\out{<div class="arguments">}}
     \describe{
       \item{\code{built}}{Built plot data}
+      \item{\code{panel_id}}{Panel ID for faceted plots (optional)}
     }
     \if{html}{\out{</div>}}
   }
@@ -372,7 +427,8 @@ or NULL when the axis could not be read at all
   The band's own height at one row.
 
 Falls back to \code{y} when the edges are absent, since an unstacked layer
-whose baseline is the axis draws a band of exactly that height.
+whose baseline is the axis draws a band of exactly that height. The
+height is in the scale's units; \code{y_values()} returns it to data units.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{Ggplot2AreaLayerProcessor$band_height(rows, i)}
@@ -387,7 +443,7 @@ whose baseline is the axis draws a band of exactly that height.
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    The series' value at that row
+    The series' value at that row, in the scale's units
   }
 }
 
@@ -420,6 +476,21 @@ whose baseline is the axis draws a band of exactly that height.
 \if{latex}{\out{\hypertarget{method-Ggplot2AreaLayerProcessor-fill_levels}{}}}
 \subsection{\code{Ggplot2AreaLayerProcessor$fill_levels()}}{
   The fill levels, in the order ggplot2 numbered the groups.
+
+ggplot2 numbers the groups in \code{add_group()} from the values the fill
+mapping gives on the data: the levels present, in a factor's order, or
+sorted. A scale's \code{limits} play no part, and a level no row holds
+numbers no group, so the levels are read from those values -- a
+column, or an expression such as \code{factor(wt \%\% 2)} -- and never from
+the scale.
+
+The values are those of the layer, as ggplot2 evaluates them: the
+layer's own fill mapping, else the plot's unless
+\code{inherit.aes = FALSE}, on the data the layer draws
+(\code{Layer$layer_data()}): its own \code{data}, the plot's data passed through
+a \code{data} function, or else the plot's data. Read from the plot's data
+and mapping, a layer with data or a fill of its own named its series
+after levels it does not draw, or named none (#449).
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{Ggplot2AreaLayerProcessor$fill_levels(built)}
@@ -471,7 +542,8 @@ whose baseline is the axis draws a band of exactly that height.
 \code{aes(x = factor(year))} maps a call rather than a bare name, and the
 column the data actually holds is its argument -- so the call is
 unwrapped rather than labelled, which would give \code{"factor(year)"} and
-match nothing.
+match nothing. Any other expression names no column
+(\code{mapping_column()}).
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{Ggplot2AreaLayerProcessor$mapped_column(quo)}
@@ -486,6 +558,98 @@ match nothing.
   }
   \subsection{Returns}{
     The column name, or NULL when there is no mapping
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-Ggplot2AreaLayerProcessor-x_values"></a>}}
+\if{latex}{\out{\hypertarget{method-Ggplot2AreaLayerProcessor-x_values}{}}}
+\subsection{\code{Ggplot2AreaLayerProcessor$x_values()}}{
+  The x of each point of a band, as the payload carries it.
+
+ggplot2 builds a date axis in days since 1970 and a date-time axis in
+seconds, and a band over either read those numbers: "t is
+1,767,243,600" where a line over the same column read the date-time.
+A date or date-time is read back through the scale and written as a
+line writes it (\code{time_text()}), so a move between the two lands on the
+same x. Any other x is written in data units (\code{scalar()}): under
+\code{scale_x_log10()} a band built at 0.30103 is written at 2, as a point
+layer writes it (#158). The area had written the built number, so it
+read a log axis in logarithms and a reversed one in negatives (#450).
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{Ggplot2AreaLayerProcessor$x_values(built, x, panel_id = NULL)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{built}}{Built plot data}
+      \item{\code{x}}{The band's built x values}
+      \item{\code{panel_id}}{Panel ID for faceted plots (optional)}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    A list with one x per value
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-Ggplot2AreaLayerProcessor-y_values"></a>}}
+\if{latex}{\out{\hypertarget{method-Ggplot2AreaLayerProcessor-y_values}{}}}
+\subsection{\code{Ggplot2AreaLayerProcessor$y_values()}}{
+  Put each band's height into data units.
+
+ggplot2 transforms y before the stat and stacks after it, so a band's
+height in the built data is the transformed value: \code{log10(100) = 2}
+under \code{scale_y_log10()}, and \code{-y} under \code{scale_y_reverse()}. The
+panel's inverse returns it to the value the band was drawn from. The
+area had written the height as built, so a band of 100 read 2 on a log
+axis (#457). A date or date-time y has no value to restore, since a
+height of 3 days is not the date 3 days after the epoch, so it keeps
+the height.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{Ggplot2AreaLayerProcessor$y_values(built, heights, panel_id = NULL)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{built}}{Built plot data}
+      \item{\code{heights}}{The bands' heights, in the scale's units}
+      \item{\code{panel_id}}{Panel ID for faceted plots (optional)}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    A numeric vector of values, one per height
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-Ggplot2AreaLayerProcessor-is_filled"></a>}}
+\if{latex}{\out{\hypertarget{method-Ggplot2AreaLayerProcessor-is_filled}{}}}
+\subsection{\code{Ggplot2AreaLayerProcessor$is_filled()}}{
+  Whether the layer is stacked to proportions.
+
+A \code{position_fill()} band is a share of its stack, which has no data
+units to restore, so its height is written as built.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{Ggplot2AreaLayerProcessor$is_filled(built)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{built}}{Built plot data}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    TRUE when the layer's position is \code{PositionFill}
   }
 }
 

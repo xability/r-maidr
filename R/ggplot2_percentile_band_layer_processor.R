@@ -18,6 +18,17 @@
 #' not a quantile, and [lineribbon_quantile_rows()] declines the layer before
 #' it reaches this processor.
 #'
+#' **The band read beside the median.** On the median, maidr.js names one
+#' band with it, and chooses which; this processor sends the widths. From the
+#' first maidr.js release after 5.0.0 (xability/maidr#1889), it is the
+#' one-sigma band, within a point of 68.27%, when the fan has one, and
+#' otherwise the innermost band. So of 50%, 80% and 95% bands the median
+#' reads "Middle 50%". maidr.js 5.0.0 and earlier, including the copy this
+#' package bundles, read the band nearest 68.27%, which there is the 80% band
+#' ("Middle 80%"). A document that loads maidr.js from the CDN gets the newer
+#' reading once it is published; one saved with `use_cdn = FALSE` keeps the
+#' bundled reading until the bundle is updated.
+#'
 #' **Selectors.** One per band, outermost first, then the median line: the
 #' shape the core reads as "one element per band". ggdist draws its ribbons
 #' widest first, so the draw order of the band polygons is already the order

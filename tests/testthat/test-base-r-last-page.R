@@ -69,7 +69,8 @@ maidr_text_at <- function(document) {
 }
 
 # What R draws on the page its device shows for `call`, as an svglite
-# document at 7 x 5 in, each function maidr wraps bound to its original so
+# document at 7 x 5 in measuring text as maidr's page does
+# (`reference_svglite()`), each function maidr wraps bound to its original so
 # the call never passes through a wrapper.
 r_last_page_document <- function(call, env) {
   testthat::skip_if_not_installed("svglite")
@@ -83,7 +84,7 @@ r_last_page_document <- function(call, env) {
     stats::setNames(lapply(named, maidr:::get_original_function), named),
     parent = env
   )
-  svglite::svglite(file, width = 7, height = 5)
+  reference_svglite(file)
   tryCatch(eval(call, reference), finally = grDevices::dev.off())
   xml2::read_xml(file)
 }
@@ -925,7 +926,7 @@ expect_pictured_where_r_draws <- function(call, strings) {
     add = TRUE
   )
   eval(call)
-  svglite::svglite(file, width = 7, height = 5)
+  reference_svglite(file)
   testthat::expect_no_warning(
     tryCatch(maidr:::replay_base_r_plot(device_id), finally = grDevices::dev.off())
   )
@@ -1491,7 +1492,7 @@ test_that("what R clips away after screen() sent it back is neither drawn nor re
     add = TRUE
   )
   eval(clipped)
-  svglite::svglite(file, width = 7, height = 5)
+  reference_svglite(file)
   tryCatch(maidr:::replay_base_r_plot(device_id), finally = grDevices::dev.off())
   testthat::expect_identical(red_clip(xml2::read_xml(file)), reference)
 })

@@ -1,5 +1,11 @@
 # maidr (development version)
 
+## Breaking changes
+
+* maidr is now licensed under the MIT License instead of GPL (>= 3)
+  (`License: MIT + file LICENSE`), as is the MAIDR JavaScript library it
+  bundles.
+
 ## New Features
 
 ### Chart size
@@ -234,6 +240,10 @@
   where "6" said nothing of what was counted; a key with no title, as
   `auto.key = TRUE` draws, names a layer by its entry alone, as before
   (#413).
+* A `levelplot()` whose `ylim` or `xlim` is given high to low, which
+  lattice draws reversed, is read in the order it is drawn: its top row
+  first and its columns left to right. It was read in the order of the
+  values, so the up arrow moved down a reversed y axis (#463).
 
 ### pheatmap
 
@@ -593,6 +603,19 @@
 
 ## Bug Fixes
 
+* With svglite 2.3.0, a chart's text is laid out again in the fonts its SVG
+  names. svglite 2.3.0 measures R's "sans", "serif" and "mono" as the
+  system's own generic families, DejaVu Sans, Serif and Sans Mono on
+  Ubuntu, where up to 2.2.2 it measured them as Arial, Times and Courier,
+  found as the closest family installed (Liberation Sans, Serif and Mono on
+  a Linux with them). maidr's SVG names Helvetica and Arial for "sans", and
+  lays a Base R chart out on `pdf()`, which measures text as Helvetica, so
+  a ggplot2 or lattice chart was laid out for wider text than the browser
+  draws: "4 cyl" at 12 px is 28.5 px wide in DejaVu Sans and 24.7 px in
+  Arial. maidr's page now gives svglite the families it measured with up to
+  2.2.2, so a chart is laid out as it was with either version. maidr now
+  imports 'systemfonts', which svglite already imports, to find them.
+
 ### R Markdown and Quarto
 
 * A Quarto document holding a chart made with `maidr_htmlwidget()` renders
@@ -936,9 +959,203 @@
   scale's name replaces it on the chart. A name given as a function, as
   ggplot2 3.5 and later allow with `scale_x_continuous(toupper)`, is read as
   the title it returns.
+* A legend titled in plotmath is read by its title as it is written:
+  `labs(fill = quote(alpha^2))` as "alpha^2", and
+  `scale_fill_gradient(name = bquote(Delta ~ .(n) ~ m))` as "Delta ~ 2 ~ m".
+  A title given to `labs()` or a scale as a call was taken for no title, and
+  the values were read under the mapped column, as was a two-sided formula,
+  taken for a function, and an `expression()` of two. An `expression()` of
+  one, and a guide's plotmath title, were already read as written.
+* A heatmap filled by categories is read by the names its legend shows:
+  `aes(fill = grade)` is read "grade is low", "grade is high", where every
+  tile was read "grade is missing". Each cell holds its category's place in
+  the legend, in the order the legend lists them -- a factor's levels, or a
+  scale's `limits` -- and the layer's z axis names each place as the legend
+  does, by a scale's `labels` where it gives them, so the lowest cell is the
+  legend's first category and the highest its last. Categories named by
+  numbers, as `factor(score * 10)`, are read by those numbers, as before,
+  unless a scale relabels them. An NA is read as missing. The description's
+  "Min value" and "Max value" still read the first and last places, 1 and
+  the number of categories: maidr.js states those two without the axis's
+  format.
+* A chart whose axes or title are written in plotmath is read, with each
+  title as it is written: `labs(x = expression(x^2))` as "x^2", and
+  `labs(title = quote(alpha^2))` as "alpha^2", in every kind of layer, each
+  facet panel and each plot of a patchwork. An axis titled in plotmath, by
+  `labs()`, `xlab()` or `ylab()`, stopped `show()` and `save_html()` with
+  "Axis value must be a list, string, numeric, or NULL", and no page was
+  written. A title, subtitle or caption in plotmath drew the chart as a
+  picture, with "Plot could not be rendered interactively" ("'length = 3'
+  in coercion to 'logical(1)'" for a call, "No method asJSON S3 class:
+  expression" for an `expression()`). A scale's name or a patchwork's
+  `plot_annotation()` title given in plotmath was dropped for `labs()` or
+  the mapped column.
+* A histogram over dates or times is read by the dates and times it bins.
+  `geom_histogram()` over a `Date` read a bin as "d is 20,457.5 through
+  20,464.5", in the days since 1970 ggplot2 bins dates in, and now reads
+  it "d is 2026-01-04 through 2026-01-11". One over `POSIXct` date-times
+  read seconds since 1970, and one over `hms` clock times seconds since
+  midnight, "h is 300 through 900", now "h is 00:05:00 through 00:15:00".
+  The bins' axis draws each number as an ISO date, as a date and time in
+  the scale's time zone -- the data's, or the one
+  `scale_x_datetime(timezone = )` gives -- or as hh:mm:ss, as each bin is
+  read, in the description's bin range and modal bin, and in the data
+  table. A bin edge at noon, where ggplot2 puts the edges of bins centred
+  on days, is read as the day it falls on, as R prints it. The axis also
+  says what one of its numbers counts, a day or a second, so a maidr.js
+  that reads that (xability/maidr#1695) reads the bin width as a span of
+  time, "constant 1 week"; maidr.js 4.17.0 still reads it as a number,
+  "constant 7".
+* A stacked, filled or counted bar chart, or a stacked area chart, grouped
+  by an expression of the data, as `aes(fill = factor(wt %% 2))`, is read,
+  each group by the name its legend shows. The expression was taken for a
+  column's name, and `show()` and `save_html()` stopped with "'length = 3'
+  in coercion to 'logical(1)'", for an expression on `x` too. A stack
+  grouped by any other expression, as `fill = wt %% 2 == 1`, was read, but
+  each move could highlight another group's bar; its rects are now drawn in
+  the order its groups are read. A mapping that names a column, as
+  `fill = group` or `fill = factor(cyl)`, is read as before.
+* A stacked area chart names each band by the level it is drawn in.
+  ggplot2 numbers the bands by the levels the data holds, and a factor
+  level no row held named the band after it: of levels a, b and c with no
+  row of b, the c band was read as "b".
+* A date-time at midnight is read with its time. A line, step, point or bar
+  layer over `POSIXct` read its midnight point as "t is 2026-01-01" beside
+  "t is 2026-01-01 01:00:00", in the data table too, and a series all at
+  midnight read as dates: `format()` leaves the time off when every value
+  it is given falls at midnight, and each value was given alone. Every
+  date-time is now written "2026-01-01 00:00:00", in its own time zone, in
+  each layer alike, so a move between layers still finds the same x. A
+  candlestick chart's date-times keep their time too. A `Date` is still
+  read as a date.
+* A scatter over dates or date-times is read in time order. `geom_point()`
+  over a `Date` or `POSIXct` sent its x as text, where maidr.js reads a
+  scatter's positions as numbers: its points were walked in the order of
+  their y values, `[` and `]` found no extreme ("No maximum value to go to
+  in this layer"), the description lost the correlation and the x range,
+  and its tones raised errors in the browser. The points now send the
+  axis's own numbers, days or seconds since 1970, and the axis a format
+  that draws them as dates or date-times in the scale's time zone, so they
+  are read as before and walked in time order, and `[`, `]`, the
+  correlation and the tones work. The description's x range is still
+  stated in those numbers, and a move from the points to a line over the
+  same column does not land on the same x: maidr.js states the range
+  without the format, and matches no number to a line's text.
+* An area over dates or date-times is read by them. `geom_area()` read a
+  band over `POSIXct` as "t is 1,767,243,600", the seconds since 1970
+  ggplot2 builds the axis in, and one over `Date` as "d is 20,454", where a
+  line over the same column read the date. The band's x is now read back
+  through the scale and written as the line writes it, "t is 2026-01-01
+  00:00:00" and "d is 2026-01-01", in the description's range and the data
+  table too, so a move between an area and a line over the same column
+  lands on the same x. An area over an expression of the data, as
+  `aes(x = d + 0)` or `aes(x = year / 2)`, or over date-times with
+  fractions of a second, is read at the data's x alone. It also read the
+  vertices ggplot2 adds to align the bands of a stack, a few minutes either
+  side of each day as stops of their own: three stops a day under one
+  date, with totals that counted them.
+* An area under a transformed x scale, as `scale_x_log10()`,
+  `scale_x_sqrt()` or `scale_x_reverse()`, is read at the data's x, in the
+  data's units. ggplot2 builds such an axis in the scale's units, and the
+  area matched those against the data's own values to drop the vertices
+  ggplot2 adds to align a stack's bands. Nothing matched, so a stacked area
+  over x of 1 to 64 under `scale_x_log10()` read its first band in 21 stops,
+  three for each x. Where a value matched by chance, as 1 and 4 under
+  `scale_x_sqrt()`, the area read those alone and dropped the rest. And
+  every x was written in the scale's units: 2 read as 0.30103 under
+  `scale_x_log10()` and as -2 under `scale_x_reverse()`. The same held for
+  an x given as a column and as an expression, and in each panel of a
+  facet (#450).
+* A stacked area layer with its own `data` or `aes(fill = )` names its
+  bands by the levels it draws. The levels were read from the plot's data
+  and fill mapping, so a layer with data of its own read its bands with no
+  names, one whose fill differed from the plot's read them by the plot's
+  levels, and one with `inherit.aes = FALSE` by a fill it does not map. The
+  levels are now read as ggplot2 reads them: the layer's mapping, then the
+  plot's unless `inherit.aes = FALSE`, on the data the layer draws (#449).
+* A bar over date-times drawn in another time zone is read in that zone.
+  Under `scale_x_datetime(timezone = "Asia/Tokyo")`, `geom_col()` over UTC
+  date-times read the bar drawn at the tick "09:00" as "2026-01-15
+  00:00:00", the time in the data's zone; a line, point or area over the
+  same column read "2026-01-15 09:00:00". The bar now writes its date-time
+  in the scale's zone, as the others do (#448).
+* A heatmap is read in the order it is drawn. Its rows were read in the
+  order of the y values, which is the drawn order only on an axis drawn
+  the ordinary way round: under `scale_y_discrete(limits = rev)` the top
+  row was read as the bottom one, so the up arrow moved down, and under
+  `scale_x_reverse()` the columns ran right to left. Under
+  `scale_y_reverse()` every cell was read as missing, and under
+  `scale_y_log10()` most were: a tile is drawn at the transformed value,
+  which was matched against the untransformed ones. Each axis is now read
+  in the order its scale draws it, and where the tiles are not drawn in the
+  order maidr.js pairs one selector's rects with the cells in -- a reversed
+  axis, or tiles drawn from data of their own -- each cell is named by its
+  own tile, as a binned heatmap's are (#461).
+* A heatmap under `coord_flip()` is read as it is drawn, its x up the side
+  and its y along the bottom. It was read as the data lies, so the right
+  arrow moved up a tile and the up arrow right, and each axis was titled by
+  the aesthetic drawn along the other (#462).
+* A binned heatmap labels its bins in data units under a transformed
+  scale. `geom_bin_2d()`, `stat_summary_2d()` and a density drawn as a
+  raster bin after the transformation, and their bins were labelled with
+  the transformed edges: under `scale_x_reverse()` a bin from 1 to 2 read
+  "-2 to -1", and under `scale_x_log10()` a bin from 10 to 100 read "1 to
+  2". Each edge is now put back through the scale's inverse and read lower
+  first, so the bin reads "1 to 2" and "10 to 100"; a bin reaching past
+  the scale's domain, as below zero under `scale_x_sqrt()`, reads from its
+  end. The bins keep the order they are drawn in (#470).
+
+* A heatmap under `coord_flip()` formats each axis by the scale of the
+  aesthetic drawn along it. The number format of a scale's label function
+  went to the axis of the same name, which a flipped heatmap draws the other
+  aesthetic along: under `scale_x_continuous(labels =
+  scales::label_dollar())` its y values were read as dollars and its x
+  values unformatted. Other layers are read by aesthetic under
+  `coord_flip()` and keep their formats (#471).
+* An area under a transformed y scale reads each band in data units.
+  ggplot2 transforms y before it stacks, so a band's height is in the
+  scale's units, and the area wrote it as built: a band of 100 read 2 under
+  `scale_y_log10()`, a band of 0.1 read -1, a band of 16 read 4 under
+  `scale_y_sqrt()`, and a band of 10 read -10 under `scale_y_reverse()`.
+  Each band now reads its own value, as it reads without the scale; a
+  `position_fill()` band still reads its share (#457).
+* A stacked area under a y scale that does not add warns that its top is
+  not drawn at its total. ggplot2 stacks the bands after transforming
+  them, so under `scale_y_log10()` bands of 10 and 100 are drawn up to
+  1000, their product, while MAIDR announces their sum, 110, as the total.
+  The sum stays the announced total, and the warning, of class
+  `maidr_nonadditive_stack`, names `coord_transform(y = ...)`, which stacks
+  in data units. Scales that add, such as `scale_y_reverse()`, do not warn
+  (#467).
+* Dodged and stacked bars and candlesticks over date-times are read in the
+  zone their axis is drawn in, as a bar and a line are. Under
+  `scale_x_datetime(timezone = "Asia/Tokyo")` each read its x in the
+  data's zone, and a dodged or stacked bar also left midnight's time off,
+  writing "2026-01-15" where a line wrote "2026-01-15 00:00:00". The
+  browser check of #448 now reads these layers too (#456).
 
 ### Base R
 
+* A Base R chart is laid out with the font it is exported in. maidr laid
+  a chart out on an off-screen `pdf(NULL)` page, measuring its text with
+  Helvetica's metrics, and exported it with svglite in svglite's own font;
+  the two agreed only while svglite's "sans" was Arial, which measures as
+  Helvetica does. svglite 2.3.0 asks the system for "sans" instead (DejaVu
+  Sans on most Linux systems), and text R places from its width, such as a
+  `dotchart()`'s labels, moved by a pixel or two from where R draws it,
+  in single plots and in `layout()`, `par(fig = )` and `par(mfg = )`
+  pages. Charts are now laid out, recorded and measured on the svglite
+  device they are exported with, so the layout
+  follows the export's font whatever svglite picks. ggplot2, lattice,
+  pheatmap and ComplexHeatmap charts are measured on that device too.
+* Each `abline()` on a Base R plot is outlined by its own line. A layer
+  drawn by `abline()` or `qqline()` named every line `abline()` drew on its
+  plot, one selector each for its one series, so beside a second
+  `abline()`, beside a `qqline()`, or with both `h` and `v` given, maidr.js,
+  which pairs selectors with series, outlined none of them. Each now names
+  the line it reads: the `h` or `v` values it was given, or the line
+  through its two endpoints. Where no line drawn matches, the selectors
+  are what they were (#465).
 * A `vioplot()` violin's curve is read as the density it is. Each point's
   `sm.density()` estimate was sent as `width`, the field the ggplot2 and
   matplotlib violins fill with the width a violin is drawn at, and a
@@ -1158,6 +1375,12 @@
   the legend's order, named for its entry, after the legend's `title`
   when it has one, and highlighted through its own points. Points in a
   colour no legend names are read as before (#413).
+* Points added with `points()` to a Base R plot are outlined as the points
+  being read. A point layer took its plot's first points, so in
+  `plot(x, y); points(x2, y2)` moving through the second layer outlined
+  the first layer's points. A layer drawn by `plot()` or `points()` now
+  names the points drawn at its own coordinates; where none are, it names
+  the plot's first points, as before (#466).
 * Each group of a `stripchart()` is a layer named after it, so the layers
   read "A" to "F" in the description and on PageUp, where each was "Scatter
   Plot". The name was written to a `fill` field maidr.js does not read for
@@ -1377,6 +1600,42 @@
   page whose only plot is `graphics-plot-1`, so no move highlighted
   anything: the computing call, made from the drawing call's arguments,
   took the plot the drawing call started (#408).
+* In a figure of several Base R panels, as `par(mfrow = c(2, 2))` draws, a
+  panel R framed with `box()`, as `plot()` and `boxplot()` do, is outlined
+  in the lobby along its frame. A box plot's panel had no outline: the
+  frontend outlines the one element holding a panel's marks, and a box
+  plot's boxes, whiskers and outliers are several, held together only with
+  every other panel's marks.
+* `hist()` of dates or date-times is read by the dates and times it bins:
+  `hist(days, "weeks")` read a bin as "days is 20,458 through 20,465", in
+  days since 1970, and now reads it "days is 2026-01-05 through
+  2026-01-12"; `hist(times, "hours")` read seconds since 1970. The bins'
+  axis draws each number as an ISO date, or as a date and time in the
+  values' own time zone, else the session's, and says what one of its
+  numbers counts, as a ggplot2 histogram's does (see ggplot2 above).
+* A line over `POSIXct`, as `plot(times, y, type = "l")` draws it, reads its
+  midnight point with its time, "2026-01-01 00:00:00", where it read
+  "2026-01-01" beside "2026-01-01 01:00:00" (see ggplot2 above). So does a
+  candlestick chart over date-times.
+* `plot(times, y)` over `POSIXct` or `Date` reads its points as the
+  date-times or dates they are: it read "t is 1,767,243,600", the seconds
+  since 1970. The points keep those numbers, so they are still walked in
+  time order, and the axis draws them, in the values' own time zone (see
+  ggplot2 above).
+* A curve drawn beside another on one Base R plot is outlined by its own
+  polyline. A smoother drawn with `lines()` -- `lowess()`, `density()`,
+  `smooth.spline()` -- took the plot's first line, so over
+  `plot(x, y, type = "l")`, or after a `lines()` drawn over a histogram,
+  it outlined the user's line instead of itself. A line drawn by `plot()`
+  or `lines()` named every line of its plot, one selector each for its one
+  series, so beside any other curve maidr.js, which pairs selectors with
+  series, outlined nothing. Each now names the polyline drawn through its
+  own points; where none is, the selectors are what they were (#460).
+* An `image()` drawn with `ylim` or `xlim` given high to low, which R draws
+  reversed, is read in the order it is drawn: column 1 of `z` at the top
+  under a reversed `ylim`, and its rows right to left in value under a
+  reversed `xlim`. It was read as the ordinary way round, so the up arrow
+  moved down; each cell's selector turns with it (#464).
 
 ## Documentation
 
@@ -1404,6 +1663,24 @@
   names each chromosome's stretch on the ticks, "chr1" to "chr3". The axis
   was titled "Chromosome", so a SNP on chromosome 3 was read "Chromosome is
   450" (#411).
+* The DotPad SDK pin moved with the maidr.js 5.0.0 bundle to SDK 3.0.5. Its
+  braille engine is now `ttb-engine.mjs` and `ttb-engine.wasm` with
+  `liblouis.wasm` and `liblouis-tables.data`, and its notices are
+  `LIBLOUIS-COPYING.LESSER` and `MORPHOBR-NOTICE.txt`;
+  `maidr_download_dotpad_sdk()` fetches those files into `dotpad-sdk/3.0.5`,
+  and documents carry `lib/dotpad-sdk-3.0.5/`. A copy downloaded for 3.0.3
+  is not used: download again to keep the DotPad offline.
+  `?maidr_download_dotpad_sdk`, `?"maidr-options"`, the README and the
+  getting-started vignette now describe these files, where they described a
+  14 MB liblouis build shipped with its LGPL text and wrapper sources.
+* The getting-started vignette said the DotPad SDK's licence does not
+  permit redistribution. Dot Inc.'s SDK guide says instead what anyone who
+  redistributes the SDK must keep beside it. The vignette now gives the
+  reason maidr.js leaves the SDK out, its size (about 14 MB), and says that
+  maidr does not include it either, that jsDelivr serves Dot Inc.'s files
+  from the MAIDR mirror `xability/dotpad-sdk-guide`, that
+  `maidr_download_dotpad_sdk()` keeps a DotPad offline, and which licence
+  files to keep when serving the SDK yourself.
 
 # maidr 0.5.0
 

@@ -25,6 +25,25 @@ lattice_level_cells <- function(args) {
   )
 }
 
+#' Whether a panel's limits draw its axis reversed
+#'
+#' lattice draws an axis from its first limit to its second, so numeric
+#' limits given high to low, as `ylim = c(10, 0)`, run it down the panel or
+#' right to left. Limits naming categories are labels for the positions
+#' `1, 2, ...`, which run the ordinary way.
+#'
+#' @param limits The panel's `x_limits` or `y_limits`
+#' @return `TRUE` or `FALSE`
+#' @keywords internal
+#' @noRd
+lattice_limits_reversed <- function(limits) {
+  if (is.character(limits) || length(limits) != 2L) {
+    return(FALSE)
+  }
+  limits <- suppressWarnings(as.numeric(limits))
+  all(is.finite(limits)) && limits[[1]] > limits[[2]]
+}
+
 #' What the values of a levelplot are called
 #'
 #' The colour key's title when it has one, otherwise the variable on the
@@ -98,6 +117,12 @@ LatticeHeatmapLayerProcessor <- R6::R6Class(
       if (is.null(cells) || length(cells$ux) == 0L || length(cells$uy) == 0L) {
         return(list(data = list()))
       }
+      # Each axis in the order it is drawn, left to right and bottom to top.
+      # Limits given the other way round, `ylim = c(10, 0)`, draw the axis
+      # reversed, and the grid was read in the order of the values: the top
+      # row as the bottom one, so the up arrow moved down.
+      if (lattice_limits_reversed(panel_ctx$x_limits)) cells$ux <- rev(cells$ux)
+      if (lattice_limits_reversed(panel_ctx$y_limits)) cells$uy <- rev(cells$uy)
       # Each row's cell, found by position rather than by printed value, which
       # would take two positions that print alike for one.
       at <- cbind(match(cells$y, cells$uy), match(cells$x, cells$ux))

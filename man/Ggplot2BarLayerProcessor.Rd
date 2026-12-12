@@ -389,11 +389,12 @@ is not discrete or a position names no limit.
 \subsection{\code{Ggplot2BarLayerProcessor$format_x_value()}}{
   Format an x-axis value as character.
 
-Date / POSIXct / POSIXlt values are formatted via \code{format()} so that a
+Date / POSIXct / POSIXlt values are written by \code{time_text()} so that a
 \code{Date} column emits ISO date strings ("2024-01-02") rather than the
-default scale-tick labels ("Jan 02"). All other types use
-\code{as.character()}. Mirrors \code{Ggplot2CandlestickProcessor$format_x_value()}
-so candle and bar layers from the same Date column align string-wise.
+default scale-tick labels ("Jan 02"), and a date-time keeps its time
+at midnight. All other types use \code{as.character()}. Mirrors
+\code{Ggplot2CandlestickProcessor$format_x_value()} so candle and bar layers
+from the same Date column align string-wise.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{Ggplot2BarLayerProcessor$format_x_value(x)}
@@ -474,7 +475,14 @@ can emit "2024-01-02" rather than "19724". Mirrors the same recovery
 in \code{Ggplot2LineLayerProcessor}.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{Ggplot2BarLayerProcessor$map_continuous_x(x_pos, plot, layer_index)}
+    \preformatted{Ggplot2BarLayerProcessor$map_continuous_x(
+  x_pos,
+  plot,
+  layer_index,
+  built = NULL,
+  axis = "x",
+  panel_id = NULL
+)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
@@ -483,6 +491,11 @@ in \code{Ggplot2LineLayerProcessor}.
       \item{\code{x_pos}}{Built x positions for this panel}
       \item{\code{plot}}{The ggplot object}
       \item{\code{layer_index}}{Index of this layer within the plot}
+      \item{\code{built}}{Built plot data, whose scale names the zone a date-time
+is written in (\code{in_axis_zone()}); NULL writes it in the data's zone}
+      \item{\code{axis}}{The ggplot2 axis the bars' categories are on, \code{"x"} or,
+for horizontal bars, \code{"y"}}
+      \item{\code{panel_id}}{Panel ID for faceted plots (optional)}
     }
     \if{html}{\out{</div>}}
   }

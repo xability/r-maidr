@@ -521,6 +521,22 @@ BaseRLineLayerProcessor <- R6::R6Class(
         selectors <- self$generate_selectors_from_grob(gt, group_index, layer_info)
       }
 
+      # One `abline()` line is one grob, the one that draws the line this
+      # layer reads (`abline_grobs_drawn_by()`). Every `-abline-` grob of the
+      # plot was taken, so beside a second `abline()`, a `qqline()`, or the
+      # `v` line of its own `abline(h = , v = )`, the layer named more grobs
+      # than its one series and the frontend outlined none of them. Where no
+      # grob draws the line, the list is left as it was.
+      if (identical(self$selector_grob_type(layer_info), "abline") && length(selectors) > 1L) {
+        line <- abline_drawn_line(layer_info, self$extract_data(layer_info))
+        own <- abline_grobs_drawn_by(gt, group_index, line)
+        # Two calls drawing the same line both match; the first is taken, and
+        # the two are drawn in the same place.
+        if (length(own) > 0L) {
+          selectors <- list(paste0("#", gsub("\\.", "\\\\.", paste0(own[[1]], ".1")), " polyline"))
+        }
+      }
+
       selectors
     },
     #' @description Find every grob of the given family drawn by the plot group at `group_index`
@@ -625,6 +641,24 @@ BaseRLineLayerProcessor <- R6::R6Class(
       )
       lines_names <- lines_names[order(grob_numbers)]
 
+      # One series drawn by `plot()` or `lines()` is one grob, the one drawn
+      # through its points (`graphics_plot_grobs_through()`). Every `lines`
+      # grob of the plot was taken, so beside another curve -- a second
+      # `lines()`, or a smoother drawn with one -- the layer named more
+      # polylines than it has series, and the frontend outlined none of them.
+      # Where no grob is drawn through its points, the list is left as it was.
+      if (identical(grob_type, "lines") && length(lines_names) > 1L) {
+        points <- line_call_points(layer_info)
+        if (!is.null(points)) {
+          own <- graphics_plot_grobs_through(grob, "lines", group_index, points$x, points$y)
+          # Two calls drawing the same points (a repeated `lines(x, y)`)
+          # both match; the first is taken, and the two draw the same path.
+          if (length(own) > 0L) {
+            lines_names <- own[1]
+          }
+        }
+      }
+
       # Each grob becomes one selector
       selectors <- lapply(lines_names, function(name) {
         svg_id <- paste0(name, ".1")
@@ -638,3 +672,46 @@ BaseRLineLayerProcessor <- R6::R6Class(
     }
   )
 )
+
+#' The points a `plot()` or `lines()` call drew as one series
+#'
+#' Read as the call reads them, through `grDevices::xy.coords()`, or from what
+#' `curve()` returned. A call that draws several series -- a matrix, as
+#' `matplot()` and `matlines()` take one -- or none, as a formula or a call
+#' of another function, gives none, and neither does one `xy.coords()`
+#' cannot read.
+#'
+#' @param layer_info Layer information with the recorded call
+#' @return `list(x = , y = )`, or NULL
+#' @keywords internal
+#' @noRd
+line_call_points <- function(layer_info) {
+  if (is.null(layer_info) || is.null(layer_info$plot_call)) {
+    return(NULL)
+  }
+  args <- layer_info$plot_call$args
+  curve_data <- args$.maidr_curve_data
+  if (!is.null(curve_data)) {
+    return(list(x = curve_data$x, y = curve_data$y))
+  }
+  if (!isTRUE(layer_info$function_name %in% c("plot", "lines"))) {
+    return(NULL)
+  }
+  xy <- resolve_xy_args(args)
+  several <- function(values) {
+    is.matrix(values) || is.data.frame(values) ||
+      (is.array(values) && length(dim(values)) == 2L)
+  }
+  if (is.null(xy$x) || is.language(xy$x) || is.language(xy$y) ||
+        several(xy$x) || several(xy$y)) {
+    return(NULL)
+  }
+  coords <- tryCatch(
+    suppressWarnings(grDevices::xy.coords(xy$x, xy$y)),
+    error = function(e) NULL
+  )
+  if (is.null(coords)) {
+    return(NULL)
+  }
+  list(x = coords$x, y = coords$y)
+}

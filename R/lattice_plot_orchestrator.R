@@ -69,6 +69,7 @@ lattice_draw_scene <- function(plot, prefix = LATTICE_PREFIX, size = MAIDR_CHART
     },
     width = size[["width"]],
     height = size[["height"]],
+    device = open_measuring_device,
     warn = 0,
     name = "maidr.trellis"
   )

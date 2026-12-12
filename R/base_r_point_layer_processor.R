@@ -31,6 +31,22 @@ BaseRPointLayerProcessor <- R6::R6Class(
       axes <- self$extract_axis_titles(layer_info)
       title <- self$extract_main_title(layer_info)
 
+      # The points of `plot(times, y)` are sent at their own numbers, days or
+      # seconds, which maidr.js orders and measures, and each axis of dates
+      # or times draws them as the dates or times they are
+      # (`time_axis_format()`).
+      xy <- self$resolve_coordinates(layer_info$plot_call)
+      if (!is.null(xy$y)) {
+        for (axis in c("x", "y")) {
+          values <- xy[[axis]]
+          kind <- time_kind_of(values)
+          if (!is.null(kind)) {
+            tz <- time_zone_of(if (identical(kind, "datetime")) attr(values, "tzone"))
+            axes <- attach_axis_format(axes, axis, time_axis_format(kind, tz))
+          }
+        }
+      }
+
       grouped <- self$legend_group_layers(layer_info, data, selectors, axes, title)
       if (!is.null(grouped)) {
         return(grouped)
@@ -451,6 +467,36 @@ BaseRPointLayerProcessor <- R6::R6Class(
       }
 
       points_grob_name <- find_graphics_plot_grob(gt, "points", plot_index = group_index)
+
+      # The points this call drew, found by their coordinates. gridGraphics
+      # numbers a plot's `points` grobs in drawing order whichever call drew
+      # them, so the plot's first is the points of `plot()`, and a
+      # `points()` drawn over it outlined those instead of its own
+      # (`graphics_plot_grobs_through()`). Read only for `plot()` and
+      # `points()`, whose layer holds the coordinates the call drew; where
+      # no grob is drawn through them, the first `points` grob is still
+      # taken.
+      if (!is.null(points_grob_name) &&
+            isTRUE(layer_info$function_name %in% c("plot", "points")) &&
+            length(find_graphics_plot_grobs(gt, "points", group_index)) > 1L) {
+        points <- self$extract_data(layer_info)
+        if (length(points) > 0L) {
+          coordinate <- function(axis) {
+            vapply(points, function(point) {
+              value <- suppressWarnings(as.numeric(point[[axis]]))
+              if (length(value) == 1L) value else NA_real_
+            }, numeric(1))
+          }
+          own <- graphics_plot_grobs_through(
+            gt, "points", group_index, coordinate("x"), coordinate("y")
+          )
+          # Two calls drawing the same points both match; the first is
+          # taken, and the two are drawn in the same place.
+          if (length(own) > 0L) {
+            points_grob_name <- own[[1]]
+          }
+        }
+      }
 
       if (!is.null(points_grob_name)) {
         # where N is the group_index (panel number)

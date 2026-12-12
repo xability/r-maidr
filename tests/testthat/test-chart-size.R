@@ -18,9 +18,17 @@
 chart_sizes <- list(c(4, 3), c(7, 5), c(10, 4), c(5, 8))
 
 #' The root `<svg>` element of some markup that holds one chart
+#'
+#' Matched with PCRE, which reports where a match is in characters. R's
+#' default engine, TRE, matches on `wchar_t`, which is 16 bits on Windows,
+#' where a character outside the Basic Multilingual Plane is two of them:
+#' after one, every match was reported a character late, and `regmatches()`
+#' cut each element from its "s", with no "<". A self-contained page
+#' carries maidr.js, and maidr.js 4.17.0 carries one (U+1D55C, in KaTeX's
+#' font code), ahead of every chart.
 chart_svg_root <- function(markup) {
   markup <- paste(as.character(markup), collapse = "\n")
-  regmatches(markup, regexpr("<svg[^>]*>", markup))
+  regmatches(markup, regexpr("<svg[^>]*>", markup, perl = TRUE))
 }
 
 #' The width, height and viewBox of a chart's svg, as written
@@ -239,23 +247,16 @@ drawn_plot_boxes <- function(markup) {
 #' Each text R shows on the last page of a Base R chart at a size, as a
 #' string, sorted
 #'
-#' Read from R's own pdf device, whose font metrics are the ones maidr
-#' measures with.
+#' Read from R drawing on the svglite device maidr exports with
+#' (`open_svg_device()`), whose font metrics are the ones maidr measures
+#' with (`open_measuring_device()`): R thins tick labels by their widths.
 drawn_by_r <- function(draw, size) {
-  pages <- withr::local_tempdir()
-  grDevices::pdf(
-    file.path(pages, "page%03d.pdf"),
-    width = size[1], height = size[2], onefile = FALSE, compress = FALSE
-  )
+  pages <- maidr:::open_svg_device(size[1], size[2])
   draw()
   grDevices::dev.off()
-  last <- utils::tail(sort(list.files(pages, full.names = TRUE)), 1L)
-  # The file's streams are binary; its text lines are ASCII.
-  shown <- grep("T[jJ]$", readLines(last, warn = FALSE), value = TRUE, useBytes = TRUE)
-  strings <- regmatches(shown, gregexpr("\\(([^)]*)\\)", shown, useBytes = TRUE))
-  sort(vapply(strings, function(parts) {
-    paste(substr(parts, 2L, nchar(parts) - 1L), collapse = "")
-  }, character(1)))
+  last <- utils::tail(pages(), 1L)
+  shown <- regmatches(last, gregexpr("<text[^>]*>[^<]*</text>", last))[[1]]
+  sort(unescape_markup(gsub("<[^>]+>", "", shown)))
 }
 
 #' Each text in the chart maidr draws of a Base R chart at a size, as
@@ -348,9 +349,10 @@ draw_chartseries <- function() {
 #' The root `<svg>` element of every inline chart of a knitted page
 #'
 #' A self-contained page carries knitr-inline.js, whose comments name such an
-#' element too; a chart's has a size.
+#' element too; a chart's has a size. Matched with PCRE, as
+#' `chart_svg_root()` is, for the maidr.js it carries too.
 inline_svg_roots <- function(page) {
-  roots <- regmatches(page, gregexpr("<svg[^>]*>", page))[[1]]
+  roots <- regmatches(page, gregexpr("<svg[^>]*>", page, perl = TRUE))[[1]]
   roots[grepl("data-maidr-knitr=", roots, fixed = TRUE) & grepl("\\swidth=", roots)]
 }
 
@@ -386,6 +388,31 @@ embedded_png_size <- function(html) {
   testthat::expect_identical(rawToChar(raw[13:16]), "IHDR")
   readBin(raw[17:24], "integer", n = 2L, size = 4L, endian = "big")
 }
+
+# ==============================================================================
+# Reading a page
+# ==============================================================================
+
+test_that("a page's chart roots are read whole past a character outside the BMP", {
+  # On Windows, R's default regex engine reported each match after such a
+  # character one character late for each one before it (`chart_svg_root()`),
+  # so an R Markdown page carrying maidr.js 4.17.0 read as three charts of
+  # no size. Where `wchar_t` is 32 bits, as on Linux and macOS, this passed
+  # before as well.
+  astral <- intToUtf8(0x1D55C)
+  first <- '<svg data-maidr-knitr="{}" width="672px" height="480px" viewBox="0 0 504 360">'
+  second <- '<svg data-maidr-knitr="{}" width="960px" height="384px" viewBox="0 0 720 288">'
+  page <- paste0(
+    "<script>var k = \"", astral, "\";</script>\n",
+    first, "<g></g></svg>\n<p>", astral, "</p>\n", second, "<g></g></svg>"
+  )
+  testthat::expect_identical(inline_svg_roots(page), c(first, second))
+  testthat::expect_identical(chart_svg_root(page), first)
+  testthat::expect_identical(
+    lapply(inline_svg_roots(page), svg_size),
+    list(svg_size_for(c(7, 5), ppi = 96), svg_size_for(c(10, 4), ppi = 96))
+  )
+})
 
 # ==============================================================================
 # The size asked for
@@ -1781,9 +1808,10 @@ test_that("a Base R layout() page is held to its size by the room R gives its pl
 
 test_that("drawn at 7 x 7 in, a Base R chart is the drawing ggplotify makes of it", {
   testthat::skip_on_cran()
-  # base_r_drawing_grob() is ggplotify::as.grob() with the page sized and
-  # R's own `xpd`, where as.grob() sets `xpd = NA`; at as.grob()'s own
-  # 7 x 7 in, the two draw the same once that is set back.
+  # base_r_drawing_grob() is ggplotify::as.grob() with the page sized, R's
+  # own `xpd`, where as.grob() sets `xpd = NA`, and measured on the device
+  # maidr exports with, where as.grob() grabs on pdf(NULL); at as.grob()'s
+  # own 7 x 7 in, the two draw the same once those are set back.
   draw <- function() {
     graphics::plot(1:10, (1:10)^2, main = "Legend")
     graphics::legend("topleft", legend = c("first series", "second"), pch = 1:2)
@@ -1798,10 +1826,26 @@ test_that("drawn at 7 x 7 in, a Base R chart is the drawing ggplotify makes of i
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off(), add = TRUE)
   ours <- maidr:::base_r_drawing_grob(draw, c(width = 7, height = 7))
-  theirs <- ggplotify::as.grob(function() {
-    graphics::par(xpd = FALSE)
-    draw()
-  })
+  # as.grob()'s own steps (ggplotify's base2grob() and grid2grob()), with
+  # the drawing recorded and grabbed on the device maidr measures on:
+  # grid.echo() records a function on a page of its own, where a legend()
+  # measures its box, and grid.grabExpr() grabs on another.
+  old_par <- graphics::par(no.readonly = TRUE)
+  theirs <- grid::grid.grabExpr(
+    gridGraphics::grid.echo(
+      utils::getFromNamespace("plot_fun", "ggplotify")(function() {
+        graphics::par(xpd = FALSE)
+        draw()
+      }),
+      device = function(width, height) {
+        maidr:::open_measuring_device(width, height)
+        grDevices::dev.control("enable")
+      }
+    ),
+    warn = 0,
+    device = maidr:::open_measuring_device
+  )
+  suppressWarnings(graphics::par(old_par))
   testthat::expect_identical(svg_of(ours), svg_of(theirs))
 })
 

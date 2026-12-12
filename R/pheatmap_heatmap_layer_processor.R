@@ -83,8 +83,7 @@ pheatmap_name_cells <- function(gt) {
 #' @keywords internal
 pheatmap_legend_positions <- function(units) {
   current <- grDevices::dev.cur()
-  grDevices::pdf(NULL)
-  scratch <- grDevices::dev.cur()
+  scratch <- open_measuring_device()
   on.exit(
     {
       grDevices::dev.off(scratch)

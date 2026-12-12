@@ -5,8 +5,8 @@
 #' Where maidr.js loads the DotPad SDK from
 #'
 #' maidr.js does not bundle the DotPad tactile-display SDK: its braille engine
-#' is a 14 MB liblouis build that every document would carry for the few
-#' readers who own the device. So the first time a reader connects a DotPad,
+#' and tables would add a large download to every document, even for readers
+#' who do not use a DotPad. So the first time a reader connects a DotPad,
 #' maidr.js imports the SDK from the vendor's published copy on jsDelivr,
 #' pinned to a commit. That is the one path an offline document
 #' (`use_cdn = FALSE`) still takes to the network. The document renders,
@@ -17,8 +17,9 @@
 #' maidr.js reads two globals off the page before it loads:
 #' `window.MAIDR_DOTPAD_SDK_URL`, the SDK ES module, and
 #' `window.MAIDR_DOTPAD_ASSET_BASE_URL`, the directory holding the braille
-#' engine's `liblouis.js`, `.wasm` and `.data` files (by default the `lib/`
-#' folder beside the module). This reads the R-side settings for them: the
+#' engine and its tables (`ttb-engine.mjs`, the WASM files and
+#' `liblouis-tables.data`; by default the `lib/` folder beside the module).
+#' This reads the R-side settings for them: the
 #' options `maidr.dotpad_sdk_url` and `maidr.dotpad_asset_base_url`, falling
 #' back to the environment variables `MAIDR_DOTPAD_SDK_URL` and
 #' `MAIDR_DOTPAD_ASSET_BASE_URL`, which carry the same names as the globals.
@@ -146,33 +147,29 @@ maidr_dotpad_config_dependency <- function(config = maidr_dotpad_config()) {
 #' of. It is read from `inst/dotpad-sdk.json`, a copy of the
 #' `dist/dotpad-sdk.json` the maidr npm package ships as the single source of
 #' truth for its own pin. `.github/scripts/fetch-maidr-bundle.sh` refreshes
-#' the file with the bundle, so the two cannot drift once the bundled
-#' maidr.js is one that ships it. The maidr.js this package bundles (see
-#' `MAIDR_VERSION`) predates the file and still falls back to earlier commits
-#' of the vendor's repository when nothing on the page names a copy. That
-#' fallback is exactly what a downloaded copy or a configured URL replaces,
-#' so what a document loads is this pin either way; the bundle catches up at
-#' its next refresh (`tools/update-maidr-assets.R`).
+#' the file with the bundle, so the two cannot drift. The maidr.js this
+#' package bundles (see `MAIDR_VERSION`) ships it, and loads this pin when
+#' nothing on the page names a copy; a downloaded copy or a configured URL
+#' replaces that load with the same files.
 #'
 #' The files are served from `xability/dotpad-sdk-guide`, a mirror of the
-#' vendor's `dotincorp/dotpad-sdk-guide`. The vendor publishes SDK 3.0.3
+#' vendor's `dotincorp/dotpad-sdk-guide`. The vendor publishes the SDK
 #' only as a zip archive, which jsDelivr cannot serve a file out of, so the
 #' mirror carries the extracted files, byte-verified against the archive;
 #' the manifest's `upstream` entry records the vendor commit, the archive
 #' path and its SHA-256.
 #'
-#' The pin matters beyond immutability. Earlier commits of the vendor's
-#' repository carry a corrupt `liblouis.data`: its `.gitattributes` said
-#' `* text=auto` and the file is braille-table text with no NUL byte in it,
-#' so git rewrote its line endings on commit. It is an Emscripten package
-#' addressed by absolute byte offsets, so every table after the first dropped
-#' byte was read from the wrong place and the braille line silently fell back
-#' to grade 1. The pinned files carry the intact bytes.
+#' The pin matters beyond immutability. An earlier commit of the vendor's
+#' repository carried a corrupt `liblouis.data`, from the SDK's old file
+#' layout: its `.gitattributes` said `* text=auto` and the file had no NUL
+#' byte in it, so git rewrote its line endings on commit. It was an
+#' Emscripten package addressed by absolute byte offsets, so every table
+#' after the first dropped byte was read from the wrong place and the braille
+#' line silently fell back to grade 1. The pinned files carry the intact
+#' bytes.
 #'
-#' The liblouis build is LGPL-2.1-or-later. Its licence text and the sources
-#' of the WebAssembly wrapper are listed because the vendor's README asks
-#' anyone who redistributes the SDK to keep them beside the runtime files,
-#' which is the LGPL's relinking requirement.
+#' The manifest lists the liblouis and MorphoBR licence notices and the
+#' engine's build information beside the engine and table files.
 #'
 #' Read once per session: every render path asks for the manifest several
 #' times over, and the answer cannot change while the package is loaded.
@@ -343,7 +340,7 @@ maidr_dotpad_read_manifest <- function(path = NULL) {
 #' The option `maidr.dotpad_sdk_dir`, then the environment variable
 #' `MAIDR_DOTPAD_SDK_DIR`, then a per-user cache directory from
 #' [tools::R_user_dir()] (`~/.cache/R/maidr/dotpad-sdk/<version>` on Linux,
-#' where the version is the manifest's, `3.0.3` today).
+#' where the version is the manifest's, `3.0.5` today).
 #' Nothing is created by asking.
 #'
 #' @return A single path
@@ -366,8 +363,8 @@ maidr_dotpad_sdk_dir <- function() {
 #'
 #' Bounded rather than left to hang: a connection that takes more than half
 #' a minute to open, or that delivers under a kilobyte a second for a full
-#' minute, fails like any other error. A slow link still gets the 14 MB
-#' engine; a stalled one does not hold the session for good.
+#' minute, fails like any other error. A slow link still gets the whole
+#' SDK; a stalled one does not hold the session for good.
 #'
 #' @param url Where the file is
 #' @param destfile Where to write it
@@ -385,9 +382,8 @@ maidr_dotpad_download_file <- function(url, destfile) {
 
 #' Why a file is not the one the manifest describes, or `NULL`
 #'
-#' Size first, because it is the failure with a story: the corrupt
-#' `liblouis.data` that motivated the pin was 7,685 bytes short, and a size
-#' says so where a digest only says "different".
+#' Size first, so a truncated download says how many bytes are missing,
+#' where a digest only says "different".
 #'
 #' Then the digests base R can compute: MD5 always, and SHA-256 too from
 #' R 4.5, which added `tools::sha256sum()`. The manifest carries both so the
@@ -424,17 +420,17 @@ maidr_dotpad_file_mismatch <- function(path, expected) {
 #'
 #' maidr.js drives a [DotPad tactile display](https://maidr.ai/docs/TACTILE_DISPLAY.html)
 #' through the vendor's SDK, which it does not bundle: the braille engine
-#' inside it is a 14 MB liblouis build, and every document would carry it for
-#' the few readers who own the device. By default maidr.js imports the
+#' and tables inside it would add a large download to every document, even
+#' for readers who do not use a DotPad. By default maidr.js imports the
 #' vendor's published copy from jsDelivr, pinned to a commit, the first time
 #' a DotPad is connected -- the one path an offline document
 #' (`use_cdn = FALSE`) still takes to the network.
 #'
-#' This fetches that pinned copy once -- the module, the liblouis build, and
-#' the LGPL licence text and wrapper sources the vendor asks redistributors to
-#' keep beside it -- verifying every file against its recorded size and
-#' digests (MD5, and SHA-256 on R 4.5 or later), and writes a `manifest.json`
-#' beside them naming the commit they came from.
+#' This fetches that pinned copy once -- the module, the braille engine and
+#' its tables, and their licence notices and build information -- verifying
+#' every file against its recorded size and digests (MD5, and SHA-256 on
+#' R 4.5 or later), and writes a `manifest.json` beside them naming the
+#' commit they came from.
 #' From then on [show()] and [save_html()] copy it into `lib/dotpad-sdk-<version>/`
 #' next to every `use_cdn = FALSE` document and tell maidr.js where it is, so
 #' a reader connects a DotPad without the network. A file already present and
@@ -454,7 +450,7 @@ maidr_dotpad_file_mismatch <- function(path, expected) {
 #' @return The directory, invisibly.
 #' @examples
 #' \dontrun{
-#' maidr_download_dotpad_sdk() # about 14 MB, once
+#' maidr_download_dotpad_sdk() # once, into a per-user cache
 #' save_html(p, "chart.html", use_cdn = FALSE) # carries the SDK in lib/
 #' }
 #' @seealso [maidr-options] for naming a copy by URL

@@ -150,13 +150,30 @@ jobs:
 
       # Pinned so the browser the check runs in changes only when someone
       # changes it here. `--no-save` keeps the tree free of a package.json.
+      # 1.61 is the first Playwright that installs Chromium on Ubuntu 26.04,
+      # which `ubuntu-latest` becomes by 2026-11-19; 1.63.0 is the version
+      # maidr's own end-to-end tests run in.
       - name: Install Playwright and its Chromium
         run: |
-          npm install --no-save playwright@1.57.0
+          npm install --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
 
       - name: Press Right Arrow on every chart
         run: node .github/scripts/highlight-smoke.mjs smoke
+
+      # A date axis can read a point as a number, as an ISO string in UTC,
+      # or a day early west of Greenwich while the tick is drawn right: the
+      # audit of 2026-12-05 found each of these in maidr's adapters (#448).
+      # The page writes a date as text in the browser, so this reads line,
+      # point, bar, area, dodged and stacked bar and candlestick layers (#456)
+      # over dates and date-times in a browser set to America/Chicago and in
+      # one set to Asia/Seoul, and checks each
+      # reading against the date and time of the tick the point is drawn at.
+      - name: Render charts over dates and date-times
+        run: Rscript .github/scripts/date-axis-smoke.R dates
+
+      - name: Read the date axes in Chicago and in Seoul
+        run: node .github/scripts/date-axis-smoke.mjs dates
 
       # What `show()` sends to the page under webR: an iframe added to it.
       # There is no webR here; the script is plain JavaScript made from the
@@ -194,3 +211,16 @@ jobs:
 
       - name: Use the charts of every Quarto page from the keyboard
         run: node .github/scripts/quarto-smoke.mjs quarto
+
+      # The percentile band example is the one chart of its kind the package
+      # ships, and it needs ggdist, which a machine without it cannot render,
+      # so no one had used it from the keyboard (#451). This renders the
+      # example as it is written, beside the median and bounds ggdist built
+      # for it, and uses the page: every quantile at the first x, every x,
+      # Page Up and Page Down, D, B, T, S and R. Each reading is checked
+      # against what was drawn.
+      - name: Render the percentile band example
+        run: Rscript .github/scripts/percentile-band-smoke.R percentile-band
+
+      - name: Use the percentile band example from the keyboard
+        run: node .github/scripts/percentile-band-smoke.mjs percentile-band

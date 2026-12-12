@@ -15,9 +15,8 @@ maidr_dotpad_file_mismatch(path, expected)
 A string naming the difference, or \code{NULL} when there is none
 }
 \description{
-Size first, because it is the failure with a story: the corrupt
-\code{liblouis.data} that motivated the pin was 7,685 bytes short, and a size
-says so where a digest only says "different".
+Size first, so a truncated download says how many bytes are missing,
+where a digest only says "different".
 }
 \details{
 Then the digests base R can compute: MD5 always, and SHA-256 too from

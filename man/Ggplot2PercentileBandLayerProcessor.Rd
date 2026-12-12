@@ -21,6 +21,17 @@ which holds only for a median with quantile intervals (\code{median_qi()},
 not a quantile, and \code{\link[=lineribbon_quantile_rows]{lineribbon_quantile_rows()}} declines the layer before
 it reaches this processor.
 
+\strong{The band read beside the median.} On the median, maidr.js names one
+band with it, and chooses which; this processor sends the widths. From the
+first maidr.js release after 5.0.0 (xability/maidr#1889), it is the
+one-sigma band, within a point of 68.27\%, when the fan has one, and
+otherwise the innermost band. So of 50\%, 80\% and 95\% bands the median
+reads "Middle 50\%". maidr.js 5.0.0 and earlier, including the copy this
+package bundles, read the band nearest 68.27\%, which there is the 80\% band
+("Middle 80\%"). A document that loads maidr.js from the CDN gets the newer
+reading once it is published; one saved with \code{use_cdn = FALSE} keeps the
+bundled reading until the bundle is updated.
+
 \strong{Selectors.} One per band, outermost first, then the median line: the
 shape the core reads as "one element per band". ggdist draws its ribbons
 widest first, so the draw order of the band polygons is already the order
@@ -105,11 +116,15 @@ maidr 4.14.0.
   <li><span class="pkg-link" data-pkg="maidr" data-topic="Ggplot2AreaLayerProcessor" data-id="extract_series"><a href='../../maidr/html/Ggplot2AreaLayerProcessor.html#method-Ggplot2AreaLayerProcessor-extract_series'><code>Ggplot2AreaLayerProcessor$extract_series()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="maidr" data-topic="Ggplot2AreaLayerProcessor" data-id="fill_levels"><a href='../../maidr/html/Ggplot2AreaLayerProcessor.html#method-Ggplot2AreaLayerProcessor-fill_levels'><code>Ggplot2AreaLayerProcessor$fill_levels()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="maidr" data-topic="Ggplot2AreaLayerProcessor" data-id="generate_selectors"><a href='../../maidr/html/Ggplot2AreaLayerProcessor.html#method-Ggplot2AreaLayerProcessor-generate_selectors'><code>Ggplot2AreaLayerProcessor$generate_selectors()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="maidr" data-topic="Ggplot2AreaLayerProcessor" data-id="is_filled"><a href='../../maidr/html/Ggplot2AreaLayerProcessor.html#method-Ggplot2AreaLayerProcessor-is_filled'><code>Ggplot2AreaLayerProcessor$is_filled()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="maidr" data-topic="Ggplot2AreaLayerProcessor" data-id="mapped_column"><a href='../../maidr/html/Ggplot2AreaLayerProcessor.html#method-Ggplot2AreaLayerProcessor-mapped_column'><code>Ggplot2AreaLayerProcessor$mapped_column()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="maidr" data-topic="Ggplot2AreaLayerProcessor" data-id="resolve_area_type"><a href='../../maidr/html/Ggplot2AreaLayerProcessor.html#method-Ggplot2AreaLayerProcessor-resolve_area_type'><code>Ggplot2AreaLayerProcessor$resolve_area_type()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="maidr" data-topic="Ggplot2AreaLayerProcessor" data-id="resolve_series_labels"><a href='../../maidr/html/Ggplot2AreaLayerProcessor.html#method-Ggplot2AreaLayerProcessor-resolve_series_labels'><code>Ggplot2AreaLayerProcessor$resolve_series_labels()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="maidr" data-topic="Ggplot2AreaLayerProcessor" data-id="scalar"><a href='../../maidr/html/Ggplot2AreaLayerProcessor.html#method-Ggplot2AreaLayerProcessor-scalar'><code>Ggplot2AreaLayerProcessor$scalar()</code></a></span></li>
   <li><span class="pkg-link" data-pkg="maidr" data-topic="Ggplot2AreaLayerProcessor" data-id="source_x_values"><a href='../../maidr/html/Ggplot2AreaLayerProcessor.html#method-Ggplot2AreaLayerProcessor-source_x_values'><code>Ggplot2AreaLayerProcessor$source_x_values()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="maidr" data-topic="Ggplot2AreaLayerProcessor" data-id="warn_nonadditive_stack"><a href='../../maidr/html/Ggplot2AreaLayerProcessor.html#method-Ggplot2AreaLayerProcessor-warn_nonadditive_stack'><code>Ggplot2AreaLayerProcessor$warn_nonadditive_stack()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="maidr" data-topic="Ggplot2AreaLayerProcessor" data-id="x_values"><a href='../../maidr/html/Ggplot2AreaLayerProcessor.html#method-Ggplot2AreaLayerProcessor-x_values'><code>Ggplot2AreaLayerProcessor$x_values()</code></a></span></li>
+  <li><span class="pkg-link" data-pkg="maidr" data-topic="Ggplot2AreaLayerProcessor" data-id="y_values"><a href='../../maidr/html/Ggplot2AreaLayerProcessor.html#method-Ggplot2AreaLayerProcessor-y_values'><code>Ggplot2AreaLayerProcessor$y_values()</code></a></span></li>
 </ul>
 </details>}}
 \if{html}{\out{<hr>}}

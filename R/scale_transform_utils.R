@@ -56,6 +56,37 @@ panel_transformation <- function(built, axis = "x", panel_id = NULL) {
   transformation
 }
 
+#' Whether a transformation adds
+#'
+#' A stack drawn under a transformation is drawn at the sum of its parts
+#' only when the transformation adds: t(a) + t(b) = t(a + b), and t(0) = 0.
+#' `identity` and `reverse` do; `log10` and `sqrt` do not. Checked on a few
+#' values, so a custom transformation is judged by what it does.
+#'
+#' @param transformation A transformation object, or NULL for none
+#' @return TRUE when the transformation adds, or cannot be evaluated on
+#'   numbers (a date or time scale); FALSE otherwise
+#' @noRd
+transformation_adds <- function(transformation) {
+  if (is.null(transformation) || !is.function(transformation$transform)) {
+    return(TRUE)
+  }
+  probe <- c(0, 1, 2, 3, 5)
+  t <- tryCatch(
+    suppressWarnings(transformation$transform(probe)),
+    error = function(e) NULL
+  )
+  if (!is.numeric(t) || length(t) != length(probe)) {
+    return(TRUE)
+  }
+  if (any(!is.finite(t))) {
+    return(FALSE)
+  }
+  scale <- max(abs(t), 1)
+  close <- function(a, b) abs(a - b) <= 1e-9 * scale
+  close(t[1], 0) && close(t[2] + t[3], t[4]) && close(t[3] + t[4], t[5])
+}
+
 #' Put built positions back into the space the reader sees
 #'
 #' ggplot2 applies a scale transformation \emph{before} the stat runs, so
@@ -103,4 +134,71 @@ untransform_positions <- function(values, built, axis = "x", panel_id = NULL) {
     return(values)
   }
   restored
+}
+
+#' Put date-times into the time zone their axis is drawn in
+#'
+#' A `POSIXct` carries the zone it is written in, and ggplot2 draws a
+#' date-time axis in the scale's: its `timezone`, else the data's own.
+#' Written in the data's zone under `scale_x_datetime(timezone =
+#' "Asia/Tokyo")`, a bar over UTC date-times read "2026-01-15 00:00:00"
+#' beside the tick "09:00" it is drawn at (#448). The zone is read from the
+#' scale's transformation, whose inverse builds its date-times in it, as a
+#' line's x is recovered (`untransform_positions()`). The instants are
+#' unchanged; only the zone they are written in is.
+#'
+#' @param values Values read from the data
+#' @param built Built plot from \code{ggplot2::ggplot_build()}, or NULL
+#' @param axis \code{"x"} or \code{"y"}
+#' @param panel_id Panel index for faceted plots, or NULL for the first
+#' @return `values`, with the axis's zone when they are `POSIXct` on a
+#'   date-time axis, unchanged otherwise
+#' @keywords internal
+#' @noRd
+in_axis_zone <- function(values, built, axis = "x", panel_id = NULL) {
+  if (!inherits(values, "POSIXct") || is.null(built)) {
+    return(values)
+  }
+  transformation <- panel_transformation(built, axis, panel_id)
+  is_time <- !is.null(transformation) &&
+    identical(transformation$name, "time") &&
+    is.function(transformation$inverse)
+  if (!is_time) {
+    return(values)
+  }
+  zone <- tryCatch(attr(transformation$inverse(0), "tzone"), error = function(e) NULL)
+  if (length(zone) == 0 || is.na(zone[[1]]) || !nzchar(zone[[1]])) {
+    return(values)
+  }
+  attr(values, "tzone") <- zone[[1]]
+  values
+}
+
+#' Dates and date-times as the text a reader hears, in their axis's zone
+#'
+#' A layer that reads its categories from the data column (a dodged or
+#' stacked bar) turned a date-time into a level with `as.character()`, in
+#' the data's zone and with midnight's time left off, so under
+#' `scale_x_datetime(timezone = "Asia/Tokyo")` a dodged bar at the tick
+#' "09:00" read "2026-01-15" beside a line reading "2026-01-15 09:00:00"
+#' (#456). The values are put in the axis's zone (`in_axis_zone()`) and
+#' written as a line writes them (`time_text()`). The text sorts in time
+#' order, so a level order taken from it is the axis's.
+#'
+#' @param values Values read from the data
+#' @param built Built plot from \code{ggplot2::ggplot_build()}, or NULL
+#' @param axis \code{"x"} or \code{"y"}
+#' @param panel_id Panel index for faceted plots, or NULL for the first
+#' @return Character text for dates and date-times, `values` unchanged
+#'   otherwise
+#' @keywords internal
+#' @noRd
+axis_time_values <- function(values, built, axis = "x", panel_id = NULL) {
+  if (inherits(values, "POSIXlt")) {
+    values <- as.POSIXct(values)
+  }
+  if (!inherits(values, c("Date", "POSIXct"))) {
+    return(values)
+  }
+  time_text(in_axis_zone(values, built, axis, panel_id))
 }
