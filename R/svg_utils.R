@@ -2323,6 +2323,19 @@ non_ascii_to_references <- function(x) {
   x
 }
 
+# The features a chart's frame delegates, each with the origins it goes to.
+#
+# A feature named in `allow` with no allowlist goes to `'src'` alone, the
+# origin the frame was loaded from. On a page opened from disk (`file:`), such
+# as a knitted report, that origin is opaque and `'src'` matches nothing, so
+# naming a feature took it away: Web Bluetooth, Web Serial and WebHID were all
+# denied, and maidr.js greyed out both of its connect buttons (#373). A
+# feature the attribute does not name would fall back to its default, `self`.
+# Naming `'self'` as well as `'src'` gives the frame the features wherever its
+# page has them, from disk or served; a page served over HTTP is unchanged,
+# and a page on another origin still delegates only what it was given.
+MAIDR_FRAME_ALLOW <- "bluetooth 'self' 'src'; serial 'self' 'src'; hid 'self' 'src'"
+
 #' Create iframe HTML tag for isolated MAIDR plot
 #'
 #' Creates an iframe element whose `srcdoc` carries the complete MAIDR plot.
@@ -2364,7 +2377,8 @@ create_maidr_iframe <- function(svg_content, width = "100%", height = "450px",
   # is itself cross-origin, which is what an RMarkdown document embedded in
   # another site is. This delegates a capability rather than creating one --- a
   # frame cannot receive a feature the embedding page lacks, and the browser
-  # still asks the reader to pick the device.
+  # still asks the reader to pick the device. Each feature names its origins,
+  # `'self'` and `'src'`, for a page opened from disk (`MAIDR_FRAME_ALLOW`).
   #
   # Same-origin cuts both ways and it is worth saying so: script inside the
   # frame can now reach this document, where a `data:` frame could not. What
@@ -2379,9 +2393,10 @@ create_maidr_iframe <- function(svg_content, width = "100%", height = "450px",
   srcdoc <- escape_for_attribute(standalone_html)
 
   iframe_html <- sprintf(
-    '<iframe id="maidr-iframe-%s" srcdoc="%s" allow="bluetooth; serial; hid" style="width: %s; height: %s; border: none; display: block; margin: 0 auto; outline: none;" role="img" tabindex="0"></iframe>',
+    '<iframe id="maidr-iframe-%s" srcdoc="%s" allow="%s" style="width: %s; height: %s; border: none; display: block; margin: 0 auto; outline: none;" role="img" tabindex="0"></iframe>',
     plot_id,
     srcdoc,
+    MAIDR_FRAME_ALLOW,
     width,
     height
   )
