@@ -800,6 +800,21 @@
 
 #### R Markdown and Quarto
 
+- A chart in a report opened from disk can reach a tactile display. Its
+  frame carried `allow="bluetooth; serial; hid"`, and a feature named
+  with no origins goes only to the frame’s own, which on a `file:` page
+  is opaque and matches nothing, so Web Bluetooth, Web Serial and WebHID
+  were all denied and both connect buttons in Braille & Tactile settings
+  were greyed out. The same file served over HTTP worked. Each feature
+  now names both origins
+  (`allow="bluetooth 'self' 'src'; serial 'self' 'src'; hid 'self' 'src'"`),
+  in the frames
+  [`create_knitr_iframe()`](https://r.maidr.ai/reference/create_knitr_iframe.md),
+  [`maidr_widget()`](https://r.maidr.ai/reference/maidr_widget.md) and
+  webR’s [`show()`](https://r.maidr.ai/reference/show.md) make; a served
+  page is unchanged, and a page on another origin still delegates only
+  what it was given
+  ([\#373](https://github.com/xability/r-maidr/issues/373)).
 - A Quarto document holding a chart made with
   [`maidr_htmlwidget()`](https://r.maidr.ai/reference/maidr_htmlwidget.md)
   renders again. Quarto copies every dependency of a page from disk, and

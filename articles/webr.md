@@ -131,7 +131,7 @@ const html = await (await webR.evalR(".maidr_html")).toString();
 
 const frame = document.createElement("iframe");
 frame.srcdoc = html;
-frame.allow = "bluetooth; serial; hid";
+frame.allow = "bluetooth 'self' 'src'; serial 'self' 'src'; hid 'self' 'src'";
 document.getElementById("maidr-output").append(frame);
 ```
 
