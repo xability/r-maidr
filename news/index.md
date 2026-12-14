@@ -698,6 +698,13 @@
   bar stays an error bar: the band trace outlines one shape across every
   x, not one per
   24. Needs maidr.js 4.14.0 or later, which this release bundles.
+- On the median of a percentile band, maidr.js 5.1.0, which this release
+  bundles, names the innermost band when no band is within a point of
+  one standard deviation either side (68.27%). So ggdist’s default 50%,
+  80% and 95% bands read “Middle 50%” beside the median: the band drawn
+  around it and the first one Up or Down reaches, where 5.0.0 read
+  “Middle 80%”. A fan drawn in sigmas still names its 68% band
+  (xability/maidr#1889).
 - Added directed graph support: a
   [`ggraph::ggraph()`](https://ggraph.data-imaginist.com/reference/ggraph.html)
   drawing of a directed graph is emitted as a `directed_graph` layer, so

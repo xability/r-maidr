@@ -31,7 +31,7 @@
 <meta name="DC.format" content="text/html">
 <meta name="DC.language" content="en">
 <meta name="DC.rights" content="MIT">
-<meta name="DC.date" content="2026-12-12">
+<meta name="DC.date" content="2026-12-14">
 </head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -174,6 +174,7 @@
 <li>A <code>stat_summary(geom = "ribbon", fun.data = median_hilow)</code> band is now read as a <code>percentile_band</code> layer too: the stat computes the quantiles <code>(1 - w) / 2</code> and <code>(1 + w) / 2</code> around the median, <code>w</code> being <code>fun.args$conf.int</code> (0.95 unless set), so a reader enters each x on the median and hears the band as the share it covers (“Middle 50% is …”) where it used to hear two bare bounds of an error bar. A <code><a href="https://ggplot2.tidyverse.org/reference/stat_summary.html" class="external-link">stat_summary()</a></code> line of the median (<code>fun = median</code>, or <code>fun.data = median_hilow</code>) drawn on the same rows is read as the band’s median and outlined with it, rather than a second line. Any other summary, a ribbon of several series or a flipped one, and a median line that sits on more than one band, keep the reading they had. A <code>median_hilow</code> point range or error bar stays an error bar: the band trace outlines one shape across every x, not one per
 <ol start="24" style="list-style-type: lower-alpha"><li>Needs maidr.js 4.14.0 or later, which this release bundles.</li>
 </ol></li>
+<li>On the median of a percentile band, maidr.js 5.1.0, which this release bundles, names the innermost band when no band is within a point of one standard deviation either side (68.27%). So ggdist’s default 50%, 80% and 95% bands read “Middle 50%” beside the median: the band drawn around it and the first one Up or Down reaches, where 5.0.0 read “Middle 80%”. A fan drawn in sigmas still names its 68% band (xability/maidr#1889).</li>
 <li>Added directed graph support: a <code><a href="https://ggraph.data-imaginist.com/reference/ggraph.html" class="external-link">ggraph::ggraph()</a></code> drawing of a directed graph is emitted as a <code>directed_graph</code> layer, so a reader walks the graph node by node and hears what feeds each node, what it feeds, and where the graph branches and merges, with that node’s point outlined. The nodes and edges are read from the igraph object ggraph laid out, and each node’s own attributes are announced with it. The chart used to fall back to a static image, since ggraph’s edge geoms were not read. An undirected graph keeps the reading it had. Needs maidr.js 4.14.0 or later, which this release bundles.</li>
 </ul></div>
 <div class="section level4">
