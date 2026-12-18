@@ -118,7 +118,7 @@ Ggplot2PercentileBandLayerProcessor <- R6::R6Class(
 
       by_x <- split(rows, rows$x)
       by_x <- by_x[order(as.numeric(names(by_x)))]
-      lapply(by_x, function(at) {
+      points <- lapply(by_x, function(at) {
         quantiles <- list(list(level = 0.5, value = as.numeric(at$y[[1]])))
         for (i in seq_len(nrow(at))) {
           w <- at$.width[[i]]
@@ -132,7 +132,8 @@ Ggplot2PercentileBandLayerProcessor <- R6::R6Class(
           x = self$format_x_value(at$label[[1]]),
           quantiles = quantiles[order(levels)]
         )
-      }) |> unname()
+      })
+      unname(points)
     },
 
     #' @description One selector per band, outermost first, then the median
