@@ -13,7 +13,8 @@
 # one CRAN's ten-minute budget applies to.
 on:
   workflow_dispatch:
-  # A change to this file checks itself.
+  # Re-check workflow documentation or configuration changes in the PR's exact
+  # source tree, including the package's release version metadata.
   pull_request:
     paths:
       - .github/workflows/r-devel-check.yaml
