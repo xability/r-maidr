@@ -1,6 +1,6 @@
 # Changelog
 
-## maidr (development version)
+## maidr 0.6.0
 
 ### Breaking changes
 
@@ -767,6 +767,10 @@
   the console included.
 - maidr.js reads it from 4.15.0, the version bundled with this release.
   An older maidr.js, which `maidr.cdn_version` can pin, ignores it.
+
+### Enhancements
+
+- Updated the bundled MAIDR.js from 4.11.0 to 5.1.0.
 
 ### Performance
 
