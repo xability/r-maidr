@@ -18,6 +18,10 @@ on:
   pull_request:
     paths:
       - .github/workflows/r-devel-check.yaml
+      - DESCRIPTION
+      - NEWS.md
+      - tests/testthat.R
+      - tests/testthat/**
 
 name: r-devel --as-cran
 
@@ -76,7 +80,7 @@ jobs:
       - uses: r-lib/actions/check-r-package@v2
         with:
           args: 'c("--as-cran")'
-          error-on: '"warning"'
+          error-on: '"note"'
           upload-results: true
 
       # R version, status, every check that did not say OK with what it said,
@@ -89,7 +93,7 @@ jobs:
           log=check/maidr.Rcheck/00check.log
           if [ ! -f "$log" ]; then
             echo "No check log was written." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+            exit 1
           fi
           # Windows writes Running 'testthat.R' [266s]; Linux writes curly
           # quotes, three bytes each, and CPU/elapsed: [127s/128s]. Long runs
@@ -114,7 +118,25 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           if [ -z "$seconds" ]; then
-            echo "::warning::Could not read the test time from the check log (${line:-no testthat line})."
-          elif [ "${{ runner.os }}" = "Windows" ] && [ "$seconds" -gt 300 ]; then
-            echo "::warning::The tests took ${seconds} s on Windows with the CRAN settings (0.5.0: 266 s). Mark the slowest files with skip_slow_file_on_cran()."
+            echo "::error::Could not read the test time from the check log (${line:-no testthat line})."
+            exit 1
+          elif [ "${{ runner.os }}" = "Windows" ] && [ "$seconds" -gt 120 ]; then
+            echo "::error::The Windows hosted CRAN-mode tests took ${seconds} s (budget: 120 s; CRAN was materially slower than CI)."
+            exit 1
           fi
+
+      - name: Build the release source tarball
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          R CMD build .
+          sha256sum maidr_*.tar.gz > maidr-source.sha256
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: runner.os == 'Linux'
+        with:
+          name: maidr-cran-source
+          path: |
+            maidr_*.tar.gz
+            maidr-source.sha256
+          if-no-files-found: error
