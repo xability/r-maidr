@@ -82,6 +82,14 @@ jobs:
       # R version, status, every check that did not say OK with what it said,
       # and the test time. CRAN's incoming checks allow the whole check about
       # ten minutes; the 0.5.0 pretest's tests took 266 s on Windows.
+      - name: Show measured test time by file
+        if: always()
+        shell: bash
+        run: |
+          for f in check/maidr.Rcheck/tests/testthat.Rout*; do
+            if [ -f "$f" ]; then grep '^MAIDR_PROFILE ' "$f" || true; fi
+          done
+
       - name: Summarise the check
         if: always()
         shell: bash
