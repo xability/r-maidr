@@ -338,11 +338,3 @@ draw_unread_base_r_chart <- function() {
 skip_slow_file_on_cran <- function() {
   testthat::skip_on_cran()
 }
-
-# Keep representative examples in expensive render suites on Windows CRAN;
-# broader permutations still run on other CRAN platforms and in full CI.
-skip_extended_windows_cran_render <- function() {
-  if (.Platform$OS.type == "windows") {
-    testthat::skip_on_cran()
-  }
-}

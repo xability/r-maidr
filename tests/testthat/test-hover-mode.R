@@ -51,7 +51,6 @@ test_that("save_html() writes each hover mode at the top of a ggplot2 schema", {
 })
 
 test_that("save_html() and show() write each hover mode for a Base R chart", {
-  skip_extended_windows_cran_render()
   skip_if_no_render()
   withr::local_options(maidr.hover_mode = NULL)
 
@@ -68,7 +67,6 @@ test_that("save_html() and show() write each hover mode for a Base R chart", {
 })
 
 test_that("show() writes it for ggplot2, in a page, a Shiny fragment and a widget", {
-  skip_extended_windows_cran_render()
   skip_if_no_render()
   withr::local_options(maidr.hover_mode = NULL)
   p <- create_test_ggplot_bar()

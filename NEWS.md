@@ -1,3 +1,8 @@
+# maidr 0.6.1
+
+* Shorten the Windows CRAN test run while preserving the full suite in CI.
+  There are no runtime changes from 0.6.0.
+
 # maidr 0.6.0
 
 ## Breaking changes

@@ -131,7 +131,6 @@ test_that("the cells are read exactly, in clustered order, rows top first", {
 })
 
 test_that("split slices are read side by side, in drawn order, without gaps", {
-  skip_extended_windows_cran_render()
   m <- ch_matrix()
   ht <- ch_heatmap(
     m,
@@ -160,7 +159,6 @@ test_that("each selector names the one cell drawn for it", {
 })
 
 test_that("a drawn HeatmapList is read as drawn, its own titles included", {
-  skip_extended_windows_cran_render()
   m <- ch_matrix()
   set.seed(1)
   htl <- ch_drawn(ch_heatmap(m, row_km = 2, name = "z") + ComplexHeatmap::rowAnnotation(n = 1:5))
@@ -256,7 +254,6 @@ ch_subplot_ids <- function(subplots) {
 }
 
 test_that("a horizontal list is one row of heat maps, each read exactly", {
-  skip_extended_windows_cran_render()
   m <- ch_list_matrices()
   x <- ComplexHeatmap::Heatmap(m$a, name = "a", column_title = "A", row_title = "Genes") +
     ComplexHeatmap::Heatmap(m$b, name = "b", column_title = "B")
@@ -281,7 +278,6 @@ test_that("a horizontal list is one row of heat maps, each read exactly", {
 })
 
 test_that("a vertical list is one column of heat maps, bottom first", {
-  skip_extended_windows_cran_render()
   m <- ch_list_matrices()
   x <- ComplexHeatmap::`%v%`(
     ComplexHeatmap::Heatmap(m$a, name = "a"),
@@ -307,7 +303,6 @@ test_that("a vertical list is one column of heat maps, bottom first", {
 })
 
 test_that("a list of split heat maps reads each one's slices in drawn order", {
-  skip_extended_windows_cran_render()
   m <- ch_list_matrices()
   x <- ComplexHeatmap::Heatmap(
     m$a,
@@ -326,7 +321,6 @@ test_that("a list of split heat maps reads each one's slices in drawn order", {
 })
 
 test_that("each heat map's selectors name its own cells", {
-  skip_extended_windows_cran_render()
   skip_if_not_installed("xml2")
   m <- ch_list_matrices()
   m$b[2, 3] <- NA
@@ -360,7 +354,6 @@ test_that("each heat map's selectors name its own cells", {
 })
 
 test_that("a list with annotations between heat maps reads the heat maps", {
-  skip_extended_windows_cran_render()
   m <- ch_list_matrices()
   x <- ComplexHeatmap::Heatmap(m$a, name = "a") +
     ComplexHeatmap::rowAnnotation(n = 1:5) +
@@ -374,7 +367,6 @@ test_that("a list with annotations between heat maps reads the heat maps", {
 })
 
 test_that("a discrete heat map in a list is skipped, and alone falls back", {
-  skip_extended_windows_cran_render()
   m <- ch_list_matrices()
   discrete <- matrix(sample(c("lo", "hi"), 5, replace = TRUE), 5, 1)
   x <- ComplexHeatmap::Heatmap(m$a, name = "a") +
