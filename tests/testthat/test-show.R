@@ -15,6 +15,7 @@ test_that("show() with as_widget returns htmlwidget for ggplot2 bar plot", {
 })
 
 test_that("show() with as_widget returns htmlwidget for ggplot2 point plot", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- create_test_ggplot_point()
@@ -24,6 +25,7 @@ test_that("show() with as_widget returns htmlwidget for ggplot2 point plot", {
 })
 
 test_that("show() with as_widget returns htmlwidget for ggplot2 line plot", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- create_test_ggplot_line()
@@ -33,6 +35,7 @@ test_that("show() with as_widget returns htmlwidget for ggplot2 line plot", {
 })
 
 test_that("show() with as_widget returns htmlwidget for ggplot2 histogram", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- create_test_ggplot_histogram()
@@ -42,6 +45,7 @@ test_that("show() with as_widget returns htmlwidget for ggplot2 histogram", {
 })
 
 test_that("show() with as_widget returns htmlwidget for ggplot2 boxplot", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- create_test_ggplot_boxplot()
@@ -65,6 +69,7 @@ test_that("show() with shiny=TRUE returns HTML for ggplot2 bar plot", {
 })
 
 test_that("show() with shiny=TRUE returns HTML for ggplot2 point plot", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- create_test_ggplot_point()
@@ -74,6 +79,7 @@ test_that("show() with shiny=TRUE returns HTML for ggplot2 point plot", {
 })
 
 test_that("show() with shiny=TRUE returns HTML for ggplot2 line plot", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- create_test_ggplot_line()
@@ -97,6 +103,7 @@ test_that("show() with shiny=TRUE works for Base R barplot", {
 })
 
 test_that("show() with shiny=TRUE works for Base R histogram", {
+  skip_extended_windows_cran_render()
   hist(rnorm(100))
 
   html <- show(shiny = TRUE)
@@ -107,6 +114,7 @@ test_that("show() with shiny=TRUE works for Base R histogram", {
 })
 
 test_that("show() with shiny=TRUE works for Base R line plot", {
+  skip_extended_windows_cran_render()
   plot(1:10, rnorm(10), type = "l")
 
   html <- show(shiny = TRUE)
@@ -117,6 +125,7 @@ test_that("show() with shiny=TRUE works for Base R line plot", {
 })
 
 test_that("show() with shiny=TRUE works for Base R scatter plot", {
+  skip_extended_windows_cran_render()
   plot(mtcars$wt, mtcars$mpg)
 
   html <- show(shiny = TRUE)
@@ -159,6 +168,7 @@ test_that("show() hands an object that is not a plot to methods::show()", {
 # ==============================================================================
 
 test_that("show() handles all ggplot2 plot types with as_widget", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   plot_generators <- list(
@@ -183,6 +193,7 @@ test_that("show() handles all ggplot2 plot types with as_widget", {
 })
 
 test_that("show() handles all ggplot2 plot types with shiny mode", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   plot_generators <- list(
@@ -243,6 +254,7 @@ test_that("show() clears Base R state after non-shiny mode", {
 # ==============================================================================
 
 test_that("show() works with ggplot2 plot with custom theme", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- create_test_ggplot_bar() +
@@ -255,6 +267,7 @@ test_that("show() works with ggplot2 plot with custom theme", {
 })
 
 test_that("show() works with ggplot2 plot with coord_flip", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- create_test_ggplot_bar() +
@@ -266,6 +279,7 @@ test_that("show() works with ggplot2 plot with coord_flip", {
 })
 
 test_that("show() works with ggplot2 dodged bar plot", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   df <- data.frame(
@@ -283,6 +297,7 @@ test_that("show() works with ggplot2 dodged bar plot", {
 })
 
 test_that("show() works with ggplot2 stacked bar plot", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   df <- data.frame(
@@ -300,6 +315,7 @@ test_that("show() works with ggplot2 stacked bar plot", {
 })
 
 test_that("show() works with Base R dodged barplot", {
+  skip_extended_windows_cran_render()
   test_matrix <- matrix(c(10, 20, 15, 25, 20, 30), nrow = 3)
   rownames(test_matrix) <- c("A", "B", "C")
   colnames(test_matrix) <- c("Cat1", "Cat2")
@@ -314,6 +330,7 @@ test_that("show() works with Base R dodged barplot", {
 })
 
 test_that("show() works with Base R stacked barplot", {
+  skip_extended_windows_cran_render()
   test_matrix <- matrix(c(10, 20, 30, 40), nrow = 2)
   rownames(test_matrix) <- c("Type1", "Type2")
   colnames(test_matrix) <- c("A", "B")

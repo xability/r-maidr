@@ -25,6 +25,7 @@ test_that("save_html() creates HTML file for ggplot2 bar plot", {
 })
 
 test_that("save_html() creates HTML file for ggplot2 point plot", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- create_test_ggplot_point()
@@ -39,6 +40,7 @@ test_that("save_html() creates HTML file for ggplot2 point plot", {
 })
 
 test_that("save_html() creates HTML file for ggplot2 line plot", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- create_test_ggplot_line()
@@ -58,6 +60,7 @@ test_that("save_html() creates HTML file for ggplot2 line plot", {
 })
 
 test_that("save_html() creates HTML file for ggplot2 histogram", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- create_test_ggplot_histogram()
@@ -71,6 +74,7 @@ test_that("save_html() creates HTML file for ggplot2 histogram", {
 })
 
 test_that("save_html() creates HTML file for ggplot2 boxplot", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- create_test_ggplot_boxplot()
@@ -105,6 +109,7 @@ test_that("save_html() creates HTML file for Base R barplot", {
 })
 
 test_that("save_html() creates HTML file for Base R histogram", {
+  skip_extended_windows_cran_render()
   hist(rnorm(100))
   tmp_file <- tempfile(fileext = ".html")
 
@@ -117,6 +122,7 @@ test_that("save_html() creates HTML file for Base R histogram", {
 })
 
 test_that("save_html() creates HTML file for Base R line plot", {
+  skip_extended_windows_cran_render()
   plot(1:10, rnorm(10), type = "l")
   tmp_file <- tempfile(fileext = ".html")
 
@@ -134,6 +140,7 @@ test_that("save_html() creates HTML file for Base R line plot", {
 })
 
 test_that("save_html() creates HTML file for Base R scatter plot", {
+  skip_extended_windows_cran_render()
   plot(mtcars$wt[1:10], mtcars$mpg[1:10])
   tmp_file <- tempfile(fileext = ".html")
 
@@ -151,6 +158,7 @@ test_that("save_html() creates HTML file for Base R scatter plot", {
 })
 
 test_that("save_html() creates HTML file for Base R boxplot", {
+  skip_extended_windows_cran_render()
   boxplot(mpg ~ cyl, data = mtcars)
   tmp_file <- tempfile(fileext = ".html")
 
@@ -340,6 +348,7 @@ test_that("save_html() returns file path invisibly", {
 # ==============================================================================
 
 test_that("save_html() works for all supported ggplot2 types", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   plot_generators <- list(
@@ -371,6 +380,7 @@ test_that("save_html() works for all supported ggplot2 types", {
 # ==============================================================================
 
 test_that("save_html() works with ggplot2 dodged bars", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   df <- data.frame(
@@ -391,6 +401,7 @@ test_that("save_html() works with ggplot2 dodged bars", {
 })
 
 test_that("save_html() works with Base R dodged barplot", {
+  skip_extended_windows_cran_render()
   test_matrix <- matrix(c(10, 20, 15, 25), nrow = 2)
   barplot(test_matrix, beside = TRUE)
 

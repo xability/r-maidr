@@ -135,6 +135,7 @@ test_that("a tree is the dendrogram drawn, its leaves the heat layer's labels", 
 })
 
 test_that("a dendrogram is read as pheatmap's hclust is", {
+  skip_extended_windows_cran_render()
   set.seed(1)
   m <- matrix(rnorm(70), 14, 5)
   hc <- stats::hclust(stats::dist(m))
@@ -151,6 +152,7 @@ test_that("a dendrogram is read as pheatmap's hclust is", {
 })
 
 test_that("an unnamed matrix's trees are named by position, as its heat layer is", {
+  skip_extended_windows_cran_render()
   ht <- ComplexHeatmap::Heatmap(cht_matrix(names = FALSE))
   heat <- cht_heat(ht)
   trees <- cht_trees(ht)
@@ -163,6 +165,7 @@ test_that("an unnamed matrix's trees are named by position, as its heat layer is
 })
 
 test_that("clustered slices are one tree, joined under the dendrogram drawn over them", {
+  skip_extended_windows_cran_render()
   m <- cht_matrix()
   for (ht in list(
     # Split by a factor, by k-means and by cutting the dendrogram.
@@ -194,6 +197,7 @@ test_that("clustered slices are one tree, joined under the dendrogram drawn over
 })
 
 test_that("a cluster of slices is named by the height its slices merged at", {
+  skip_extended_windows_cran_render()
   ht <- ComplexHeatmap::Heatmap(cht_matrix(), row_split = rep(c("x", "y"), 4))
   drawn <- cht_drawn(ht)
   parent <- drawn@ht_list[[1]]@row_dend_slice
@@ -202,6 +206,7 @@ test_that("a cluster of slices is named by the height its slices merged at", {
 })
 
 test_that("slices not clustered are a tree each, titled by their slice", {
+  skip_extended_windows_cran_render()
   m <- cht_matrix()
   ht <- ComplexHeatmap::Heatmap(m, row_split = rep(c("x", "y"), 4), cluster_row_slices = FALSE)
   drawn <- cht_drawn(ht)
@@ -257,6 +262,7 @@ test_that("a tree is placed where it is drawn, and a side not drawn has none", {
 })
 
 test_that("a dendrogram given to cluster_rows is read as drawn", {
+  skip_extended_windows_cran_render()
   m <- cht_matrix()
   dend <- stats::as.dendrogram(stats::hclust(stats::dist(m), method = "average"))
   ht <- ComplexHeatmap::Heatmap(m, cluster_rows = dend, row_dend_reorder = FALSE)
@@ -299,6 +305,7 @@ cht_list_grid <- function(x) {
 }
 
 test_that("a horizontal list shares one row tree and has a column tree per heat map", {
+  skip_extended_windows_cran_render()
   m <- cht_list_matrices()
   x <- ComplexHeatmap::Heatmap(m$a, name = "a") + ComplexHeatmap::Heatmap(m$b, name = "b")
   # Rows bottom first: the main heat map's row tree left of the list, each
@@ -333,6 +340,7 @@ test_that("a horizontal list shares one row tree and has a column tree per heat 
 })
 
 test_that("a vertical list shares one column tree and has a row tree per heat map", {
+  skip_extended_windows_cran_render()
   m <- lapply(cht_list_matrices(), t)
   x <- ComplexHeatmap::`%v%`(
     ComplexHeatmap::Heatmap(m$a, name = "a"),
@@ -348,6 +356,7 @@ test_that("a vertical list shares one column tree and has a row tree per heat ma
 })
 
 test_that("a list's trees follow each heat map's own settings", {
+  skip_extended_windows_cran_render()
   m <- cht_list_matrices()
   x <- ComplexHeatmap::Heatmap(
     m$a,
@@ -364,6 +373,7 @@ test_that("a list's trees follow each heat map's own settings", {
 })
 
 test_that("a list's trees carry no selectors, and its heat maps keep theirs", {
+  skip_extended_windows_cran_render()
   m <- cht_list_matrices()
   x <- ComplexHeatmap::Heatmap(m$a, name = "a") + ComplexHeatmap::Heatmap(m$b, name = "b")
   layers <- cht_layers(x)

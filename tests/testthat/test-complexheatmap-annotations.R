@@ -106,6 +106,7 @@ test_that("column tracks are read exactly, in the drawn column order", {
 })
 
 test_that("row tracks are read top first, beside and inside the heat map", {
+  skip_extended_windows_cran_render()
   m <- cha_matrix()
   set.seed(7)
   htl <- cha_drawn(
@@ -135,6 +136,7 @@ test_that("row tracks are read top first, beside and inside the heat map", {
 })
 
 test_that("anno_simple() is read, other annotations are drawn and named", {
+  skip_extended_windows_cran_render()
   m <- cha_matrix()
   ha <- ComplexHeatmap::HeatmapAnnotation(
     simple = ComplexHeatmap::anno_simple(1:6),
@@ -261,6 +263,7 @@ test_that("a track whose cells cannot be told apart is read without highlighting
 })
 
 test_that("save_html() writes the annotation layers", {
+  skip_extended_windows_cran_render()
   file <- withr::local_tempfile(fileext = ".html")
   ht <- ComplexHeatmap::Heatmap(
     cha_matrix(),
@@ -274,6 +277,7 @@ test_that("save_html() writes the annotation layers", {
 })
 
 test_that("in a list, each heat map's tracks are layers of its own subplot", {
+  skip_extended_windows_cran_render()
   skip_if_not_installed("xml2")
   m <- cha_matrix()
   df <- cha_columns()

@@ -730,6 +730,7 @@ test_that("a Base R chart too small for its margins stops, naming the size and R
 })
 
 test_that("a Base R chart is drawn with the margins its par() calls set", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   # The size of each plot's box in a chart's SVG, in pixels.
   drawn_plots <- function(markup) {
@@ -876,6 +877,7 @@ test_that("a Base R chart too small for a size no one asked for is drawn larger,
 })
 
 test_that("only the page a Base R chart shows settles its size", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   # Of two charts drawn one after the other on a device of one panel, R
   # shows the second, on a page of its own, and so does maidr. A heatmap
@@ -909,6 +911,7 @@ test_that("only the page a Base R chart shows settles its size", {
 })
 
 test_that("a size asked for that a Base R chart is too small for still stops", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   grDevices::pdf(NULL)
   device <- grDevices::dev.cur()
@@ -1480,6 +1483,7 @@ test_that("a layout() maidr did not record keeps R's shares where they leave its
 })
 
 test_that("a picture of a Base R layout() page of one cell draws its plots in the cell", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   # The picture draws every recorded call again (`replay_base_r_plot()`),
   # the layout() call among them, and drew each plot R drew in the cell at
@@ -1612,6 +1616,7 @@ test_that("a Base R layout() page is read the same whatever room it gives its pl
 })
 
 test_that("a Base R layout() call that leaves an argument empty is evaluated once, by R", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   # Its values could not be recorded, so maidr evaluated the call as it was
   # written each time it read the page: a matrix that is not the same each
@@ -1652,6 +1657,7 @@ test_that("a Base R layout() call that leaves an argument empty is evaluated onc
 })
 
 test_that("a Base R layout() call with every argument written is evaluated once, by R", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   # maidr reads such a call from the values R was given, never from the
   # call as it was written: a matrix or a size that is not the same each
@@ -1911,6 +1917,7 @@ test_that("save_html() and show() draw the chart at width x height", {
 })
 
 test_that("a Base R chart drawn and then shown is drawn at width x height", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   grDevices::pdf(NULL)
   device <- grDevices::dev.cur()
@@ -1934,6 +1941,7 @@ test_that("a Base R chart drawn and then shown is drawn at width x height", {
 })
 
 test_that("the widget's fig_width and fig_height size the chart, and width its frame", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   p <- create_test_ggplot_bar()
   widget <- maidr:::maidr_widget(
@@ -1975,6 +1983,7 @@ test_that("the widget's fig_width and fig_height size the chart, and width its f
 })
 
 test_that("render_maidr() draws its chart at fig_width x fig_height, a Base R one too", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("shiny")
   skip_if_no_render()
   maidr:::clear_all_device_storage()
@@ -1997,6 +2006,7 @@ test_that("render_maidr() draws its chart at fig_width x fig_height, a Base R on
 })
 
 test_that("a chart shown as a picture is drawn at the size asked for", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   # A text layer maidr does not read.
   p <- ggplot2::ggplot(data.frame(x = 1:3, y = 1:3), ggplot2::aes(x, y, label = x)) +
@@ -2011,6 +2021,7 @@ test_that("a chart shown as a picture is drawn at the size asked for", {
 })
 
 test_that("a Base R chart shown as a picture is held to its size as its chart is", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   # maidr does not read persp(), so the chart is a picture, drawn by R from
   # every recorded call. R cannot draw five of them in a column at 7 x 5 in,

@@ -158,6 +158,7 @@ test_that("a plot that starts a new page is the chart, drawn and read as R draws
 })
 
 test_that("a plot of another type on a new page leaves the one before out", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
 
   heat <- last_page_export(function() {
@@ -188,6 +189,7 @@ test_that("a plot of another type on a new page leaves the one before out", {
 })
 
 test_that("calls added to a plot on an earlier page stay with that page", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
 
   chart <- last_page_export(function() {
@@ -224,6 +226,7 @@ test_that("the chart is titled from its own page only", {
 })
 
 test_that("a grid followed by a plot after a reset is that plot alone", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   call <- quote({
     par(mfrow = c(2, 2))
@@ -276,6 +279,7 @@ test_that("plot.new() and frame() take a panel, as they do in R", {
 })
 
 test_that("a plot drawn after par(new = TRUE) is drawn on the page with the one before", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   call <- quote({
     plot(1:5, main = "first")
@@ -358,6 +362,7 @@ test_that("a plot drawn after par(new = TRUE) shares the panel of the one before
 })
 
 test_that("a plot that lays out its own page after a grid is the chart alone", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
 
   # heatmap() sets up a layout of its own, on a page of its own. The grid
@@ -403,6 +408,7 @@ test_that("a plot that lays out its own page after a grid is the chart alone", {
 })
 
 test_that("a grid no recorded call set up is read from the cells R drew its plots in", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
 
   # R's page, whichever way its grid was set up.
@@ -514,6 +520,7 @@ test_that("a layout() no recorded call set up is read from the regions R gave it
 })
 
 test_that("a layout() no recorded call set up keeps the widths and heights R gave its cells", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
 
   # Read from the regions R drew in, the columns and rows were all as wide
@@ -588,6 +595,7 @@ test_that("a layout() no recorded call set up keeps the widths and heights R gav
 })
 
 test_that("a grid set up without maidr after a layout() of its shape is drawn as R drew it", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
 
   # The recorded layout() was taken for the page's grid, as the page's
@@ -644,6 +652,7 @@ test_that("a grid set up without maidr after a layout() of its shape is drawn as
 })
 
 test_that("a plot split.screen() places after a layout() of one cell is drawn in its screen", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
 
   # The cell was taken to be the region of the first plot R started after
@@ -663,6 +672,7 @@ test_that("a plot split.screen() places after a layout() of one cell is drawn in
 })
 
 test_that("a plot drawn with add = TRUE highlights nothing of the plot it is drawn over", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
 
   # Its bars are named after the plot they are drawn over, and its layer
@@ -695,6 +705,7 @@ test_that("a plot drawn with add = TRUE highlights nothing of the plot it is dra
 })
 
 test_that("a plot that opened the device is the first plot of its page", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   testthat::skip_if_not_installed("withr")
 
@@ -738,6 +749,7 @@ test_that("a plot that opened the device is the first plot of its page", {
 })
 
 test_that("a panel plot.new() or frame() passes over stays empty", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   call <- quote({
     par(mfrow = c(1, 2))
@@ -762,6 +774,7 @@ test_that("a panel plot.new() or frame() passes over stays empty", {
 })
 
 test_that("a low-level call on a plot no recorded call started is drawn there, read with none", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
 
   # A panel of its own for a legend: the plots after it go on in the panels
@@ -833,6 +846,7 @@ test_that("a low-level call on a plot no recorded call started is drawn there, r
 })
 
 test_that("a series drawn over a plot on a plot.new() of its panel is read with it", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
 
   # A second series with an axis of its own, on a plot started over the
@@ -949,6 +963,7 @@ expect_pictured_where_r_draws <- function(call, strings) {
 }
 
 test_that("the picture of a page draws a call on a plot no recorded call started where R did", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("svglite")
 
   # A page maidr shows as a picture, as it does a sunflowerplot(), with a
@@ -963,6 +978,7 @@ test_that("the picture of a page draws a call on a plot no recorded call started
 })
 
 test_that("the picture of a split.screen() page draws each plot in the screen R drew it in", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("svglite")
 
   # The picture drew `split.screen()` again, but not the `screen()` calls
@@ -1002,6 +1018,7 @@ test_that("the picture of a split.screen() page draws each plot in the screen R 
 })
 
 test_that("the picture of a page draws each plot where R started it", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("svglite")
 
   # The picture drew the `par()` calls maidr records as they came, and not
@@ -1077,6 +1094,7 @@ test_that("the picture of a page draws each plot where R started it", {
 })
 
 test_that("a plot after one that drew several panels is in the panel R drew it in", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   call <- quote({
     par(mfrow = c(2, 3))
@@ -1098,6 +1116,7 @@ test_that("a plot after one that drew several panels is in the panel R drew it i
 })
 
 test_that("a plot in a screen is drawn with the graphics parameters R gave that screen", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
 
   # screen(n) puts back screen n's own margins and size of text, and
@@ -1148,6 +1167,7 @@ test_that("a plot in a screen is drawn with the graphics parameters R gave that 
 })
 
 test_that("the picture draws a plot par(plt = ) placed in the region R gave it", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("svglite")
 
   # par(plt = ) gives the plot drawn next a region of its figure in place of
@@ -1162,6 +1182,7 @@ test_that("the picture draws a plot par(plt = ) placed in the region R gave it",
 })
 
 test_that("text in the margins is drawn the lines out R draws it, with the mex R had", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
 
   # par(mex = ) sets how far out a line of margin text is. Drawn with the
@@ -1191,6 +1212,7 @@ test_that("text in the margins is drawn the lines out R draws it, with the mex R
 })
 
 test_that("a plot par(fig = ) or a screen placed is drawn in the region R gave it", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
 
   # An inset, which was drawn over the whole of the plot it sits in.
@@ -1286,6 +1308,7 @@ test_that("a plot par(fig = ) or a screen placed is drawn in the region R gave i
 })
 
 test_that("a plot par(mfg = ) sends out of turn is in the panel R drew it in", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
 
   # On, past a panel: it was read and drawn in the first, over the plot
@@ -1403,6 +1426,7 @@ test_that("a call on a panel par(mfg = ) sends R to is drawn in that panel", {
 })
 
 test_that("a call made after R was sent back to a plot is drawn and read with that plot", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
 
   # screen(n, new = FALSE) puts back screen n and the coordinates of its
@@ -1446,6 +1470,7 @@ test_that("a call made after R was sent back to a plot is drawn and read with th
 })
 
 test_that("what R clips away after screen() sent it back is neither drawn nor read", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
 
   # R clips what screen(n, new = FALSE) sends it back to draw to the plot
@@ -1498,6 +1523,7 @@ test_that("what R clips away after screen() sent it back is neither drawn nor re
 })
 
 test_that("a page started after a grid is drawn with the size of text the grid set", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
 
   # par(fig = ) ends the grid, but not the size of text par(mfrow = ) set
@@ -1525,6 +1551,7 @@ test_that("a page started after a grid is drawn with the size of text the grid s
 })
 
 test_that("a call made by another as it draws is read and drawn once, where R drew it", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
 
   # `grid()` is recorded as `plot()` draws it, before `plot()` is: it kept
@@ -1583,6 +1610,7 @@ test_that("a call made by another as it draws is read and drawn once, where R dr
 })
 
 test_that("symbols() drawing a plot of its own is the plot of its page", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
 
   # symbols() is a low-level call that, without add = TRUE, starts a plot, on
@@ -1623,6 +1651,7 @@ test_that("symbols() drawing a plot of its own is the plot of its page", {
 })
 
 test_that("a call whose argument drew a plot is drawn on that plot, and read with it", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   h <- c(A = 3, B = 5, C = 2)
 
@@ -1675,6 +1704,7 @@ test_that("a call whose argument drew a plot is drawn on that plot, and read wit
 })
 
 test_that("a call that ran onto the page R shows is drawn with only its plots on it", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   fit <- stats::lm(mpg ~ wt, data = mtcars)
 
@@ -1796,6 +1826,7 @@ test_that("a page replayPlot() puts back is the page read", {
 })
 
 test_that("a page replayPlot() puts back holds what was drawn on it before it was saved", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
 
   # `recordPlot()` saves the page as it is then; replayed, it holds none of
@@ -1844,6 +1875,7 @@ test_that("a page replayPlot() puts back holds what was drawn on it before it wa
 })
 
 test_that("a drawing that runs the author's own code calling recorded functions is drawn", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
 
   # Drawn again, `pairs()` calls the panel functions, whose `points()`,
@@ -1876,6 +1908,7 @@ test_that("a drawing that runs the author's own code calling recorded functions 
 })
 
 test_that("gridGraphics can echo a Base R drawing maidr recorded", {
+  skip_extended_windows_cran_render()
   skip_if_not_installed("gridGraphics")
   file <- tempfile(fileext = ".png")
   # What maidr recorded on gridGraphics' own device, which it closes.
@@ -2053,6 +2086,7 @@ test_that("a page that holds no recorded plot is not read as the plot before it"
 })
 
 test_that("a page read before and added to since says its plot was let go of", {
+  skip_extended_windows_cran_render()
   # show() and save_html() let go of the calls recorded on a device once
   # they have read its page. A line added to the plot is then all maidr
   # holds of the page, and the message said R had started it with
@@ -2142,6 +2176,7 @@ test_that("a page read before and added to since says its plot was let go of", {
 })
 
 test_that("the size a chart is drawn at is settled by its own page", {
+  skip_extended_windows_cran_render()
   # A six-row grid does not fit maidr's own 7 x 5 in and is drawn larger,
   # with a message. Drawn on the page before, it says nothing about the
   # picture of the chart R shows now. (The device is tall enough for R to

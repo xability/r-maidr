@@ -78,6 +78,7 @@ expect_lines_drawn_as_r <- function(draw, size = c(width = 7, height = 5)) {
 }
 
 test_that("a title given as a number, a logical or a classed value is drawn as R draws it", {
+  skip_extended_windows_cran_render()
   values <- list(
     3, 1 / 3, 1e5, 3L, TRUE, 1 + 2i, NA, character(0),
     factor("level"), as.Date("2024-01-02")
@@ -111,6 +112,7 @@ test_that("a title given as a number, a logical or a classed value is drawn as R
 })
 
 test_that("a title of several values, or given as a list, is drawn as R draws it", {
+  skip_extended_windows_cran_render()
   values <- list(
     c("first", "second"), c(1, 2), c("first", NA, "third"), factor(c("u", "v")),
     list("titled", font = 2), list(c("first", "second"), col = "red", cex = 1.5),
@@ -154,6 +156,7 @@ test_that("a title of several values, or given as a list, is drawn as R draws it
 })
 
 test_that("a list title's colour, font and size are read by their first value, as R reads them", {
+  skip_extended_windows_cran_render()
   # title() was handed the whole vector ("graphical parameter "col.main" has
   # the wrong length"), and the chart fell back to a picture.
   expect_drawn_as_r(function() {
@@ -171,6 +174,7 @@ test_that("a list title's colour, font and size are read by their first value, a
 })
 
 test_that("missing margin text and tick labels, and logical labels, are drawn as R draws them", {
+  skip_extended_windows_cran_render()
   expect_drawn_as_r(function() {
     graphics::plot(1:5, axes = FALSE, ann = FALSE)
     graphics::mtext(c("a", NA), at = c(2, 4))
@@ -230,6 +234,7 @@ exported_chart <- function(draw) {
 }
 
 test_that("margin text of several values is drawn as R draws it, whatever it is spread over", {
+  skip_extended_windows_cran_render()
   # gridGraphics stopped on a `side`, `outer`, `adj` or `padj` of several
   # values and on a missing `outer`, and drew fewer values than R where `at`
   # and `line` hold fewer, or `at` is missing.
@@ -310,6 +315,7 @@ test_that("an axis given no positions is drawn as R draws it, and the chart stay
 })
 
 test_that("a plotmath title given in a list is drawn as the formula R draws", {
+  skip_extended_windows_cran_render()
   # The call was handed to title() bare, which evaluated it: a call that
   # could be evaluated drew its value, "Mean:  3.14159265358979", and one
   # that could not stopped the drawing, and the chart fell back to a picture.
@@ -344,6 +350,7 @@ test_that("a plotmath title given in a list is drawn as the formula R draws", {
 })
 
 test_that("a title R was handed as a call is drawn as the formula R draws", {
+  skip_extended_windows_cran_render()
   # curve() hands its titles to title() as evaluated, a call among them.
   # gridGraphics stopped on a call of more than one part ("'length = 3' in
   # coercion to 'logical(1)'"), and the chart fell back to a picture. It
@@ -362,6 +369,7 @@ test_that("a title R was handed as a call is drawn as the formula R draws", {
 })
 
 test_that("a formula plot titled with plotmath is drawn again as R draws it", {
+  skip_extended_windows_cran_render()
   # plot()'s formula method evaluates its `...` with eval(), which ran the
   # expression vector the title was recorded as: the drawing again, and the
   # picture drawn in its place, both stopped ("object 'alpha' not found"),
@@ -407,6 +415,7 @@ test_that("a plotmath title given in a list is announced as it was written", {
 })
 
 test_that("a title's line and outer are read by their first value, as R reads them", {
+  skip_extended_windows_cran_render()
   # gridGraphics tested them as given, and stopped on several values, on
   # none and on a missing outer ("the condition has length > 1"); a line
   # given as text was drawn as no line. The chart fell back to a picture.
@@ -439,6 +448,7 @@ test_that("a title's line and outer are read by their first value, as R reads th
 })
 
 test_that("an axis's tick, line, pos and outer are read by their first value, as R reads them", {
+  skip_extended_windows_cran_render()
   # gridGraphics tested them as given, and stopped on several values of tick,
   # pos or outer and on a missing outer ("missing value where TRUE/FALSE
   # needed"); the chart fell back to a picture. It reads a missing tick as
@@ -476,6 +486,7 @@ test_that("an axis's tick, line, pos and outer are read by their first value, as
 })
 
 test_that("an axis's side, font, line widths, colours and line type are read as R reads them", {
+  skip_extended_windows_cran_render()
   # R reads each by its first value, and draws no line for a missing width.
   # gridGraphics stopped on several values of side, font, lwd or lwd.ticks
   # ("the condition has length > 1") and on a missing width, and the chart
@@ -506,6 +517,7 @@ test_that("an axis's side, font, line widths, colours and line type are read as 
 })
 
 test_that("a chart titled with a number is exported with its drawing", {
+  skip_extended_windows_cran_render()
   grDevices::pdf(NULL)
   device_id <- grDevices::dev.cur()
   on.exit(grDevices::dev.off(device_id), add = TRUE)
@@ -591,6 +603,7 @@ test_that("the title and axis titles announced are the text R draws", {
 })
 
 test_that("a title given as a classed list is announced as the lines R draws", {
+  skip_extended_windows_cran_render()
   # title() makes a classed value text with as.character() first. A data
   # frame row and a POSIXlt date are lists underneath, and were read as a
   # list title: the data frame's last column, the date's first value.
@@ -617,6 +630,7 @@ test_that("a title given as a classed list is announced as the lines R draws", {
 })
 
 test_that("a factor or date given in a list title is drawn and announced as the number R draws", {
+  skip_extended_windows_cran_render()
   # title() makes text of a classed value given alone, but not of one in a
   # list: R draws the value under the class, a factor's code and a date's
   # day number. maidr drew and announced the factor's label and the date.
@@ -649,6 +663,7 @@ test_that("a factor or date given in a list title is drawn and announced as the 
 })
 
 test_that("a title written as code on a call recorded as written is announced as R draws it", {
+  skip_extended_windows_cran_render()
   # curve(), and a formula plot whose subset names the data's columns, are
   # recorded as written. A title given as anything but a literal was then
   # announced as its code, `c("x", "(units)")`, or as no title, where R drew
@@ -717,6 +732,7 @@ test_that("a title written as code on a call recorded as written is announced as
 })
 
 test_that("a title written as code is read without repeating what R said drawing it", {
+  skip_extended_windows_cran_render()
   # Its value was read again when the call was recorded, and a warning or a
   # message R gave while drawing it was given a second time.
   said <- character(0)
@@ -842,6 +858,7 @@ test_that("recording a call drawn from its code runs none of its titles again", 
 })
 
 test_that("a formula plot's ylab is read where R reads it, in the caller, not within data", {
+  skip_extended_windows_cran_render()
   # plot()'s formula method reads main, sub and xlab within its data, and
   # its ylab, which is one of its own arguments, in the caller.
   lab <- "Response (caller)"

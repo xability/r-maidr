@@ -90,6 +90,7 @@ test_that("the cells are read exactly, in clustered order, rows top first", {
 })
 
 test_that("a scaled pheatmap is read as drawn: the scaled matrix, exactly", {
+  skip_extended_windows_cran_render()
   m <- ph_matrix()
 
   p <- ph_draw(m, scale = "row")
@@ -104,6 +105,7 @@ test_that("a scaled pheatmap is read as drawn: the scaled matrix, exactly", {
 })
 
 test_that("with kmeans_k the cluster centres it draws are read", {
+  skip_extended_windows_cran_render()
   set.seed(1)
   m <- matrix(rnorm(200), 40, 5)
   set.seed(2)
@@ -152,6 +154,7 @@ test_that("each selector names the one cell drawn for it", {
 })
 
 test_that("drawn by pheatmap itself, values are read from the legend and said to be approximate", {
+  skip_extended_windows_cran_render()
   m <- ph_matrix()
   p <- ph_draw_direct(m, main = "Expression")
   expect_message(layer <- ph_layer(p), "approximate", class = "maidr_pheatmap_values")
@@ -166,6 +169,7 @@ test_that("drawn by pheatmap itself, values are read from the legend and said to
 })
 
 test_that("a kept matrix that does not match the colours is not trusted", {
+  skip_extended_windows_cran_render()
   m <- ph_matrix()
   p <- ph_draw(m)
   attr(p, "maidr_matrix") <- attr(p, "maidr_matrix") * 10
@@ -175,6 +179,7 @@ test_that("a kept matrix that does not match the colours is not trusted", {
 })
 
 test_that("without the matrix, printed numbers are read only when they are the values", {
+  skip_extended_windows_cran_render()
   m <- ph_matrix()
   p <- ph_draw_direct(m, scale = "row", display_numbers = TRUE, cluster_rows = FALSE)
   expect_message(layer <- ph_layer(p), "as printed", class = "maidr_pheatmap_values")
@@ -191,6 +196,7 @@ test_that("without the matrix, printed numbers are read only when they are the v
 })
 
 test_that("a pheatmap with no legend is read from its kept matrix, or falls back", {
+  skip_extended_windows_cran_render()
   m <- ph_matrix()
   p <- ph_draw(m, legend = FALSE)
   expect_identical(ph_points(ph_layer(p)), unname(m[p$tree_row$order, p$tree_col$order]))
@@ -269,6 +275,7 @@ dendrogram_expected <- function(node, path = character(0), own = NULL) {
 }
 
 test_that("a pheatmap's trees are placed where pheatmap draws them", {
+  skip_extended_windows_cran_render()
   m <- ph_matrix()
   # Rows bottom first: the row tree left of the matrix, the column tree
   # above it, the corner above the row tree empty.
@@ -307,6 +314,7 @@ test_that("each tree is the hclust pheatmap drew, its leaves the heat layer's", 
 })
 
 test_that("a tree is built depth first, halves in drawn order", {
+  skip_extended_windows_cran_render()
   # Leaves 1..4; 1+2 merge at 1, 3+4 at 2, both at 3. Drawn order 2, 1, 4, 3.
   tree <- list(
     merge = rbind(c(-1L, -2L), c(-3L, -4L), c(1L, 2L)),
@@ -328,6 +336,7 @@ test_that("a tree is built depth first, halves in drawn order", {
 })
 
 test_that("sibling leaves with one label are told apart", {
+  skip_extended_windows_cran_render()
   tree <- list(merge = rbind(c(-1L, -2L)), height = 0.5, order = 1:2)
   nodes <- pheatmap_tree_nodes(tree, c("same", "same"))
   expect_identical(vapply(nodes[-1], function(n) n$x, character(1)), c("same", "same (2)"))
@@ -342,6 +351,7 @@ test_that("a merge height is said to three figures, never as an exponent", {
 })
 
 test_that("with kmeans_k the row tree is the one over the cluster centres", {
+  skip_extended_windows_cran_render()
   set.seed(1)
   m <- matrix(rnorm(200), 40, 5)
   set.seed(2)
@@ -357,6 +367,7 @@ test_that("with kmeans_k the row tree is the one over the cluster centres", {
 })
 
 test_that("gaps cut into a tree do not change it", {
+  skip_extended_windows_cran_render()
   m <- ph_matrix()
   whole <- ph_layers(ph_draw(m))
   cut <- ph_layers(ph_draw(m, cutree_rows = 2, cutree_cols = 3))
@@ -365,6 +376,7 @@ test_that("gaps cut into a tree do not change it", {
 })
 
 test_that("an unnamed matrix's tree is named by position, as its heat layer is", {
+  skip_extended_windows_cran_render()
   p <- ph_draw(unname(ph_matrix()))
   layer <- ph_tree(p, "Row dendrogram")
   expect_identical(layer$data[[1]]$x, sprintf(
@@ -475,6 +487,7 @@ test_that("each dendrogram node is highlighted by a mark at it, in node order", 
 })
 
 test_that("the marks follow the tree pheatmap draws, cut, tall or on its side", {
+  skip_extended_windows_cran_render()
   set.seed(389)
   m <- matrix(rnorm(70), 10, 7, dimnames = list(paste0("r", 1:10), paste0("c", 1:7)))
   for (side in c("row", "col")) {
@@ -489,6 +502,7 @@ test_that("the marks follow the tree pheatmap draws, cut, tall or on its side", 
 })
 
 test_that("the marks cannot be seen and change nothing drawn", {
+  skip_extended_windows_cran_render()
   p <- ph_draw(ph_matrix(), cutree_rows = 2)
   orchestrator <- get_global_registry()$get_adapter_for_plot(p)$create_orchestrator(p)
   marked <- orchestrator$get_gtable()
@@ -517,6 +531,7 @@ test_that("the marks cannot be seen and change nothing drawn", {
 })
 
 test_that("a tree whose links are not where they should be gets no marks", {
+  skip_extended_windows_cran_render()
   p <- ph_draw(ph_matrix())
   at <- match("row_tree", p$gtable$layout$name)
   moved <- p$gtable$grobs[[at]]
@@ -630,6 +645,7 @@ test_that("with maidr's pheatmap() every track is read exactly, in drawn order",
 })
 
 test_that("a track's levels follow annotation_colors, and an unmatched name is a hole", {
+  skip_extended_windows_cran_render()
   a <- ph_annotations()
   colours <- list(Pathway = c(C = "#1B9E77", B = "#D95F02", A = "#7570B3"))
   row <- data.frame(Pathway = c("A", "B", "C"), row.names = c("gene1", "gene2", "nothing"))
@@ -651,6 +667,7 @@ test_that("a track's levels follow annotation_colors, and an unmatched name is a
 })
 
 test_that("a missing level serialises as a hole", {
+  skip_extended_windows_cran_render()
   a <- ph_annotations()
   row <- data.frame(Pathway = c("A", "B"), row.names = c("gene1", "gene2"))
   p <- ph_draw(a$m, annotation_row = row, cluster_rows = FALSE, cluster_cols = FALSE)
@@ -704,6 +721,7 @@ test_that("each track's selectors name the one rect drawn for each value", {
 })
 
 test_that("rects not placed in drawn order are not selected", {
+  skip_extended_windows_cran_render()
   a <- ph_annotations()
   p <- ph_draw(a$m, annotation_col = a$col)
   grob <- pheatmap_grob(p$gtable, "col_annotation")
@@ -714,6 +732,7 @@ test_that("rects not placed in drawn order are not selected", {
 })
 
 test_that("drawn by pheatmap itself, a categorical track is read from its legend", {
+  skip_extended_windows_cran_render()
   a <- ph_annotations()
   p <- ph_draw_direct(a$m, annotation_col = a$col, annotation_row = a$row)
   expect_null(attr(p, "maidr_annotations"))
@@ -745,6 +764,7 @@ test_that("drawn by pheatmap itself, a categorical track is read from its legend
 })
 
 test_that("kept annotations that do not match the colours are not trusted", {
+  skip_extended_windows_cran_render()
   a <- ph_annotations()
   p <- ph_draw(a$m, annotation_col = a$col)
   kept <- attr(p, "maidr_annotations")
@@ -760,6 +780,7 @@ test_that("kept annotations that do not match the colours are not trusted", {
 })
 
 test_that("with kmeans_k a row track is read for the cluster centres", {
+  skip_extended_windows_cran_render()
   a <- ph_annotations()
   set.seed(1)
   m <- matrix(rnorm(40), 8, 5, dimnames = list(paste0("gene", 1:8), colnames(a$m)))
@@ -778,12 +799,14 @@ test_that("with kmeans_k a row track is read for the cluster centres", {
 })
 
 test_that("the older annotation argument is read as annotation_col", {
+  skip_extended_windows_cran_render()
   a <- ph_annotations()
   p <- ph_draw(a$m, annotation = a$col, cluster_cols = FALSE)
   expect_identical(as.vector(ph_points(ph_track(p, "Dose"))), a$col$Dose)
 })
 
 test_that("save_html() writes the annotation tracks", {
+  skip_extended_windows_cran_render()
   a <- ph_annotations()
   file <- withr::local_tempfile(fileext = ".html")
   save_html(ph_draw(a$m, annotation_col = a$col, annotation_row = a$row), file = file)

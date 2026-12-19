@@ -117,6 +117,7 @@ test_that("the knitr page script and stylesheet are installed, and named apart f
 })
 
 test_that("a page carries copies of maidr.js's page guards only for a maidr.js without them", {
+  skip_extended_windows_cran_render()
   local_empty_knit_meta()
   needed <- maidr:::maidr_knitr_compat_needed
   bundled <- Filter(function(dep) dep$name == "maidr", maidr:::maidr_knitr_dependencies())[[1]]
@@ -502,6 +503,7 @@ test_that("a chart's name is never written into an attribute bookdown rewrites",
 })
 
 test_that("bookdown labels a captioned chart, and Quarto writes the caption itself", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   svg <- bar_chart_svg()
   withr::defer(knitr::opts_knit$delete(c("bookdown.internal.label", "quarto.version")))
@@ -546,6 +548,7 @@ test_that("bookdown labels a captioned chart, and Quarto writes the caption itse
 })
 
 test_that("in Quarto a chart in place of a figure is a cell output, as Quarto writes one", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   svg <- bar_chart_svg()
   withr::defer(knitr::opts_knit$delete("quarto.version"))
@@ -637,6 +640,7 @@ test_that("fig.align and the author's out.width lay the chart out", {
 })
 
 test_that("an out.width the chunk sets, in either spelling, is its chart's width", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   local_knitr_state()
   dir <- withr::local_tempdir("maidr-knit-")
@@ -676,6 +680,7 @@ inline_root_size <- function(out) {
 }
 
 test_that("a chart's pixels to the inch are those knitr shows the chunk's figure at", {
+  skip_extended_windows_cran_render()
   ppi <- maidr:::knitr_chart_ppi
   # A retina figure is shown fig.width * dpi pixels wide, and a plot hook
   # sees its dpi multiplied by fig.retina: Quarto's HTML formats and R
@@ -764,6 +769,7 @@ test_that("an svg figure is shown at the size its file gives itself", {
 })
 
 test_that("a chart is shown at the size knitr shows the chunk's figure, its canvas kept", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   svg <- bar_chart_svg()
   drawn <- inline_root_size(maidr:::knitr_inline_chart(svg, list()))
@@ -790,6 +796,7 @@ test_that("a chart is shown at the size knitr shows the chunk's figure, its canv
 })
 
 test_that("out.height sets a chart's height and keeps its shape", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   svg <- bar_chart_svg()
   height_of <- function(value) {
@@ -818,6 +825,7 @@ test_that("out.height sets a chart's height and keeps its shape", {
 })
 
 test_that("in Quarto a captioned chart is centred and a panel's cell takes a percentage width", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   svg <- bar_chart_svg()
   testthat::local_mocked_bindings(
@@ -876,6 +884,7 @@ test_that("in Quarto a captioned chart is centred and a panel's cell takes a per
 })
 
 test_that("a Quarto deck that keeps auto-stretch marks its charts to be stretched", {
+  skip_extended_windows_cran_render()
   skip_if_no_render()
   svg <- bar_chart_svg()
   testthat::local_mocked_bindings(
@@ -941,6 +950,7 @@ test_that("a chart that cannot be shown inline goes in an iframe, with one warni
 # ==============================================================================
 
 test_that("knitr's cache keeps a chunk's meta under the name maidr appends to", {
+  skip_extended_windows_cran_render()
   # maidr_knitr_chunk_hook() adds the page dependencies to it, so a cached
   # chunk brings maidr.js back.
   testthat::expect_identical(knitr:::cache_meta_name("abc"), ".abc_meta")

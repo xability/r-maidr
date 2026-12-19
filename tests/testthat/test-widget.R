@@ -15,6 +15,7 @@ test_that("maidr_widget() creates valid htmlwidget for bar plot", {
 })
 
 test_that("maidr_widget() creates valid htmlwidget for point plot", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- create_test_ggplot_point()
@@ -24,6 +25,7 @@ test_that("maidr_widget() creates valid htmlwidget for point plot", {
 })
 
 test_that("maidr_widget() creates valid htmlwidget for line plot", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- create_test_ggplot_line()
@@ -292,6 +294,7 @@ test_that("no feature in a chart frame's allow is left to 'src' alone", {
 # ==============================================================================
 
 test_that("widget uses create_maidr_html() internally", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- create_test_ggplot_bar()
@@ -316,6 +319,7 @@ test_that("widget uses create_maidr_html() internally", {
 # ==============================================================================
 
 test_that("maidr_widget() works for all plot types", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   plot_generators <- list(
@@ -355,6 +359,7 @@ test_that("widget handles NULL width and height", {
 })
 
 test_that("widget handles complex ggplot2 objects", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- create_test_ggplot_bar() +
@@ -368,6 +373,7 @@ test_that("widget handles complex ggplot2 objects", {
 })
 
 test_that("widget works with dodged bar plots", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   df <- data.frame(
@@ -521,6 +527,7 @@ bundle_head <- function() {
 }
 
 test_that("a self-contained document of CDN widgets carries the bundle once", {
+  skip_extended_windows_cran_render()
   html <- render_widget_document(use_cdn = TRUE)
 
   testthat::expect_identical(count_matches(page_copy_pattern(), html), 1L)
@@ -530,6 +537,7 @@ test_that("a self-contained document of CDN widgets carries the bundle once", {
 })
 
 test_that("a self-contained document of offline widgets carries no page copy", {
+  skip_extended_windows_cran_render()
   html <- render_widget_document(use_cdn = FALSE)
 
   # Each frame carries the bundle inline (escaped inside its `srcdoc`) and

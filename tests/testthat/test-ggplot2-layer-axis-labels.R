@@ -42,6 +42,7 @@ test_that("a one-layer plot keeps its labs() title for a stat mapping", {
 })
 
 test_that("the same mapping at the top level reads the same", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- ggplot2::ggplot(
@@ -76,6 +77,7 @@ test_that("a histogram's stat mapping agrees with the density curve over it", {
 })
 
 test_that("the two layers with the mapping at the top level read the same", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- ggplot2::ggplot(
@@ -90,6 +92,7 @@ test_that("the two layers with the mapping at the top level read the same", {
 })
 
 test_that("two layers mapping the same stat each keep the labs() title", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- ggplot2::ggplot(ggplot2::mpg, ggplot2::aes(hwy)) +
@@ -131,6 +134,7 @@ sales <- function() {
 }
 
 test_that("layers that agree on what they plot share the labs() title", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- ggplot2::ggplot(sales()) +
@@ -248,6 +252,7 @@ test_that("a layer with no axis title is named for its own mapping", {
 })
 
 test_that("decoration does not make a one-layer chart a several-layer one", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   histogram <- ggplot2::ggplot(ggplot2::mpg, ggplot2::aes(hwy)) +
@@ -286,6 +291,7 @@ test_that("decoration does not make a one-layer chart a several-layer one", {
 })
 
 test_that("a function curve over a density histogram shares its title", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- ggplot2::ggplot(ggplot2::mpg, ggplot2::aes(hwy)) +
@@ -303,6 +309,7 @@ test_that("a function curve over a density histogram shares its title", {
 })
 
 test_that("a layer mapping y itself beside one inheriting another y is named for it", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- ggplot2::ggplot(ggplot2::mpg, ggplot2::aes(displ, cty)) +
@@ -317,6 +324,7 @@ test_that("a layer mapping y itself beside one inheriting another y is named for
 })
 
 test_that("line layers read as one are named by the axis title when they differ", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   p <- ggplot2::ggplot(sales(), ggplot2::aes(month, group = 1)) +
@@ -329,6 +337,7 @@ test_that("line layers read as one are named by the axis title when they differ"
 })
 
 test_that("a title from a plot mapping no layer plots does not name the layer", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   # ggplot2 before 4.0 titled this axis "sales", after the unused plot mapping
@@ -377,6 +386,7 @@ test_that("facet and patchwork panels read as one entry are named by the axis ti
 })
 
 test_that("a point layer beside one plotting something else is named for its own", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   col_point <- ggplot2::ggplot(sales(), ggplot2::aes(month)) +
@@ -401,6 +411,7 @@ test_that("a point layer beside one plotting something else is named for its own
 })
 
 test_that("a point layer that agrees with the others keeps the labs() title", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   alone <- ggplot2::ggplot(mtcars) +
@@ -420,6 +431,7 @@ test_that("a point layer that agrees with the others keeps the labs() title", {
 })
 
 test_that("a constant in aes() names nothing, on the layer or beside it", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   strip <- ggplot2::ggplot(mtcars, ggplot2::aes(mpg)) +
@@ -447,6 +459,7 @@ test_that("a constant in aes() names nothing, on the layer or beside it", {
 })
 
 test_that("an arrow drawn from a data frame does not cost a scatter its titles", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   arrow_data <- data.frame(x0 = 4.5, y0 = 30, x1 = 5.2)
@@ -466,6 +479,7 @@ test_that("an arrow drawn from a data frame does not cost a scatter its titles",
 })
 
 test_that("a facet panel holding points beside a different layer is named by the title", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   faceted <- rbind(
@@ -486,6 +500,7 @@ test_that("a facet panel holding points beside a different layer is named by the
 })
 
 test_that("a variable dodged or nudged by hand is still that variable", {
+  skip_extended_windows_cran_render()
   testthat::skip_if_not_installed("ggplot2")
 
   raincloud <- ggplot2::ggplot(ggplot2::mpg, ggplot2::aes(class, hwy)) +

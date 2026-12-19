@@ -18,6 +18,8 @@ on:
   pull_request:
     paths:
       - .github/workflows/r-devel-check.yaml
+      - tests/testthat.R
+      - tests/testthat/**
 
 name: r-devel --as-cran
 
@@ -115,6 +117,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           if [ -z "$seconds" ]; then
             echo "::warning::Could not read the test time from the check log (${line:-no testthat line})."
-          elif [ "${{ runner.os }}" = "Windows" ] && [ "$seconds" -gt 300 ]; then
-            echo "::warning::The tests took ${seconds} s on Windows with the CRAN settings (0.5.0: 266 s). Mark the slowest files with skip_slow_file_on_cran()."
+          elif [ "${{ runner.os }}" = "Windows" ] && [ "$seconds" -gt 120 ]; then
+            echo "::error::The Windows hosted CRAN-mode tests took ${seconds} s (budget: 120 s; CRAN was materially slower than CI)."
+            exit 1
           fi
