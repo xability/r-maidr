@@ -2,13 +2,9 @@ library(testthat)
 library(maidr)
 
 results <- test_check("maidr")
-# Diagnostic only: keep test selection and failure behavior unchanged.
-if (identical(Sys.getenv("NOT_CRAN"), "false")) {
-  timings <- as.data.frame(results)
-  if (nrow(timings)) {
-    files <- sort(tapply(timings$real, timings$file, sum, na.rm = TRUE), decreasing = TRUE)
-    for (file in names(files)) {
-      cat(sprintf("MAIDR_PROFILE %.3f %s\n", files[[file]], file))
-    }
-  }
-}
+checks <- as.data.frame(results)
+target <- checks[checks$file == "test-base-r-step-layer-processor.R" &
+  checks$test == "A positionally supplied type = 's' reaches the payload as step", ]
+stopifnot(nrow(target) == 1L, !target$skipped, !target$error,
+  target$failed == 0L, target$passed == 6L)
+cat("MAIDR_POSITIONAL_STEP_FULL_SUITE: 6 assertions passed\n")
