@@ -18,6 +18,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/r-devel-check.yaml
+      - .github/scripts/check-devel-notes*.mjs
       - DESCRIPTION
       - NEWS.md
       - tests/testthat.R
@@ -45,6 +46,19 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+
+      # The post-release version in CRAN-RELEASE.md is deliberately not
+      # submittable. Manual preflight and release PRs remain strict.
+      - name: Identify a development PR
+        id: development
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          node --test .github/scripts/check-devel-notes.test.mjs
+          version=$(sed -n 's/^Version: *//p' DESCRIPTION | tr -d '\r')
+          if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.9000$ ]]; then
+            echo "version=$version" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: r-lib/actions/setup-pandoc@v2
 
@@ -80,8 +94,16 @@ jobs:
       - uses: r-lib/actions/check-r-package@v2
         with:
           args: 'c("--as-cran")'
-          error-on: '"note"'
+          # On a development PR, check the text of every NOTE below.
+          error-on: ${{ steps.development.outputs.version && '"warning"' || '"note"' }}
           upload-results: true
+
+      - name: Check every development PR note against the two expected CRAN messages
+        if: steps.development.outputs.version != ''
+        shell: bash
+        env:
+          DEVELOPMENT_VERSION: ${{ steps.development.outputs.version }}
+        run: node .github/scripts/check-devel-notes.mjs < check/maidr.Rcheck/00check.log
 
       # R version, status, every check that did not say OK with what it said,
       # and the test time. CRAN's incoming checks allow the whole check about
