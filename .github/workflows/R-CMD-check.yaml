@@ -165,6 +165,13 @@ jobs:
       - name: Press Right Arrow on every chart
         run: node .github/scripts/highlight-smoke.mjs smoke
 
+      # Widget adapters assemble their point data in the browser. Walk the
+      # whole scatter and each group to check the announced measurements.
+      - name: Read grouped scatter widgets from the keyboard
+        run: |
+          Rscript .github/scripts/widget-scatter-smoke.R widget-scatter
+          node .github/scripts/widget-scatter-smoke.mjs widget-scatter
+
       # A date axis can read a point as a number, as an ISO string in UTC,
       # or a day early west of Greenwich while the tick is drawn right: the
       # audit of 2026-12-05 found each of these in maidr's adapters (#448).

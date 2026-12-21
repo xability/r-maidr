@@ -6,6 +6,11 @@
   grouped by cylinder count and sized by horsepower retain both values.
   The plot uses the layer's own data and mappings, including within facets.
 
+* `maidr_htmlwidget()` adds distance and group instruments to scatter
+  plots in plotly, ggplotly, highcharter and echarts4r. Use `z = ~hp`
+  and `group = ~cyl` to name source columns. Page Up and Page Down
+  switch between all points and individual groups.
+
 # maidr 0.6.1
 
 * Shorten the Windows CRAN test run while preserving the full suite in CI.
