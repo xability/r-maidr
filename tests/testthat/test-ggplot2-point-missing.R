@@ -93,6 +93,9 @@ test_that("a mapped aesthetic still lines up with the samples that survive", {
     ggplot2::geom_point()
   layers <- maidr:::Ggplot2PlotOrchestrator$new(plot)$generate_maidr_data()$subplots[[1]][[1]]$layers
 
+  testthat::expect_identical(layers[[1]]$name, "All")
+  testthat::expect_length(layers[[1]]$data, drawn_count(plot))
+  layers <- layers[-1]
   testthat::expect_equal(sum(lengths(lapply(layers, `[[`, "data"))), drawn_count(plot))
 
   # Row 2 (g = "b") is the dropped one, so the survivors carry a, a, b in x

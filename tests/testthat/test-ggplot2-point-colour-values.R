@@ -21,7 +21,7 @@ panel_layers <- function(plot) {
 
 #' The `z` of every point, NA where a point has none
 point_z <- function(layer) {
-  vapply(layer$data, function(point) if (is.null(point$z)) NA_real_ else point$z, numeric(1))
+  vapply(layer$data, function(point) if (is.null(point[["z"]])) NA_real_ else point[["z"]], numeric(1))
 }
 
 test_that("points coloured by a number carry it as z, under the legend's title", {
