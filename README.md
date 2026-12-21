@@ -412,27 +412,71 @@ graphics with a one-time advisory.
 
 ### Exploring grouped scatter plots
 
-With `ggplot2::geom_point()`, a point can carry both a category and a
-measurement. For example, the plot below groups cars by cylinder count and
-uses the original horsepower value for each point's third dimension.
+In ggplot2, Base R and lattice, a point can carry both a category and a
+measurement. The examples below use instrument sounds for cylinder count
+and distance for horsepower. Heavier cars sound farther to the right.
+Higher mileage raises the pitch. More horsepower sounds farther away.
+
+Start on **All**. Press **Page Up** to hear one group at a time and
+**Page Down** to return. For points at the same position, press **Enter**
+and use Left and Right to inspect them. Press **Escape** to rejoin the
+group. To separate the notes of a chord, press **S**, then **Space**.
+The data table and individual point readings retain the actual values.
+
+#### Grouped scatter plots in Base R
+
+Use `maidr_scatter()` around one `plot()` or `points()` call when you
+know the original measurement. It is passed separately from the sizes
+you choose for drawing.
 
 ```r
+library(maidr)
+colours <- c("4" = "steelblue", "6" = "coral", "8" = "forestgreen")
+maidr_scatter(
+  plot(mtcars$wt, mtcars$mpg, pch = 19, col = colours[as.character(mtcars$cyl)],
+       cex = sqrt(mtcars$hp / 100)),
+  z = mtcars$hp, z_label = "Horsepower"
+)
+legend("topright", legend = names(colours), col = colours, pch = 19,
+       title = "Cylinders")
+save_html(file = "cars-base.html")
+```
+
+Base R can also read groups directly from a legend that uniquely identifies
+the point colours, fills or symbols. Without a legend, use a named palette,
+a factor, or pass `group = factor(mtcars$cyl), group_label = "Cylinders"`
+to `maidr_scatter()`. A character or factor `z` by itself supplies categories.
+
+#### Grouped scatter plots in lattice (experimental)
+
+```r
+library(maidr)
+cars <- lattice::xyplot(
+  mpg ~ wt, data = mtcars, groups = factor(cyl),
+  auto.key = list(title = "Cylinders", columns = 3)
+)
+cars <- maidr_scatter(cars, z = mtcars$hp, z_label = "Horsepower")
+save_html(cars, file = "cars-lattice.html")
+```
+
+Native `groups` and key labels work without the helper. For an
+`xyplot()` with panels or a subset, set `subscripts = TRUE` when adding
+measurements so source rows can be identified. Supply the original vectors,
+including missing values, before subsetting.
+
+Without an explicit measurement, Base R and lattice use varying point size
+or, if size is constant, varying opacity. The reading then reports the
+graphical value. A constant style gives no distance cue.
+
+#### Grouped scatter plots in ggplot2
+
+```r
+library(maidr)
+library(ggplot2)
 ggplot(mtcars, aes(wt, mpg, colour = factor(cyl), size = hp)) +
   geom_point() +
   labs(colour = "Cylinders", size = "Horsepower")
 ```
-
-Start on **All** to explore the whole distribution. Use **Page Up** and
-**Page Down** to compare it with each group in legend order. Points with
-a missing category remain in All. The exported data keeps a single layer
-for each facet panel, for charts with missing categories and for charts
-with more than 256 categories. Each known category travels with its point.
-
-The bundled maidr.js 5.1.0 reads the explicit All and group layers.
-Using instrument sounds to distinguish categories and automatically
-generating group views from a single layer require a maidr.js version that
-supports `zGroup`. Facets share the full legend order so the same category
-keeps its sound across panels.
 
 When several aesthetics are mapped, maidr reads the first continuous
 measurement in the order `colour`, `fill`, `size`, `alpha`. It independently
@@ -440,6 +484,11 @@ takes the first discrete category in the order `colour`, `fill`, `shape`,
 `size`, `alpha`, then an explicit `group`. Fixed styles and identity scales
 are skipped. The measurement comes from the mapped variable before visual
 scaling. A missing measurement stays missing.
+
+Across all three systems the bundled maidr.js 5.2.0 keeps the same
+instrument when you isolate a group. For more than 256 categories the
+whole cloud remains available without generating hundreds of views.
+In faceted charts the legend order is shared across panels.
 
 ### Advanced Plot Types
 | Plot Type | ggplot2 | Base R |
@@ -560,8 +609,9 @@ by panel and group by group, is new.
 | `lollipop` | `xyplot(type = "h")`, and `type = "h"` on `stripplot()`, `dotplot()`, `qqmath()` and `qq()` |
 
 A conditioned chart (`y ~ x | g`) is read one panel at a time, each panel a
-subplot, laid out as lattice lays them out; `groups` gives one point layer per
-group, or one series per group on a line or curve -- one layer per group when
+subplot, laid out as lattice lays them out. A grouped `xyplot()` opens on
+all the points before the individual groups. A line or curve has one series
+per group, or one layer per group when
 the groups' curves share no x value, since Up and Down only move between
 series that meet at the x being read. A chart laid out over
 several pages is read from its first page, with a warning. What the reading

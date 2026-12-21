@@ -163,8 +163,9 @@ LatticeAdapter <- R6::R6Class(
     #' @description Group one panel's grobs into the layers it is read as
     #'
     #' Each layer is a list with the maidr `type` it is emitted as, the
-    #' `role` of its grobs and the `grobs` themselves. A mark-per-observation
-    #' type -- points, dots, spikes -- is one layer per group, named after it;
+    #' `role` of its grobs and the `grobs` themselves. An `xyplot()` scatter
+    #' keeps all point grobs together so every group shares the same scales.
+    #' Other points, dots and spikes are one layer per group, named after it;
     #' a curve type is one layer per kind of curve, holding a series per
     #' group; bars, bins, boxes and cells are one layer for the panel.
     #'
@@ -176,6 +177,7 @@ LatticeAdapter <- R6::R6Class(
     detect_panel_layers = function(entries, plot_object, args) {
       layers <- list()
       keys <- character(0)
+      cloud <- lattice_scatter_panel(plot_object)
 
       add <- function(key, type, role, entry) {
         at <- match(key, keys)
@@ -193,7 +195,10 @@ LatticeAdapter <- R6::R6Class(
         role <- entry$role
         group_key <- if (is.na(entry$group)) "" else entry$group
         switch(role,
-          points = add(paste("points", entry$what, group_key), "point", role, entry),
+          points = add(
+            if (cloud) "points" else paste("points", entry$what, group_key),
+            "point", role, entry
+          ),
           dots = add(
             paste("dots", entry$what, group_key),
             if (self$is_one_dot_per_level(args, entry$group)) "dot" else "point",

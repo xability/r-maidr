@@ -104,8 +104,9 @@ an overlay waiting for a chart rather than a chart.
   Group one panel's grobs into the layers it is read as
 
 Each layer is a list with the maidr \code{type} it is emitted as, the
-\code{role} of its grobs and the \code{grobs} themselves. A mark-per-observation
-type -- points, dots, spikes -- is one layer per group, named after it;
+\code{role} of its grobs and the \code{grobs} themselves. An \code{xyplot()} scatter
+keeps all point grobs together so every group shares the same scales.
+Other points, dots and spikes are one layer per group, named after it;
 a curve type is one layer per kind of curve, holding a series per
 group; bars, bins, boxes and cells are one layer for the panel.
   \subsection{Usage}{

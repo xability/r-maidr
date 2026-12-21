@@ -527,8 +527,13 @@ test_that("each panel reads the groups it drew, with the marks of that panel and
     panel <- pn_panel_of(cell)
     strip <- pn_strip_text(r$doc, panel[["column"]], panel[["row"]])
     border <- pn_rect(r$doc, cell$selector)
-    for (layer in cell$layers) {
+    all_points <- cell$layers[[1]]
+    testthat::expect_identical(all_points$name, "All")
+    testthat::expect_identical(unlist(all_points$scatterGroups$levels), c("3", "4", "5"))
+    testthat::expect_length(all_points$data, sum(d$am == strip))
+    for (layer in cell$layers[-1]) {
       testthat::expect_identical(layer$title, strip)
+      testthat::expect_identical(layer$scatterGroups, all_points$scatterGroups)
       rows <- d$am == strip & d$gear == as.numeric(layer$name)
       testthat::expect_equal(
         unname(pn_matrix(layer$data)),
@@ -543,8 +548,8 @@ test_that("each panel reads the groups it drew, with the marks of that panel and
     }
     names[[strip]] <- vapply(cell$layers, `[[`, "", "name")
   }
-  testthat::expect_identical(names[["auto"]], c("3", "4"))
-  testthat::expect_identical(names[["manual"]], c("4", "5"))
+  testthat::expect_identical(names[["auto"]], c("All", "3", "4"))
+  testthat::expect_identical(names[["manual"]], c("All", "4", "5"))
 })
 
 # ------------------------------------------------------------------------------

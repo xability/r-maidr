@@ -57,6 +57,11 @@ lattice_rendered_layers <- function(rendered) {
 lattice_selector_xpath <- function(selector) {
   parts <- trimws(strsplit(selector, ", ", fixed = TRUE)[[1]])
   paths <- vapply(parts, function(part) {
+    # The All layer clones marks for highlighting. A group's selector
+    # must still match only the original marks once those clones exist.
+    suffix <- ":not([data-maidr-owned])"
+    original <- endsWith(part, suffix)
+    if (original) part <- substr(part, 1L, nchar(part) - nchar(suffix))
     match <- regmatches(
       part,
       regexec("^(g)?#((?:[^ \\\\]|\\\\.)+)(?: > ([a-z]+))?$", part, perl = TRUE)
@@ -67,11 +72,12 @@ lattice_selector_xpath <- function(selector) {
     id <- gsub("\\\\(.)", "\\1", match[3])
     element <- if (nzchar(match[2])) "*[local-name()='g']" else "*"
     base <- sprintf("//%s[@id='%s']", element, id)
-    if (nzchar(match[4])) {
+    path <- if (nzchar(match[4])) {
       sprintf("%s/*[local-name()='%s']", base, match[4])
     } else {
       base
     }
+    if (original) paste0(path, "[not(@data-maidr-owned)]") else path
   }, character(1))
   paste(paths, collapse = " | ")
 }

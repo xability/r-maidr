@@ -690,12 +690,15 @@ recorded_main_title <- function(args) {
 #'   with, or NULL when every argument is a plain value.
 #' @param formula The formula the call carries, as [recorded_formula()]
 #'   resolves it; passed in when the recorder has already resolved it.
+#' @param keep_missing Retain rows with missing coordinates, as the formula
+#'   methods of `plot()` and `points()` do before drawing their marks.
 #' @return The model frame, or NULL when the call carries no formula or the
 #'   frame cannot be built -- in which case the reader falls back to
 #'   resolving it itself, exactly as before.
 #' @keywords internal
 recorded_formula_frame <- function(args, call_env = NULL,
-                                   formula = recorded_formula(args, call_env)) {
+                                   formula = recorded_formula(args, call_env),
+                                   keep_missing = FALSE) {
   # Nearly every recorded call carries no formula at all, and this runs on
   # all of them. The `tryCatch` below would cover the case on its own --
   # measured, `stats::model.frame(NULL)` stops with "argument is not a valid
@@ -748,13 +751,28 @@ recorded_formula_frame <- function(args, call_env = NULL,
   # bare name it would look that name up in the data and then in the
   # formula's environment -- where `subset` is `base::subset`.
   frame_args <- list(formula, data = data)
+  # plot.formula() and points.formula() pass na.action = NULL to the
+  # model frame. Missing rows still occupy a position in the point grob
+  # and in each recycled style vector, even though the SVG omits the mark.
+  if (keep_missing) {
+    frame_args["na.action"] <- list(NULL)
+  }
   if (!is.null(subset)) {
     frame_args$subset <- subset
   }
-  tryCatch(
+  frame <- tryCatch(
     do.call(stats::model.frame, frame_args),
     error = function(e) NULL
   )
+  # Save the source indices while the original data and evaluated subset
+  # are available. Re-evaluating either in maidr_scatter() could change
+  # the rows, and model.frame() renames repeated row names.
+  if (keep_missing && !is.null(frame) && is.data.frame(data) && !is.null(subset)) {
+    at <- seq_len(nrow(data))
+    if (is.character(subset)) names(at) <- row.names(data)
+    attr(frame, "maidr_rows") <- list(count = nrow(data), at = unname(at[subset]))
+  }
+  frame
 }
 
 #' The `height` a recorded `barplot()` call draws

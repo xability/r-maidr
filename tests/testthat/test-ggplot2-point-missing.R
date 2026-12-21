@@ -116,7 +116,9 @@ test_that("a mapped aesthetic still lines up with the samples that survive", {
   # third.
   drawn_at <- lapply(layers, function(layer) {
     ids <- trimws(strsplit(layer$selectors[[1]], ",", fixed = TRUE)[[1]])
-    sub("^.*\\.", "", ids)
+    guard <- ":not([data-maidr-owned])"
+    testthat::expect_true(all(endsWith(ids, guard)))
+    sub("^.*\\.", "", sub(guard, "", ids, fixed = TRUE))
   })
   testthat::expect_equal(drawn_at, list(c("1", "2"), "3"))
 })

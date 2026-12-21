@@ -6,7 +6,8 @@
 \description{
 Reads the points an \code{xyplot()}, \code{stripplot()}, \code{qqmath()} or \code{qq()} panel
 draws, and a \code{dotplot()} panel that has several values on a level, as a
-\code{point} layer: one layer per group, named after it.
+\code{point} layer. A grouped \code{xyplot()} starts with all its points, then
+offers each group separately when there are two to 256 groups.
 
 The values are the drawn coordinates, which lattice draws in data units
 (\code{default.units = "native"}), so a \code{qqmath()} layer reads the quantiles

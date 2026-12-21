@@ -185,6 +185,13 @@ log_plot_call_to_device <- function(
     args <- calls_as_expressions(args)
   }
   formula <- recorded_formula(args, call_env)
+  point_formula <- inherits(formula, "formula") && function_name %in% c("plot", "points")
+  if (point_formula && !"data" %in% names(args)) {
+    # Deferred expressions bypass the wrapper's argument matching. Name
+    # the data in plot(y ~ x, d, subset = ...) without evaluating the dots.
+    method <- utils::getS3method(function_name, "formula", envir = asNamespace("graphics"))
+    args <- match_recorded_args(function_name, method, args)
+  }
   if (identical(function_name, "chartSeries")) {
     args <- record_chartseries_name(args, call_expr)
   }
@@ -204,7 +211,7 @@ log_plot_call_to_device <- function(
     # resolved it later would read whatever the names are bound to *then* --
     # see `recorded_formula_frame()` for the measurement (#254).
     formula = formula,
-    formula_frame = recorded_formula_frame(args, call_env, formula),
+    formula_frame = recorded_formula_frame(args, call_env, formula, keep_missing = point_formula),
     # Whether R titled a high-level plot, which `par(ann = FALSE)` turns off
     # as the call's own `ann = FALSE` does (`drawn_default_titles()`). Read
     # now: by the time the chart is read, par() holds whatever came later.
