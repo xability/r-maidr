@@ -3,7 +3,9 @@
 #' @description
 #' Reads the points an `xyplot()`, `stripplot()`, `qqmath()` or `qq()` panel
 #' draws, and a `dotplot()` panel that has several values on a level, as a
-#' `point` layer: one layer per group, named after it.
+#' `point` layer: one layer per group, named after it. Where a panel of an
+#' `xyplot()` holds nothing but its groups' points, the orchestrator puts a
+#' layer of all of them first ([lattice_group_point_layers()]).
 #'
 #' The values are the drawn coordinates, which lattice draws in data units
 #' (`default.units = "native"`), so a `qqmath()` layer reads the quantiles

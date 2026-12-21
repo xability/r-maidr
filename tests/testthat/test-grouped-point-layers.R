@@ -1,4 +1,5 @@
-# Points drawn in a colour per group are read as one layer per group
+# Points drawn in a colour per group are read as all the points, then one
+# layer per group
 #
 # `ggplot(d, aes(x, y, colour = group)) + geom_point()` and Base R's
 # `plot(x, y, col = colours[group])` with a `legend()` naming the colours draw
@@ -7,7 +8,10 @@
 # a point was in, and PageUp said "No additional layer". A grouped lattice
 # `xyplot()` was already read as one layer per group, named after it; these
 # are now read that way too, each layer named as the legend names its group,
-# and highlighted through its own points.
+# and highlighted through its own points. All three now open on a layer of
+# every point, "All", each point carrying its group as `zGroup`, and every
+# layer carries the legend as `scatterGroups` with `views = FALSE`, so
+# maidr.js gives each group its own sound and makes no views of its own.
 
 skip_slow_file_on_cran()
 skip_if_not_installed("xml2")
@@ -140,7 +144,21 @@ base_r_grouped <- function(draw) {
   grouped_render(paste(readLines(file, warn = FALSE), collapse = "\n"))
 }
 
-test_that("a Base R scatter coloured by group is one layer per legend entry", {
+# The groups' layers follow All, and every layer carries the one legend.
+expect_shared_legend <- function(layers, levels, label = NULL) {
+  for (layer in layers) {
+    expect_equal(layer$type, "point")
+    expect_equal(unlist(layer$scatterGroups$levels), levels)
+    expect_false(layer$scatterGroups$views)
+    expect_identical(layer$scatterGroups$label, label)
+  }
+  for (k in seq_along(levels)) {
+    groups <- vapply(layers[[k + 1L]]$data, function(p) p$zGroup, "")
+    expect_equal(unique(groups), levels[k])
+  }
+}
+
+test_that("a Base R scatter coloured by group is All, then its legend entries", {
   skip_if_no_render()
   colours <- c("4" = "steelblue", "6" = "coral", "8" = "forestgreen")
   rendered <- base_r_grouped(function() {
@@ -148,10 +166,38 @@ test_that("a Base R scatter coloured by group is one layer per legend entry", {
     legend("topright", legend = c("4 cyl", "6 cyl", "8 cyl"), col = colours, pch = 19)
   })
 
-  expect_equal(layer_names(rendered$layers), c("4 cyl", "6 cyl", "8 cyl"))
+  levels <- c("4 cyl", "6 cyl", "8 cyl")
+  expect_equal(layer_names(rendered$layers), c("All", levels))
+  expect_shared_legend(rendered$layers, levels)
+
+  all_points <- rendered$layers[[1]]
+  expect_equal(vapply(all_points$data, function(p) p$x, 0), mtcars$wt)
+  expect_equal(vapply(all_points$data, function(p) p$y, 0), mtcars$mpg)
+  expect_equal(
+    vapply(all_points$data, function(p) p$zGroup, ""),
+    paste(mtcars$cyl, "cyl")
+  )
+  expect_null(all_points$data[[1]]$color)
+  expect_null(all_points$axes$z)
+  # Its selector is the whole grob's: every mark, in the rows' order.
+  marks <- xml2::xml_find_all(
+    rendered$doc,
+    sprintf(
+      "//*[@id='%s']/*[local-name()='use']",
+      gsub("\\", "", sub("^g#(.*) > use$", "\\1", all_points$selectors), fixed = TRUE)
+    )
+  )
+  expect_length(marks, nrow(mtcars))
+  expect_equal(
+    xml2::xml_attr(marks, "stroke")[c(1, 3, 5)],
+    sprintf("rgb(%s)", apply(grDevices::col2rgb(colours[c(2, 1, 3)]), 2, paste, collapse = ","))
+  )
+
+  rendered$layers <- rendered$layers[-1]
   for (k in seq_along(rendered$layers)) {
     rows <- mtcars[mtcars$cyl == c(4, 6, 8)[k], ]
     expect_equal(vapply(rendered$layers[[k]]$data, function(p) p$y, 0), rows$mpg)
+    expect_null(rendered$layers[[k]]$data[[1]]$color)
   }
   expect_layer_marks(rendered)
 })
@@ -163,7 +209,59 @@ test_that("a legend's title names the groups with their entries", {
     legend("topleft", legend = c("a", "b"), col = c("red", "blue"), pch = 1, title = "Batch")
   })
 
-  expect_equal(layer_names(rendered$layers), c("Batch a", "Batch b"))
+  expect_equal(layer_names(rendered$layers), c("All", "Batch a", "Batch b"))
+  expect_shared_legend(rendered$layers, c("a", "b"), "Batch")
+})
+
+test_that("only the legend entries with points are groups, in the legend's order", {
+  skip_if_no_render()
+  rendered <- base_r_grouped(function() {
+    plot(1:6, c(3, 1, 4, 1, 5, 9), col = rep(c("blue", "red"), 3))
+    legend(
+      "topleft", legend = c("a", "unused", "b"),
+      col = c("red", "darkgreen", "blue"), pch = 1
+    )
+  })
+
+  expect_equal(layer_names(rendered$layers), c("All", "a", "b"))
+  expect_shared_legend(rendered$layers, c("a", "b"))
+  expect_equal(
+    vapply(rendered$layers[[1]]$data, function(p) p$zGroup, ""),
+    rep(c("b", "a"), 3)
+  )
+})
+
+test_that("two legend entries of one text are one group", {
+  skip_if_no_render()
+  rendered <- base_r_grouped(function() {
+    plot(1:6, c(3, 1, 4, 1, 5, 9), col = rep(c("red", "blue", "darkgreen"), 2))
+    legend(
+      "topleft", legend = c("a", "b", "a"),
+      col = c("red", "blue", "darkgreen"), pch = 1
+    )
+  })
+
+  expect_equal(layer_names(rendered$layers), c("All", "a", "b"))
+  expect_length(rendered$layers[[2]]$data, 4)
+  expect_length(rendered$layers[[3]]$data, 2)
+})
+
+test_that("a legend with one entry, or one with no text, names no groups", {
+  skip_if_no_render()
+  one <- base_r_grouped(function() {
+    plot(1:6, c(3, 1, 4, 1, 5, 9), col = "red")
+    legend("topleft", legend = "a", col = "red", pch = 1)
+  })
+  expect_length(one$layers, 1)
+  expect_null(one$layers[[1]]$scatterGroups)
+  expect_null(one$layers[[1]]$data[[1]]$zGroup)
+
+  blank <- base_r_grouped(function() {
+    plot(1:6, c(3, 1, 4, 1, 5, 9), col = rep(c("red", "blue"), 3))
+    legend("topleft", legend = c("a", ""), col = c("red", "blue"), pch = 1)
+  })
+  expect_length(blank$layers, 1)
+  expect_null(blank$layers[[1]]$scatterGroups)
 })
 
 test_that("Base R points of colours no legend names are read as one layer", {
@@ -174,6 +272,8 @@ test_that("Base R points of colours no legend names are read as one layer", {
 
   expect_length(rendered$layers, 1)
   expect_length(rendered$layers[[1]]$data, 6)
+  expect_null(rendered$layers[[1]]$scatterGroups)
+  expect_null(rendered$layers[[1]]$data[[1]]$zGroup)
 })
 
 test_that("points of a colour the legend does not name are read as one layer", {
@@ -198,7 +298,11 @@ test_that("a lattice key's title names the groups with their levels", {
   )
   layers <- lattice_rendered_layers(render_lattice(plot))
 
-  expect_equal(layer_names(layers), c("Cylinders 4", "Cylinders 6", "Cylinders 8"))
+  expect_equal(
+    layer_names(layers),
+    c("All", "Cylinders 4", "Cylinders 6", "Cylinders 8")
+  )
+  expect_shared_legend(layers, c("4", "6", "8"), "Cylinders")
 })
 
 test_that("each group of a strip chart is a layer named after it", {

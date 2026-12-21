@@ -51,6 +51,9 @@ p
 
 ### Base R
 
+The `legend()` names each colour's group, so maidr reads every point as
+**All** first and then one layer per legend entry.
+
 ```{r}
 colors <- c("4" = "steelblue", "6" = "coral", "8" = "forestgreen")
 plot(mtcars$wt, mtcars$mpg,
