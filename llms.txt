@@ -441,6 +441,41 @@ Base R path,
 whenever the input `xts` carries a `Volume` column — fall back to native
 (non-accessible) graphics with a one-time advisory.
 
+### Exploring grouped scatter plots
+
+With
+[`ggplot2::geom_point()`](https://ggplot2.tidyverse.org/reference/geom_point.html),
+a point can carry both a category and a measurement. For example, the
+plot below groups cars by cylinder count and uses the original
+horsepower value for each point’s third dimension.
+
+``` r
+
+ggplot(mtcars, aes(wt, mpg, colour = factor(cyl), size = hp)) +
+  geom_point() +
+  labs(colour = "Cylinders", size = "Horsepower")
+```
+
+Start on **All** to explore the whole distribution. Use **Page Up** and
+**Page Down** to compare it with each group in legend order. Points with
+a missing category remain in All. The exported data keeps a single layer
+for each facet panel, for charts with missing categories and for charts
+with more than 256 categories. Each known category travels with its
+point.
+
+The bundled maidr.js 5.1.0 reads the explicit All and group layers.
+Using instrument sounds to distinguish categories and automatically
+generating group views from a single layer require a maidr.js version
+that supports `zGroup`. Facets share the full legend order so the same
+category keeps its sound across panels.
+
+When several aesthetics are mapped, maidr reads the first continuous
+measurement in the order `colour`, `fill`, `size`, `alpha`. It
+independently takes the first discrete category in the order `colour`,
+`fill`, `shape`, `size`, `alpha`, then an explicit `group`. Fixed styles
+and identity scales are skipped. The measurement comes from the mapped
+variable before visual scaling. A missing measurement stays missing.
+
 ### Advanced Plot Types
 
 | Plot Type | ggplot2 | Base R |

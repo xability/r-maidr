@@ -9,7 +9,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/xability/r-maidr/blob/v0.6.1/inst/CITATION)
+[`inst/CITATION`](https://github.com/xability/r-maidr/blob/main/inst/CITATION)
 
 Seo J, Xia Y, Lee B, Mccurry S, Yam Y (2024). “MAIDR: Making Statistical
 Visualizations Accessible with Multimodal Data Representation.” In
@@ -45,12 +45,13 @@ ISBN 978-3-03868-257-8.
     }
 
 Seo J, Kalaiselvan N (2026). *maidr: Multimodal Access and Interactive
-Data Representation*. R package version 0.6.1, <https://r.maidr.ai/>.
+Data Representation*. R package version 0.6.1.9000,
+<https://r.maidr.ai/>.
 
     @Manual{,
       title = {maidr: Multimodal Access and Interactive Data Representation},
       author = {JooYoung Seo and Niranjan Kalaiselvan},
       year = {2026},
-      note = {R package version 0.6.1},
+      note = {R package version 0.6.1.9000},
       url = {https://r.maidr.ai/},
     }
