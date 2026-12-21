@@ -396,7 +396,7 @@ and use Left and Right to inspect them. Press **Escape** to rejoin the
 group. To separate the notes of a chord, press **S**, then **Space**.
 The data table and individual point readings retain the actual values.
 
-#### Base R
+#### Grouped scatter plots in Base R
 
 Use `maidr_scatter()` around one `plot()` or `points()` call when you
 know the original measurement. It is passed separately from the sizes
@@ -420,9 +420,10 @@ the point colours, fills or symbols. Without a legend, use a named palette,
 a factor, or pass `group = factor(mtcars$cyl), group_label = "Cylinders"`
 to `maidr_scatter()`. A character or factor `z` by itself supplies categories.
 
-#### lattice (experimental)
+#### Grouped scatter plots in lattice (experimental)
 
 ```r
+library(maidr)
 cars <- lattice::xyplot(
   mpg ~ wt, data = mtcars, groups = factor(cyl),
   auto.key = list(title = "Cylinders", columns = 3)
@@ -440,9 +441,11 @@ Without an explicit measurement, Base R and lattice use varying point size
 or, if size is constant, varying opacity. The reading then reports the
 graphical value. A constant style gives no distance cue.
 
-#### ggplot2
+#### Grouped scatter plots in ggplot2
 
 ```r
+library(maidr)
+library(ggplot2)
 ggplot(mtcars, aes(wt, mpg, colour = factor(cyl), size = hp)) +
   geom_point() +
   labs(colour = "Cylinders", size = "Horsepower")
