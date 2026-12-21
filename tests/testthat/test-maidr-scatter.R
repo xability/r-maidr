@@ -130,7 +130,13 @@ test_that("bad mappings do not get recycled or attached to the previous chart", 
 
 test_that("lattice declarations require known source rows", {
   skip_if_no_lattice()
-  p <- lattice::xyplot(mpg ~ wt | cyl, mtcars)
+  # The default for conditioned plots varies across lattice releases.
+  # Check the actual packet data, including a plot missing just one map.
+  p <- lattice::xyplot(mpg ~ wt | cyl, mtcars, subscripts = TRUE)
+  expect_s3_class(maidr_scatter(p, z = mtcars$hp), "trellis")
+  p$panel.args[[1L]]$subscripts <- NULL
+  expect_error(maidr_scatter(p, z = mtcars$hp), "subscripts")
+  p <- lattice::xyplot(mpg ~ wt, mtcars, subset = cyl == 4, subscripts = FALSE)
   expect_error(maidr_scatter(p, z = mtcars$hp), "subscripts")
   p <- lattice::xyplot(mpg ~ wt, mtcars, groups = factor(cyl))
   expect_error(maidr_scatter(p, group = mtcars$gear), "groups already")
