@@ -622,6 +622,7 @@ BaseRPlotOrchestrator <- R6::R6Class(
       plot_axes <- vector("list", length(private$.plot_groups))
 
       layer_results <- vector("list", length(private$.layers))
+      point_selectors <- character()
       for (i in seq_along(private$.layers)) {
         processor <- private$.layer_processors[[i]]
 
@@ -672,6 +673,9 @@ BaseRPlotOrchestrator <- R6::R6Class(
         }
 
         layer_grob <- self$get_grob_for_layer(i)
+        if (identical(layer_info$type, "point")) {
+          layer_info$earlier_points <- point_selectors
+        }
 
         # Pass grob to processor (similar to ggplot2 passing gt)
         # For Base R, we don't have a built plot object like ggplot2
@@ -682,6 +686,10 @@ BaseRPlotOrchestrator <- R6::R6Class(
           layer_info = layer_info,
           gt = layer_grob
         )
+        if (identical(layer_info$type, "point")) {
+          cloud <- if (isTRUE(result$multi_layer)) result$layers[[1L]] else result
+          point_selectors <- c(point_selectors, unlist(cloud$selectors))
+        }
         # Titles the author wrote after the plot, with title() or mtext(), on
         # the layer, or on each layer a result of several holds. A chart
         # drawn onto a plot with `add = TRUE` is read under that plot's axis
@@ -918,6 +926,13 @@ BaseRPlotOrchestrator <- R6::R6Class(
             next
           }
 
+          # A panel consumes one result per call. Keep its complete
+          # cloud and let the reader build views inside that panel.
+          if (isTRUE(result$multi_layer) &&
+              length(result$layers) && !is.null(result$layers[[1]]$scatterGroups)) {
+            result <- result$layers[[1]]
+            result$scatterGroups$views <- NULL
+          }
           layer_type <- result$type
           if (is.null(layer_type) || length(layer_type) == 0) {
             layer_type <- private$.adapter$detect_layer_type(layer_info$plot_call)
@@ -1471,6 +1486,17 @@ BaseRPlotOrchestrator <- R6::R6Class(
           return(FALSE)
         }
         if (isTRUE(layer$source == "HIGH")) {
+          # plot(type = "n") supplies only the frame. When points() drew
+          # the data, leave that call to its own processor. A bare frame
+          # or unsupported shapes still follow the usual fallback.
+          if (identical(layer$function_name, "plot") &&
+              identical(layer$args[["type"]], "n") &&
+              any(vapply(layer$group$low_calls, function(call) {
+                identical(call$function_name, "points") &&
+                  isTRUE((call$args[["type"]] %||% "p") %in% c("p", "b", "o"))
+              }, logical(1)))) {
+            return(FALSE)
+          }
           return(TRUE)
         }
         if (isTRUE(layer$function_name %in% decoration_functions)) {

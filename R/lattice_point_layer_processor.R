@@ -1,11 +1,147 @@
+# A quantile panel and a time series can also use point grobs, but do
+# not have the scatter's one observation per input row.
+lattice_scatter_panel <- function(plot) {
+  identical(lattice_high_level_name(plot), "xyplot") &&
+    identical(lattice_panel_name(plot[["panel"]]), "panel.xyplot") &&
+    !lattice_is_time_series(plot)
+}
+
+# Both a missing coordinate and an NA plotting symbol leave a hole in
+# the sequence of SVG marks. Recycle symbols before dropping either kind.
+lattice_drawn_points <- function(grob) {
+  drawn <- is.finite(as.numeric(grob$x)) & is.finite(as.numeric(grob$y))
+  if (anyNA(grob$pch)) {
+    drawn <- drawn & !is.na(rep_len(grob$pch, length(drawn)))
+  }
+  drawn
+}
+
+# grid recycles sizes and opacity within each grob. panel.superpose() may
+# give a group just one value even if several were supplied to xyplot().
+# Use the actual mark, keeping a missing coordinate's slot in the cycle.
+lattice_scatter_part <- function(processor, plot, ctx, gt, entry) {
+  grob <- processor$grob(gt, entry)
+  if (!inherits(grob, "points")) {
+    return(NULL)
+  }
+  drawn <- lattice_drawn_points(grob)
+  style <- function(field) {
+    values <- grob$gp[[field]]
+    if (!is.numeric(values)) {
+      values <- NA_real_
+    }
+    rep_len(values, length(drawn))[drawn]
+  }
+  rows <- NULL
+  if (!is.null(attr(plot, "maidr_scatter"))) {
+    # panel.xyplot passes the original row numbers to the grob. When
+    # available these save a search through all rows for every group.
+    rows <- grob$gp[["subscripts"]]
+    if (is.null(rows)) {
+      rows <- ctx$args[["subscripts"]][lattice_group_rows(ctx$args, entry$group)]
+    }
+    if (length(rows) != length(drawn)) {
+      return(NULL)
+    }
+    rows <- rows[drawn]
+  }
+  list(
+    data = processor$extract_data(plot, ctx, grob, entry),
+    selector = lattice_grob_selector(entry$name, "use"),
+    group = entry$group, rows = rows, size = style("cex"), alpha = style("alpha")
+  )
+}
+
+# The SVG lists marks in drawing order, group by group. Join observations
+# and selector strings in that same order, never by matching x/y, since
+# two observations at the same location can have different depth.
+lattice_scatter_cloud <- function(processor, plot, layout, ctx, gt, entries) {
+  parts <- lapply(entries, function(entry) {
+    lattice_scatter_part(processor, plot, ctx, gt, entry)
+  })
+  if (any(vapply(parts, is.null, logical(1)))) {
+    return(NULL)
+  }
+  parts <- Filter(function(part) length(part$data) > 0L, parts)
+  collect <- function(field) {
+    unlist(lapply(parts, `[[`, field), recursive = FALSE, use.names = FALSE)
+  }
+  result <- list(
+    type = "point", title = ctx$title,
+    axes = processor$point_axes(plot, layout, ctx),
+    data = collect("data"),
+    selectors = paste(collect("selector"), collapse = ", ")
+  )
+  if (!length(parts)) {
+    return(result)
+  }
+
+  mapping <- attr(plot, "maidr_scatter")
+  rows <- collect("rows")
+  z <- mapping$z[rows]
+  z_label <- mapping$z_label
+  if (is.null(mapping$z)) {
+    for (channel in c("size", "alpha")) {
+      values <- collect(channel)
+      if (length(unique(values[is.finite(values)])) > 1L) {
+        z <- values
+        z_label <- if (channel == "size") "Point size" else "Opacity"
+        break
+      }
+    }
+  }
+
+  numbers <- collect("group")
+  if (all(is.na(numbers))) {
+    return(scatter_channels(
+      result, z, z_label, mapping$group[rows], mapping$group_label,
+      levels(mapping$group)
+    ))
+  }
+
+  # Keep the full key even in a panel that has only one of the groups.
+  # Otherwise the same group can get a different instrument in each panel.
+  labels <- trimws(ctx$group_levels)
+  keys <- lattice_group_levels(plot)
+  blank <- is.na(labels) | !nzchar(labels)
+  labels[blank] <- keys[blank]
+  same <- duplicated(labels) | duplicated(labels, fromLast = TRUE)
+  labels[same] <- paste0(labels[same], " (", keys[same], ")")
+  groups <- labels[numbers]
+  counts <- vapply(parts, function(part) length(part$data), integer(1))
+  result <- scatter_channels(
+    result, z, z_label, rep(groups, counts),
+    mapping$group_label %||% ctx$group_title, labels
+  )
+  title <- mapping$group_label %||% lattice_key_title(plot)
+  layer_name <- function(i) group_layer_name(groups[i], title)
+  if (length(parts) == 1L) {
+    result$name <- layer_name(1L)
+    return(result)
+  }
+
+  result$name <- "All"
+  result$scatterGroups$views <- FALSE
+  if (length(parts) <= 256L) {
+    first <- cumsum(counts) - counts + 1L
+    result$point_views <- lapply(seq_along(parts), function(i) {
+      layer <- result
+      layer$name <- layer_name(i)
+      layer$data <- result$data[seq.int(first[i], length.out = counts[i])]
+      layer$selectors <- scatter_original_marks(parts[[i]]$selector)
+      layer
+    })
+  }
+  result
+}
+
 #' lattice Point Layer Processor
 #'
 #' @description
 #' Reads the points an `xyplot()`, `stripplot()`, `qqmath()` or `qq()` panel
 #' draws, and a `dotplot()` panel that has several values on a level, as a
-#' `point` layer: one layer per group, named after it. Where a panel of an
-#' `xyplot()` holds nothing but its groups' points, the orchestrator puts a
-#' layer of all of them first ([lattice_group_point_layers()]).
+#' `point` layer. A grouped `xyplot()` starts with all its points, then
+#' offers each group separately when there are two to 256 groups.
 #'
 #' The values are the drawn coordinates, which lattice draws in data units
 #' (`default.units = "native"`), so a `qqmath()` layer reads the quantiles
@@ -53,6 +189,11 @@ LatticePointLayerProcessor <- R6::R6Class(
                        panel_id = NULL,
                        panel_ctx = NULL,
                        layer_info = NULL) {
+      if (lattice_scatter_panel(plot)) {
+        return(lattice_scatter_cloud(
+          self, plot, layout, panel_ctx, gt, layer_info$grobs
+        ))
+      }
       entry <- layer_info$grobs[[1]]
       grob <- self$grob(gt, entry)
       if (is.null(grob) || !inherits(grob, "points")) {
@@ -104,7 +245,7 @@ LatticePointLayerProcessor <- R6::R6Class(
         }
       }
 
-      drawn <- is.finite(x) & is.finite(y)
+      drawn <- lattice_drawn_points(grob)
       x <- x[drawn]
       y <- y[drawn]
 

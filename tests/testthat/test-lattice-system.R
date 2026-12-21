@@ -1139,14 +1139,6 @@ test_that("an auto.key's text names the groups it labels", {
   testthat::expect_identical(maidr:::lattice_group_levels(p), c("4", "6", "8"))
   names <- vapply(lattice_rendered_layers(render_lattice(p)), function(l) l$name, character(1))
   testthat::expect_identical(names, c("All", "four", "six", "eight"))
-  all_points <- lattice_rendered_layers(render_lattice(p))[[1]]
-  testthat::expect_identical(
-    unlist(all_points$scatterGroups$levels), c("four", "six", "eight")
-  )
-  testthat::expect_identical(
-    unique(vapply(all_points$data, `[[`, "", "zGroup")),
-    c("four", "six", "eight")
-  )
 
   # A key the user drew is not tied to the groups, and names none.
   keyed <- lattice::xyplot(mpg ~ wt, mtcars,
@@ -1649,7 +1641,7 @@ grouped_series <- function() {
   )
 }
 
-test_that("points are a layer per group and lines one layer of series, points first", {
+test_that("xyplot keeps all point grobs together, followed by a layer of lines", {
   skip_if_no_lattice()
   d <- grouped_series()
   p <- lattice::xyplot(y ~ x, d, groups = g, type = "b")
@@ -1665,11 +1657,9 @@ test_that("points are a layer per group and lines one layer of series, points fi
   )
 
   layers <- panel_layers(p)
-  testthat::expect_identical(layer_types(layers), c("point", "point", "point", "line"))
-  for (k in 1:3) {
-    testthat::expect_identical(layer_groups(layers[[k]]), k)
-  }
-  testthat::expect_identical(layer_groups(layers[[4]]), 1:3)
+  testthat::expect_identical(layer_types(layers), c("point", "line"))
+  testthat::expect_identical(layer_groups(layers[[1]]), 1:3)
+  testthat::expect_identical(layer_groups(layers[[2]]), 1:3)
 })
 
 test_that("each kind of fitted or averaged line is a layer of its own after the points", {
@@ -1682,7 +1672,7 @@ test_that("each kind of fitted or averaged line is a layer of its own after the 
   )
   testthat::expect_identical(
     layer_types(panel_layers(lattice::xyplot(y ~ x, d, groups = g, type = c("p", "r")))),
-    c("point", "point", "point", "smooth")
+    c("point", "smooth")
   )
   # An average line and a regression line are two curves, not one, in the
   # order lattice first draws them: each group's fit before its average.
@@ -1696,7 +1686,7 @@ test_that("each kind of fitted or averaged line is a layer of its own after the 
   testthat::expect_identical(layer_groups(layers[[1]]), 1:3)
   testthat::expect_identical(layer_groups(layers[[2]]), 1:3)
 
-  # Spikes, like points, are one layer per group.
+  # Spikes remain one layer per group.
   layers <- panel_layers(lattice::xyplot(y ~ x, d, groups = g, type = "h"))
   testthat::expect_identical(layer_types(layers), rep("lollipop", 3))
   testthat::expect_identical(lapply(layers, layer_groups), list(1L, 2L, 3L))

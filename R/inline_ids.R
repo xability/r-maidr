@@ -547,9 +547,9 @@ json_encode_like <- function(x, original, original_encoded) {
 # One CSS token per capture group, and the group's number is the token's kind
 # in `prefix_selectors()`: 1 a comma, 2 a combinator, 3 descendant
 # whitespace, 4 an id (with CSS escapes), 5 an attribute test, 6 a structural
-# pseudo-class with an argument, 7 one without, 8 a type or `*`. Anything
-# else -- a class, a pseudo-element, :not(), :is(), :has(), a namespace --
-# leaves a gap, and the selector is refused.
+# pseudo-class with an argument, 7 one without, 8 a type or `*`, 9 the literal
+# suffix excluding maidr.js highlight clones. Other :not() arguments, classes,
+# pseudo-elements, :is(), :has() and namespaces leave a gap and are refused.
 inline_css_token_pattern <- paste0(
   "(\\s*,\\s*)",
   "|(\\s*[>+~]\\s*)",
@@ -561,7 +561,9 @@ inline_css_token_pattern <- paste0(
   "|(:(?:nth-child|nth-last-child|nth-of-type|nth-last-of-type)\\(\\s*",
   "(?:odd|even|[+-]?\\d*n(?:\\s*[+-]\\s*\\d+)?|[+-]?\\d+)\\s*\\))",
   "|(:(?:first-child|last-child|only-child|first-of-type|last-of-type|only-of-type))",
-  "|(\\*|[A-Za-z][A-Za-z0-9_-]*)"
+  "|(\\*|[A-Za-z][A-Za-z0-9_-]*)",
+  # Only at the end of a comma-list part, attached to the selected mark.
+  "|(?<=[^\\s>+~,])(:not\\(\\[data-maidr-owned\\]\\))(?=\\s*(?:,|$))"
 )
 
 #' Prefix the Ids a Vector of CSS Selectors Names

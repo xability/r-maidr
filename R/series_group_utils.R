@@ -160,39 +160,3 @@ group_layer_name <- function(level, title = NULL) {
   }
   paste(title, level)
 }
-
-# Shared by ggplot2 and Base R, which both draw a grouped scatter as one
-# grob. Keep each named layer usable in readers that predate zGroup. The All
-# layer and its subsets share axes and group metadata. Newer readers
-# recognise views = FALSE and do not expand these layers a second time.
-point_group_layers <- function(result, groups, present) {
-  result$type <- "point"
-  result$name <- "All"
-  result$scatterGroups$views <- FALSE
-  result$data <- lapply(result$data, function(point) {
-    point$color <- NULL
-    point
-  })
-
-  # ggplot2 and Base R draw the points in one grob, in row order. Its <use>
-  # elements are numbered by their place among all the marks, before
-  # grouping.
-  selectors <- result$selectors
-  container <- NULL
-  if (length(selectors) == 1L && grepl("^g#.* > use$", selectors[[1]])) {
-    container <- sub("^g#(.*) > use$", "\\1", selectors[[1]])
-  }
-  layers <- lapply(present, function(level) {
-    at <- which(groups == level)
-    layer <- result
-    layer$name <- group_layer_name(level, result$scatterGroups$label)
-    layer$data <- result$data[at]
-    layer$selectors <- if (is.null(container)) {
-      list()
-    } else {
-      list(paste0("#", container, "\\.", at, collapse = ", "))
-    }
-    layer
-  })
-  list(multi_layer = TRUE, layers = c(list(result), layers))
-}

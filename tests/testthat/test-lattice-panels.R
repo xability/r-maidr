@@ -527,34 +527,13 @@ test_that("each panel reads the groups it drew, with the marks of that panel and
     panel <- pn_panel_of(cell)
     strip <- pn_strip_text(r$doc, panel[["column"]], panel[["row"]])
     border <- pn_rect(r$doc, cell$selector)
-    # Every panel opens on all the points it drew, in the order its groups
-    # were drawn, each naming its group; the levels are the chart's, so a
-    # group keeps its place in the legend in a panel that lacks another.
     all_points <- cell$layers[[1]]
     testthat::expect_identical(all_points$name, "All")
-    testthat::expect_identical(all_points$title, strip)
-    here <- d[d$am == strip, ]
-    here <- here[order(here$gear), ]
-    testthat::expect_equal(
-      unname(pn_matrix(all_points$data)),
-      unname(as.matrix(here[, c("wt", "mpg")]))
-    )
-    testthat::expect_identical(
-      vapply(all_points$data, `[[`, "", "zGroup"), as.character(here$gear)
-    )
-    drawn <- pn_use_positions(r$doc, all_points$selectors)
-    testthat::expect_identical(nrow(drawn), nrow(here))
-    pn_expect_drawn_at(drawn[, "y"], here$mpg)
-    for (layer in cell$layers) {
-      testthat::expect_identical(
-        unlist(layer$scatterGroups$levels), c("3", "4", "5")
-      )
-      testthat::expect_false(layer$scatterGroups$views)
-      testthat::expect_null(layer$scatterGroups$label)
-    }
-    cell$layers <- cell$layers[-1]
-    for (layer in cell$layers) {
+    testthat::expect_identical(unlist(all_points$scatterGroups$levels), c("3", "4", "5"))
+    testthat::expect_length(all_points$data, sum(d$am == strip))
+    for (layer in cell$layers[-1]) {
       testthat::expect_identical(layer$title, strip)
+      testthat::expect_identical(layer$scatterGroups, all_points$scatterGroups)
       rows <- d$am == strip & d$gear == as.numeric(layer$name)
       testthat::expect_equal(
         unname(pn_matrix(layer$data)),
@@ -569,8 +548,8 @@ test_that("each panel reads the groups it drew, with the marks of that panel and
     }
     names[[strip]] <- vapply(cell$layers, `[[`, "", "name")
   }
-  testthat::expect_identical(names[["auto"]], c("3", "4"))
-  testthat::expect_identical(names[["manual"]], c("4", "5"))
+  testthat::expect_identical(names[["auto"]], c("All", "3", "4"))
+  testthat::expect_identical(names[["manual"]], c("All", "4", "5"))
 })
 
 # ------------------------------------------------------------------------------

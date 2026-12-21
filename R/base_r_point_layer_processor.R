@@ -30,6 +30,14 @@ BaseRPointLayerProcessor <- R6::R6Class(
       selectors <- self$generate_selectors(layer_info, gt)
       axes <- self$extract_axis_titles(layer_info)
       title <- self$extract_main_title(layer_info)
+      frame <- layer_info[["group"]]$high_call
+      if (identical(layer_info$function_name, "points") &&
+          identical(frame$function_name, "plot") &&
+          identical(frame$args[["type"]], "n")) {
+        frame_info <- list(plot_call = frame)
+        axes <- self$extract_axis_titles(frame_info)
+        title <- self$extract_main_title(frame_info)
+      }
 
       # The points of `plot(times, y)` are sent at their own numbers, days or
       # seconds, which maidr.js orders and measures, and each axis of dates
@@ -47,138 +55,16 @@ BaseRPointLayerProcessor <- R6::R6Class(
         }
       }
 
-      grouped <- self$legend_group_layers(layer_info, data, selectors, axes, title)
-      if (!is.null(grouped)) {
-        return(grouped)
-      }
-
-      list(
+      layer <- list(
         data = data,
         selectors = selectors,
         type = "point",
         title = title,
         axes = axes
       )
+      base_scatter_layer(layer, layer_info, gt)
     },
 
-    #' @description All the points, then one point layer per colour the
-    #'   plot's legend names
-    #'
-    #' `plot(x, y, col = colours[group])` with a `legend()` naming the colours
-    #' is how Base R draws groups of points. When the legend drawn on the
-    #' same plot names every colour the points are drawn in, the plot is read
-    #' as a grouped `geom_point()` is (`point_group_layers()`): a layer named
-    #' "All" holding every point, each carrying its legend entry as `zGroup`,
-    #' and then a layer per entry, in the legend's order, named for the entry
-    #' and the legend's title (`group_layer_name()`). Every layer carries the
-    #' same `scatterGroups`: the legend's title, when it has one, the entries
-    #' that have points, in the legend's order, and `views = FALSE`, which
-    #' tells maidr.js the views are these layers and not to make its own.
-    #' Two entries of one text are one group. Points of a colour the legend
-    #' does not name, a legend entry with no text, or a plot with no legend,
-    #' are read as before: a colour alone names no group.
-    #'
-    #' R draws the points in one grob, in the order given, and the export
-    #' numbers each `<use>` by its place in it, so a group's points are named
-    #' by those numbers and the All layer's by the grob.
-    #'
-    #' @param layer_info Layer information with the recorded call and its plot
-    #'   group
-    #' @param points The layer's points, from `extract_data()`
-    #' @param selectors The layer's selectors, from `generate_selectors()`
-    #' @param axes The layer's axes
-    #' @param title The chart's title
-    #' @return A multi-layer result, or NULL when no legend groups the points
-    #'   into two groups or more
-    legend_group_layers = function(layer_info, points, selectors, axes,
-                                   title) {
-      legend <- self$plot_legend(layer_info)
-      if (is.null(legend) || length(points) < 2L) {
-        return(NULL)
-      }
-      colours <- vapply(
-        points,
-        function(point) {
-          if (is.null(point$color)) NA_character_ else as.character(point$color)
-        },
-        character(1)
-      )
-      paint <- function(col) {
-        rgba <- tryCatch(
-          grDevices::col2rgb(col, alpha = TRUE),
-          error = function(e) NULL
-        )
-        if (is.null(rgba)) NULL else apply(rgba, 2L, paste, collapse = ",")
-      }
-      drawn <- if (anyNA(colours)) NULL else paint(colours)
-      named <- paint(rep_len(legend$col, length(legend$text)))
-      if (is.null(drawn) || is.null(named)) {
-        return(NULL)
-      }
-      entry <- match(drawn, named)
-      if (anyNA(entry)) {
-        return(NULL)
-      }
-      # A group is what the legend calls it: two colours under one text are
-      # one group, and an entry with no text names none.
-      text <- trimws(legend$text)
-      entry <- match(text[entry], text)
-      present <- text[sort(unique(entry))]
-      if (anyNA(present) || !all(nzchar(present)) || length(present) < 2L) {
-        return(NULL)
-      }
-      groups <- text[entry]
-
-      result <- list(
-        data = Map(function(point, group) {
-          point$zGroup <- group
-          point
-        }, points, groups),
-        selectors = selectors,
-        type = "point",
-        title = title,
-        axes = axes,
-        scatterGroups = c(
-          if (!is.null(legend$title)) list(label = legend$title),
-          # A list keeps the levels an array under jsonlite's auto_unbox.
-          list(levels = as.list(present))
-        )
-      )
-      result$data <- unname(result$data)
-      point_group_layers(result, groups, present)
-    },
-
-    #' @description The legend drawn on the plot a layer is drawn on
-    #' @param layer_info Layer information with its plot group
-    #' @return NULL, or a list: `text`, the legend's entries, `col`, the
-    #'   colours of their points, and `title`
-    plot_legend = function(layer_info) {
-      for (call in layer_info$group$low_calls) {
-        if (!identical(call$function_name, "legend") || isTRUE(call$overlay)) {
-          next
-        }
-        args <- call$args
-        # `legend("topright", c("a", "b"))` hands the text as `y`, which
-        # legend() takes it for when `legend` is missing.
-        text <- args[["legend"]]
-        if (is.null(text) && is.character(args[["y"]])) {
-          text <- args[["y"]]
-        }
-        if (!is.character(text) && !is.factor(text)) {
-          return(NULL)
-        }
-        if (is.null(args[["col"]]) || length(text) == 0L) {
-          return(NULL)
-        }
-        title <- args[["title"]]
-        return(list(
-          text = as.character(text),
-          col = args[["col"]],
-          title = if (is.character(title) && length(title) == 1L) title else NULL
-        ))
-      }
-      NULL
-    },
     #' @description Whether the plot data must be reordered before drawing; a Base R layer is read
     #'   from the recorded call and never is
     #' @return FALSE
@@ -232,7 +118,7 @@ BaseRPointLayerProcessor <- R6::R6Class(
           y = as.numeric(y[i])
         )
 
-        if (!is.null(col)) {
+        if (is.atomic(col) && !is.expression(col) && length(col)) {
           # Handle single color (repeat for all points)
           if (length(col) == 1) {
             point$color <- as.character(col)
@@ -501,10 +387,12 @@ BaseRPointLayerProcessor <- R6::R6Class(
           own <- graphics_plot_grobs_through(
             gt, "points", group_index, coordinate("x"), coordinate("y")
           )
-          # Two calls drawing the same points both match; the first is
-          # taken, and the two are drawn in the same place.
+          # Coincident overlays can draw the same coordinates at different
+          # sizes. Take the first matching grob a previous call has not used.
           if (length(own) > 0L) {
-            points_grob_name <- own[[1]]
+            candidates <- paste0("g#", own, "\\.1 > use")
+            next_mark <- match(FALSE, candidates %in% layer_info$earlier_points, 1L)
+            points_grob_name <- own[[next_mark]]
           }
         }
       }
