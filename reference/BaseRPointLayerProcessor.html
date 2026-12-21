@@ -30,7 +30,7 @@
 <meta name="DC.format" content="text/html">
 <meta name="DC.language" content="en">
 <meta name="DC.rights" content="MIT">
-<meta name="DC.date" content="2026-10-30">
+<meta name="DC.date" content="2026-12-21">
 </head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -181,20 +181,24 @@ the recorded call</p><div class="section">
 
 <p></p><hr><a id="method-BaseRPointLayerProcessor-legend_group_layers"></a><div class="section">
 <h3 id="baserpointlayerprocessor-legend-group-layers-"><code>BaseRPointLayerProcessor$legend_group_layers()</code><a class="anchor" aria-label="anchor" href="#baserpointlayerprocessor-legend-group-layers-"></a></h3>
-<p>One point layer per colour the plot's legend names</p>
+<p>All the points, then one point layer per colour the
+plot's legend names</p>
 <p><code>plot(x, y, col = colours[group])</code> with a <code><a href="base-r-wrappers.html">legend()</a></code> naming the colours
-is how Base R draws groups of points. The layer was read as one cloud,
-each point carrying its colour's name in a <code>color</code> field maidr.js does
-not read, so a reader never heard which group a point was in and could
-not walk one group at a time. When the legend drawn on the same plot
-names every colour the points are drawn in, each colour is now a layer
-of its own, in the legend's order, named for its entry and the
-legend's title (<code><a href="group_layer_name.html">group_layer_name()</a></code>), as a grouped lattice <code><a href="https://rdrr.io/pkg/lattice/man/xyplot.html" class="external-link">xyplot()</a></code>
-is read. Points of a colour the legend does not name, or a plot with
-no legend, are read as before: a colour alone names no group.</p>
+is how Base R draws groups of points. When the legend drawn on the
+same plot names every colour the points are drawn in, the plot is read
+as a grouped <code><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point()</a></code> is (<code>point_group_layers()</code>): a layer named
+"All" holding every point, each carrying its legend entry as <code>zGroup</code>,
+and then a layer per entry, in the legend's order, named for the entry
+and the legend's title (<code><a href="group_layer_name.html">group_layer_name()</a></code>). Every layer carries the
+same <code>scatterGroups</code>: the legend's title, when it has one, the entries
+that have points, in the legend's order, and <code>views = FALSE</code>, which
+tells maidr.js the views are these layers and not to make its own.
+Two entries of one text are one group. Points of a colour the legend
+does not name, a legend entry with no text, or a plot with no legend,
+are read as before: a colour alone names no group.</p>
 <p>R draws the points in one grob, in the order given, and the export
 numbers each <code>&lt;use&gt;</code> by its place in it, so a group's points are named
-by those numbers.</p><div class="section">
+by those numbers and the All layer's by the grob.</p><div class="section">
 <h4 id="usage-1">Usage<a class="anchor" aria-label="anchor" href="#usage-1"></a></h4>
 <p></p><div class="r"><div class="sourceCode"><pre><code><span><span class="va">BaseRPointLayerProcessor</span><span class="op">$</span><span class="fu">legend_group_layers</span><span class="op">(</span></span>
 <span>  <span class="va">layer_info</span>,</span>

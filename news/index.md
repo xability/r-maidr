@@ -9,6 +9,17 @@
   colour, fill, size or alpha. For example, cars grouped by cylinder
   count and sized by horsepower retain both values. The plot uses the
   layer’s own data and mappings, including within facets.
+- Grouped Base R and lattice scatter plots open on **All** too. A Base R
+  `plot(x, y, col = colours[group])` whose colours a
+  [`legend()`](https://r.maidr.ai/reference/base-r-wrappers.md) names,
+  and a lattice `xyplot(y ~ x, groups = g)`, were read as one layer per
+  group with nothing holding every point. Each now starts with an All
+  layer whose points carry their legend or key entry, followed by the
+  layers of its groups, and each group has its own sound. Base R reads
+  the groups from the legend entries that have points, and two entries
+  of one text as one group; lattice reads them per panel, where the
+  panel draws only the groups’ points on numeric axes. Neither carries a
+  numeric third value: no such call hands maidr the measurement itself.
 
 ## maidr 0.6.1
 

@@ -7,7 +7,11 @@ Reads the points an
 [`qq()`](https://rdrr.io/pkg/lattice/man/qq.html) panel draws, and a
 [`dotplot()`](https://rdrr.io/pkg/lattice/man/xyplot.html) panel that
 has several values on a level, as a `point` layer: one layer per group,
-named after it.
+named after it. Where a panel of an
+[`xyplot()`](https://rdrr.io/pkg/lattice/man/xyplot.html) holds nothing
+but its groups' points, the orchestrator puts a layer of all of them
+first
+([`lattice_group_point_layers()`](https://r.maidr.ai/reference/lattice_group_point_layers.md)).
 
 The values are the drawn coordinates, which lattice draws in data units
 (`default.units = "native"`), so a

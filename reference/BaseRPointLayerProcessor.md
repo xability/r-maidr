@@ -120,26 +120,28 @@ List describing the layer for the MAIDR payload
 
 ### `BaseRPointLayerProcessor$legend_group_layers()`
 
-One point layer per colour the plot's legend names
+All the points, then one point layer per colour the plot's legend names
 
 `plot(x, y, col = colours[group])` with a
 [`legend()`](https://r.maidr.ai/reference/base-r-wrappers.md) naming the
-colours is how Base R draws groups of points. The layer was read as one
-cloud, each point carrying its colour's name in a `color` field maidr.js
-does not read, so a reader never heard which group a point was in and
-could not walk one group at a time. When the legend drawn on the same
-plot names every colour the points are drawn in, each colour is now a
-layer of its own, in the legend's order, named for its entry and the
-legend's title
-([`group_layer_name()`](https://r.maidr.ai/reference/group_layer_name.md)),
-as a grouped lattice
-[`xyplot()`](https://rdrr.io/pkg/lattice/man/xyplot.html) is read.
-Points of a colour the legend does not name, or a plot with no legend,
-are read as before: a colour alone names no group.
+colours is how Base R draws groups of points. When the legend drawn on
+the same plot names every colour the points are drawn in, the plot is
+read as a grouped
+[`geom_point()`](https://ggplot2.tidyverse.org/reference/geom_point.html)
+is (`point_group_layers()`): a layer named "All" holding every point,
+each carrying its legend entry as `zGroup`, and then a layer per entry,
+in the legend's order, named for the entry and the legend's title
+([`group_layer_name()`](https://r.maidr.ai/reference/group_layer_name.md)).
+Every layer carries the same `scatterGroups`: the legend's title, when
+it has one, the entries that have points, in the legend's order, and
+`views = FALSE`, which tells maidr.js the views are these layers and not
+to make its own. Two entries of one text are one group. Points of a
+colour the legend does not name, a legend entry with no text, or a plot
+with no legend, are read as before: a colour alone names no group.
 
 R draws the points in one grob, in the order given, and the export
 numbers each `<use>` by its place in it, so a group's points are named
-by those numbers.
+by those numbers and the All layer's by the grob.
 
 #### Usage
 

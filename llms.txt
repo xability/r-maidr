@@ -469,6 +469,24 @@ generating group views from a single layer require a maidr.js version
 that supports `zGroup`. Facets share the full legend order so the same
 category keeps its sound across panels.
 
+A Base R scatter whose colours a
+[`legend()`](https://r.maidr.ai/reference/base-r-wrappers.md) names, and
+a lattice [`xyplot()`](https://rdrr.io/pkg/lattice/man/xyplot.html)
+drawn with `groups`, are read the same way: **All** first, then a layer
+for each legend or key entry. They carry the category only, not a
+numeric third value.
+
+``` r
+
+colours <- c("4" = "steelblue", "6" = "coral", "8" = "forestgreen")
+plot(mtcars$wt, mtcars$mpg, col = colours[as.character(mtcars$cyl)])
+legend("topright", legend = names(colours), col = colours, pch = 1,
+  title = "Cylinders")
+
+lattice::xyplot(mpg ~ wt, data = mtcars, groups = factor(cyl),
+  auto.key = list(title = "Cylinders"))
+```
+
 When several aesthetics are mapped, maidr reads the first continuous
 measurement in the order `colour`, `fill`, `size`, `alpha`. It
 independently takes the first discrete category in the order `colour`,
@@ -603,9 +621,10 @@ reading what lattice drew, panel by panel and group by group, is new.
 
 A conditioned chart (`y ~ x | g`) is read one panel at a time, each
 panel a subplot, laid out as lattice lays them out; `groups` gives one
-point layer per group, or one series per group on a line or curve – one
-layer per group when the groups’ curves share no x value, since Up and
-Down only move between series that meet at the x being read. A chart
+point layer per group, after a layer of all the panel’s points when
+points are all it draws, or one series per group on a line or curve –
+one layer per group when the groups’ curves share no x value, since Up
+and Down only move between series that meet at the x being read. A chart
 laid out over several pages is read from its first page, with a warning.
 What the reading does not cover is shown as a static image:
 [`cloud()`](https://rdrr.io/pkg/lattice/man/cloud.html),
