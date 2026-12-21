@@ -7,12 +7,21 @@ point_mappings <- function(plot, built, index) {
   plain <- identical(class(layer$geom)[1], "GeomPoint")
   # Volcano and Manhattan use the same point processor. They already
   # declare their own regions, so keep their existing colour reading.
-  channels <- if (plain) c("colour", "fill", "shape", "size", "alpha", "group") else "colour"
+  channels <- if (plain) {
+    c("colour", "fill", "shape", "size", "alpha", "group")
+  } else {
+    "colour"
+  }
   mapping <- built$plot$layers[[index]]$computed_mapping
-  channels <- intersect(channels, setdiff(names(mapping), names(layer$aes_params)))
+  channels <- intersect(
+    channels, setdiff(names(mapping), names(layer$aes_params))
+  )
   if (!length(channels)) {
     return(list())
   }
+  # The build has already scaled the aesthetics. Resolve the layer's own
+  # source again, including any data function, once per extraction so all
+  # mapped channels share the same rows and we avoid a call per channel.
   data <- tryCatch(layer$layer_data(plot$data), error = function(e) NULL)
   if (!is.data.frame(data) || nrow(data) != nrow(built$data[[index]])) {
     return(list())
@@ -26,17 +35,21 @@ point_mappings <- function(plot, built, index) {
       next
     }
     values <- tryCatch(rlang::eval_tidy(expr, data), error = function(e) NULL)
-    if (!is.atomic(values) || !is.null(dim(values)) || length(values) != nrow(data)) {
+    if (!is.atomic(values) || !is.null(dim(values)) ||
+        length(values) != nrow(data)) {
       next
     }
     scale <- built$plot$scales$get_scales(channel)
-    if (inherits(scale, c("ScaleDiscreteIdentity", "ScaleContinuousIdentity"))) {
+    if (inherits(
+      scale, c("ScaleDiscreteIdentity", "ScaleContinuousIdentity")
+    )) {
       next
     }
     if (channel == "colour") {
       result$color <- as.character(values)
     }
-    discrete <- channel == "group" || (!is.null(scale) && isTRUE(scale$is_discrete()))
+    discrete <- channel == "group" ||
+      (!is.null(scale) && isTRUE(scale$is_discrete()))
     if (plain && discrete && is.null(result$group)) {
       legend <- point_group_legend(values, scale)
       if (length(legend$levels)) {
@@ -59,13 +72,19 @@ point_group_legend <- function(values, scale) {
   groups <- as.character(values)
   groups[is.na(values) | !nzchar(trimws(groups))] <- NA_character_
   breaks <- tryCatch(scale$get_breaks(), error = function(e) NULL)
-  labels <- as.character(tryCatch(scale$get_labels(breaks), error = function(e) NULL))
+  labels <- as.character(
+    tryCatch(scale$get_labels(breaks), error = function(e) NULL)
+  )
   breaks <- as.character(breaks)
   if (length(labels) != length(breaks)) {
     labels <- breaks
   }
   limits <- if (is.null(scale)) {
-    if (is.factor(values)) levels(values) else as.character(sort(unique(values)))
+    if (is.factor(values)) {
+      levels(values)
+    } else {
+      as.character(sort(unique(values)))
+    }
   } else {
     as.character(scale$get_limits())
   }

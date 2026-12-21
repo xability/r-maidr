@@ -110,6 +110,22 @@ test_that("a missing category or value never changes its neighbours' marks", {
   expect_identical(layers[[1]]$data[[3]]$zGroup, "b")
 })
 
+test_that("exported HTML distinguishes missing depth from zero in both views", {
+  skip_if_no_render()
+  d <- transform(point_example, depth = c(NA_real_, 20, 0, 25))
+  plot <- ggplot2::ggplot(d, ggplot2::aes(x, y, colour = kind, alpha = depth)) +
+    ggplot2::geom_point()
+  layers <- layers_from(rendered(plot))
+
+  # The two b points appear in All and again in their own layer.
+  for (points in list(layers[[1]]$data[c(1, 3)], layers[[3]]$data)) {
+    expect_equal(vapply(points, function(p) p$x, 0), c(1, 3))
+    expect_identical(vapply(points, function(p) p$zGroup, ""), c("b", "b"))
+    expect_false("z" %in% names(points[[1]]))
+    expect_equal(points[[2]][["z"]], 0)
+  }
+})
+
 test_that("a high-cardinality grouping keeps the data in one reading", {
   data <- data.frame(x = 1:257, y = 257:1)
   layers <- read_point_views(ggplot2::ggplot(data, ggplot2::aes(x, y, group = x)) +
