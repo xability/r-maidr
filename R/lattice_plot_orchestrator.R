@@ -547,6 +547,101 @@ lattice_qualify_layer_names <- function(layers, kinds) {
   layers
 }
 
+#' All of a panel's grouped points, ahead of the layers of its groups
+#'
+#' A grouped `xyplot()` draws a cloud of points per group, each read as a
+#' `point` layer named after its group. Where those are all a panel holds,
+#' the panel is read as a grouped `geom_point()` is
+#' (`point_group_layers()`): a layer named "All" first, holding every
+#' group's points, each carrying its group's key entry as `zGroup`, and
+#' then the groups' layers. Every layer carries the same `scatterGroups`:
+#' the key's title, when it draws one, the groups in the key's order, and
+#' `views = FALSE`, which tells maidr.js the views are these layers and not
+#' to make its own. The levels are the chart's, not the panel's, so a group
+#' sounds the same in every panel.
+#'
+#' lattice draws each group's points in a grob of its own, one after the
+#' other, and the exporter writes each as a `<g>` of `<use>` elements in
+#' that order. The All layer's selector names every group's `<use>`
+#' elements, which a browser matches in document order -- group after
+#' group, each in its rows' order -- and that is the order its points are
+#' put in.
+#'
+#' Left as it was: a panel that draws anything beside the groups' points
+#' (lines, fits, spikes), a panel in which only one group has points, an
+#' axis of categories, and every panel function but `xyplot()`'s.
+#'
+#' @param layers A panel's layers, as `process_layer()` returned them
+#' @param sources The adapter's layer description each was read from
+#' @param plot The trellis object
+#' @param panel_ctx The panel
+#' @return The All layer, without an id, and then `layers`, or NULL when
+#'   the panel is not groups of points alone.
+#' @keywords internal
+lattice_group_point_layers <- function(layers, sources, plot, panel_ctx) {
+  panels <- c("panel.xyplot", "panel.superpose", "panel.superpose.plain")
+  if (length(layers) < 2L || length(layers) > 256L ||
+        !lattice_panel_name(plot[["panel"]]) %in% panels ||
+        is.character(panel_ctx$x_limits) ||
+        is.character(panel_ctx$y_limits)) {
+    return(NULL)
+  }
+  levels <- panel_ctx$group_levels
+  group_of <- function(source) {
+    group <- source$grobs[[1]]$group
+    if (!identical(source$role, "points") || length(source$grobs) != 1L ||
+          is.null(group) || is.na(group) || group > length(levels)) {
+      NA_integer_
+    } else {
+      as.integer(group)
+    }
+  }
+  groups <- vapply(sources, group_of, integer(1))
+  plain <- vapply(layers, function(layer) {
+    identical(layer$type, "point") && !is.null(layer$name) &&
+      is.character(layer$selectors) && length(layer$selectors) == 1L
+  }, logical(1))
+  names <- trimws(levels)
+  if (anyNA(groups) || anyDuplicated(groups) || !all(plain) ||
+        anyNA(names) || !all(nzchar(names)) || anyDuplicated(names)) {
+    return(NULL)
+  }
+
+  label <- lattice_key_title(plot)
+  scatter_groups <- c(
+    if (!is.null(label)) list(label = label),
+    # A list keeps the levels an array under jsonlite's auto_unbox.
+    list(levels = as.list(names), views = FALSE)
+  )
+  layers <- Map(function(layer, group) {
+    layer$data <- lapply(layer$data, function(point) {
+      point$zGroup <- names[group]
+      point
+    })
+    layer$scatterGroups <- scatter_groups
+    layer
+  }, layers, groups)
+  layers <- unname(layers)
+
+  # The order the groups' grobs were drawn in is the order of their marks
+  # in the document.
+  drawn <- order(vapply(
+    sources, function(source) source$grobs[[1]]$drawn %||% NA_integer_, 0L
+  ))
+  all <- layers[[1]]
+  all["id"] <- list(NULL)
+  all$name <- "All"
+  all$data <- unlist(
+    lapply(layers[drawn], function(layer) layer$data),
+    recursive = FALSE
+  )
+  all$selectors <- paste(
+    vapply(layers[drawn], function(layer) layer$selectors, character(1)),
+    collapse = ", "
+  )
+  c(list(all), layers)
+}
+
 #' Plot Orchestrator for lattice
 #'
 #' @description
@@ -716,9 +811,13 @@ LatticePlotOrchestrator <- R6::R6Class(
                 !entries$role %in% c("decoration", "observations"), ,
               drop = FALSE
             ]
+            # Each entry keeps its place in the drawing: the document
+            # holds the marks in that order.
+            here$drawn <- seq_len(nrow(here))
             here <- lapply(seq_len(nrow(here)), function(i) as.list(here[i, ]))
             layers <- private$.adapter$detect_panel_layers(here, plot, panel_ctx$args)
             kinds <- character(0)
+            sources <- list()
             for (layer in layers) {
               counter <- counter + 1L
               result <- self$process_layer(layer, counter, panel_ctx)
@@ -739,7 +838,17 @@ LatticePlotOrchestrator <- R6::R6Class(
                 }
                 subplot$layers[[length(subplot$layers) + 1L]] <- part
                 kinds[length(kinds) + 1L] <- lattice_layer_kind(layer, part$type)
+                sources[[length(sources) + 1L]] <- layer
               }
+            }
+            grouped <- lattice_group_point_layers(
+              subplot$layers, sources, plot, panel_ctx
+            )
+            if (!is.null(grouped)) {
+              counter <- counter + 1L
+              grouped[[1]]$id <- paste0("maidr-layer-", counter)
+              subplot$layers <- grouped
+              kinds <- c("point", kinds)
             }
             subplot$layers <- lattice_qualify_layer_names(subplot$layers, kinds)
             if (multi_panel) {

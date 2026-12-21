@@ -94,22 +94,26 @@ the recorded call
 \if{html}{\out{<a id="method-BaseRPointLayerProcessor-legend_group_layers"></a>}}
 \if{latex}{\out{\hypertarget{method-BaseRPointLayerProcessor-legend_group_layers}{}}}
 \subsection{\code{BaseRPointLayerProcessor$legend_group_layers()}}{
-  One point layer per colour the plot's legend names
+  All the points, then one point layer per colour the
+plot's legend names
 
 \code{plot(x, y, col = colours[group])} with a \code{legend()} naming the colours
-is how Base R draws groups of points. The layer was read as one cloud,
-each point carrying its colour's name in a \code{color} field maidr.js does
-not read, so a reader never heard which group a point was in and could
-not walk one group at a time. When the legend drawn on the same plot
-names every colour the points are drawn in, each colour is now a layer
-of its own, in the legend's order, named for its entry and the
-legend's title (\code{group_layer_name()}), as a grouped lattice \code{xyplot()}
-is read. Points of a colour the legend does not name, or a plot with
-no legend, are read as before: a colour alone names no group.
+is how Base R draws groups of points. When the legend drawn on the
+same plot names every colour the points are drawn in, the plot is read
+as a grouped \code{geom_point()} is (\code{point_group_layers()}): a layer named
+"All" holding every point, each carrying its legend entry as \code{zGroup},
+and then a layer per entry, in the legend's order, named for the entry
+and the legend's title (\code{group_layer_name()}). Every layer carries the
+same \code{scatterGroups}: the legend's title, when it has one, the entries
+that have points, in the legend's order, and \code{views = FALSE}, which
+tells maidr.js the views are these layers and not to make its own.
+Two entries of one text are one group. Points of a colour the legend
+does not name, a legend entry with no text, or a plot with no legend,
+are read as before: a colour alone names no group.
 
 R draws the points in one grob, in the order given, and the export
 numbers each \verb{<use>} by its place in it, so a group's points are named
-by those numbers.
+by those numbers and the All layer's by the grob.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{BaseRPointLayerProcessor$legend_group_layers(

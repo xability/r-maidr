@@ -1138,7 +1138,15 @@ test_that("an auto.key's text names the groups it labels", {
   # The levels still number the groups the grobs are drawn for.
   testthat::expect_identical(maidr:::lattice_group_levels(p), c("4", "6", "8"))
   names <- vapply(lattice_rendered_layers(render_lattice(p)), function(l) l$name, character(1))
-  testthat::expect_identical(names, c("four", "six", "eight"))
+  testthat::expect_identical(names, c("All", "four", "six", "eight"))
+  all_points <- lattice_rendered_layers(render_lattice(p))[[1]]
+  testthat::expect_identical(
+    unlist(all_points$scatterGroups$levels), c("four", "six", "eight")
+  )
+  testthat::expect_identical(
+    unique(vapply(all_points$data, `[[`, "", "zGroup")),
+    c("four", "six", "eight")
+  )
 
   # A key the user drew is not tied to the groups, and names none.
   keyed <- lattice::xyplot(mpg ~ wt, mtcars,

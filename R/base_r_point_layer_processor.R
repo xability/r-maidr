@@ -61,22 +61,26 @@ BaseRPointLayerProcessor <- R6::R6Class(
       )
     },
 
-    #' @description One point layer per colour the plot's legend names
+    #' @description All the points, then one point layer per colour the
+    #'   plot's legend names
     #'
     #' `plot(x, y, col = colours[group])` with a `legend()` naming the colours
-    #' is how Base R draws groups of points. The layer was read as one cloud,
-    #' each point carrying its colour's name in a `color` field maidr.js does
-    #' not read, so a reader never heard which group a point was in and could
-    #' not walk one group at a time. When the legend drawn on the same plot
-    #' names every colour the points are drawn in, each colour is now a layer
-    #' of its own, in the legend's order, named for its entry and the
-    #' legend's title (`group_layer_name()`), as a grouped lattice `xyplot()`
-    #' is read. Points of a colour the legend does not name, or a plot with
-    #' no legend, are read as before: a colour alone names no group.
+    #' is how Base R draws groups of points. When the legend drawn on the
+    #' same plot names every colour the points are drawn in, the plot is read
+    #' as a grouped `geom_point()` is (`point_group_layers()`): a layer named
+    #' "All" holding every point, each carrying its legend entry as `zGroup`,
+    #' and then a layer per entry, in the legend's order, named for the entry
+    #' and the legend's title (`group_layer_name()`). Every layer carries the
+    #' same `scatterGroups`: the legend's title, when it has one, the entries
+    #' that have points, in the legend's order, and `views = FALSE`, which
+    #' tells maidr.js the views are these layers and not to make its own.
+    #' Two entries of one text are one group. Points of a colour the legend
+    #' does not name, a legend entry with no text, or a plot with no legend,
+    #' are read as before: a colour alone names no group.
     #'
     #' R draws the points in one grob, in the order given, and the export
     #' numbers each `<use>` by its place in it, so a group's points are named
-    #' by those numbers.
+    #' by those numbers and the All layer's by the grob.
     #'
     #' @param layer_info Layer information with the recorded call and its plot
     #'   group
@@ -86,18 +90,24 @@ BaseRPointLayerProcessor <- R6::R6Class(
     #' @param title The chart's title
     #' @return A multi-layer result, or NULL when no legend groups the points
     #'   into two groups or more
-    legend_group_layers = function(layer_info, points, selectors, axes, title) {
+    legend_group_layers = function(layer_info, points, selectors, axes,
+                                   title) {
       legend <- self$plot_legend(layer_info)
       if (is.null(legend) || length(points) < 2L) {
         return(NULL)
       }
       colours <- vapply(
         points,
-        function(point) if (is.null(point$color)) NA_character_ else as.character(point$color),
+        function(point) {
+          if (is.null(point$color)) NA_character_ else as.character(point$color)
+        },
         character(1)
       )
       paint <- function(col) {
-        rgba <- tryCatch(grDevices::col2rgb(col, alpha = TRUE), error = function(e) NULL)
+        rgba <- tryCatch(
+          grDevices::col2rgb(col, alpha = TRUE),
+          error = function(e) NULL
+        )
         if (is.null(rgba)) NULL else apply(rgba, 2L, paste, collapse = ",")
       }
       drawn <- if (anyNA(colours)) NULL else paint(colours)
@@ -106,35 +116,36 @@ BaseRPointLayerProcessor <- R6::R6Class(
         return(NULL)
       }
       entry <- match(drawn, named)
-      if (anyNA(entry) || length(unique(entry)) < 2L) {
+      if (anyNA(entry)) {
         return(NULL)
       }
-
-      # The container's id, as `generate_selectors()` wrote it: `g#<id> > use`.
-      container <- NULL
-      if (length(selectors) == 1L && grepl("^g#.* > use$", selectors[[1]])) {
-        container <- sub("^g#(.*) > use$", "\\1", selectors[[1]])
+      # A group is what the legend calls it: two colours under one text are
+      # one group, and an entry with no text names none.
+      text <- trimws(legend$text)
+      entry <- match(text[entry], text)
+      present <- text[sort(unique(entry))]
+      if (anyNA(present) || !all(nzchar(present)) || length(present) < 2L) {
+        return(NULL)
       }
+      groups <- text[entry]
 
-      layers <- lapply(sort(unique(entry)), function(k) {
-        at <- which(entry == k)
-        list(
-          data = lapply(points[at], function(point) {
-            point$color <- NULL
-            point
-          }),
-          selectors = if (is.null(container)) {
-            list()
-          } else {
-            list(paste0("#", container, "\\.", at, collapse = ", "))
-          },
-          type = "point",
-          title = title,
-          axes = axes,
-          name = group_layer_name(legend$text[k], legend$title)
+      result <- list(
+        data = Map(function(point, group) {
+          point$zGroup <- group
+          point
+        }, points, groups),
+        selectors = selectors,
+        type = "point",
+        title = title,
+        axes = axes,
+        scatterGroups = c(
+          if (!is.null(legend$title)) list(label = legend$title),
+          # A list keeps the levels an array under jsonlite's auto_unbox.
+          list(levels = as.list(present))
         )
-      })
-      list(multi_layer = TRUE, layers = layers)
+      )
+      result$data <- unname(result$data)
+      point_group_layers(result, groups, present)
     },
 
     #' @description The legend drawn on the plot a layer is drawn on

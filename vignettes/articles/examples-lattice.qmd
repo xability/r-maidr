@@ -112,8 +112,10 @@ histogram(~waiting,
 ## Scatter Plot [experimental]
 
 `xyplot()` draws points by default, and maidr reads them as a **point** layer.
-With `groups` it reads one point layer per group, named after it, so a reader
-moves between the groups with Page Up and Page Down.
+With `groups` it reads a layer of every point, **All**, and then one point
+layer per group, named after it, so a reader starts on the whole cloud and
+moves between the groups with Page Up and Page Down. Each point says which
+group it is in, and each group has its own sound.
 
 ```{r}
 xyplot(mpg ~ wt,
