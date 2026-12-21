@@ -39,7 +39,7 @@ name it came from afterwards changes nothing.">
 <meta name="DC.format" content="text/html">
 <meta name="DC.language" content="en">
 <meta name="DC.rights" content="MIT">
-<meta name="DC.date" content="2026-09-02">
+<meta name="DC.date" content="2026-12-21">
 </head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -104,7 +104,8 @@ name it came from afterwards changes nothing.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">recorded_formula_frame</span><span class="op">(</span></span>
 <span>  <span class="va">args</span>,</span>
 <span>  call_env <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  formula <span class="op">=</span> <span class="fu"><a href="recorded_formula.html">recorded_formula</a></span><span class="op">(</span><span class="va">args</span>, <span class="va">call_env</span><span class="op">)</span></span>
+<span>  formula <span class="op">=</span> <span class="fu"><a href="recorded_formula.html">recorded_formula</a></span><span class="op">(</span><span class="va">args</span>, <span class="va">call_env</span><span class="op">)</span>,</span>
+<span>  keep_missing <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -124,6 +125,11 @@ with, or NULL when every argument is a plain value.</p></dd>
 <dt id="arg-formula">formula<a class="anchor" aria-label="anchor" href="#arg-formula"></a></dt>
 <dd><p>The formula the call carries, as <code><a href="recorded_formula.html">recorded_formula()</a></code>
 resolves it; passed in when the recorder has already resolved it.</p></dd>
+
+
+<dt id="arg-keep-missing">keep_missing<a class="anchor" aria-label="anchor" href="#arg-keep-missing"></a></dt>
+<dd><p>Retain rows with missing coordinates, as the formula
+methods of <code><a href="base-r-wrappers.html">plot()</a></code> and <code><a href="base-r-wrappers.html">points()</a></code> do before drawing their marks.</p></dd>
 
 </dl></div>
     <div class="section level2">

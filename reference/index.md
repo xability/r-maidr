@@ -24,6 +24,8 @@ picture alone cannot say it
 
 - [`maidr_gantt()`](https://r.maidr.ai/reference/maidr_gantt.md) :
   Declare that a rectangle layer draws a schedule
+- [`maidr_scatter()`](https://r.maidr.ai/reference/maidr_scatter.md) :
+  Give a Base R or lattice scatter plot a measurement or a category
 - [`maidr_roc()`](https://r.maidr.ai/reference/maidr_roc.md) : Declare
   that a path layer draws a ROC curve
 - [`maidr_pr_curve()`](https://r.maidr.ai/reference/maidr_pr_curve.md) :

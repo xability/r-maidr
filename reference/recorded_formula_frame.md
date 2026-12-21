@@ -12,7 +12,8 @@ rebinding the name it came from afterwards changes nothing.
 recorded_formula_frame(
   args,
   call_env = NULL,
-  formula = recorded_formula(args, call_env)
+  formula = recorded_formula(args, call_env),
+  keep_missing = FALSE
 )
 ```
 
@@ -32,6 +33,13 @@ recorded_formula_frame(
   The formula the call carries, as
   [`recorded_formula()`](https://r.maidr.ai/reference/recorded_formula.md)
   resolves it; passed in when the recorder has already resolved it.
+
+- keep_missing:
+
+  Retain rows with missing coordinates, as the formula methods of
+  [`plot()`](https://r.maidr.ai/reference/base-r-wrappers.md) and
+  [`points()`](https://r.maidr.ai/reference/base-r-wrappers.md) do
+  before drawing their marks.
 
 ## Value
 

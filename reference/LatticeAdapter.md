@@ -110,8 +110,10 @@ The grob's role (see `LATTICE_PANEL_ROLES`), `"decoration"`,
 Group one panel's grobs into the layers it is read as
 
 Each layer is a list with the maidr `type` it is emitted as, the `role`
-of its grobs and the `grobs` themselves. A mark-per-observation type –
-points, dots, spikes – is one layer per group, named after it; a curve
+of its grobs and the `grobs` themselves. An
+[`xyplot()`](https://rdrr.io/pkg/lattice/man/xyplot.html) scatter keeps
+all point grobs together so every group shares the same scales. Other
+points, dots and spikes are one layer per group, named after it; a curve
 type is one layer per kind of curve, holding a series per group; bars,
 bins, boxes and cells are one layer for the panel.
 

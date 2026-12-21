@@ -51,7 +51,7 @@ computed them while drawing (a density curve, a loess fit).">
 <meta name="DC.format" content="text/html">
 <meta name="DC.language" content="en">
 <meta name="DC.rights" content="MIT">
-<meta name="DC.date" content="2026-10-04">
+<meta name="DC.date" content="2026-12-21">
 </head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -196,8 +196,9 @@ an overlay waiting for a chart rather than a chart.</p><div class="section">
 <h3 id="latticeadapter-detect-panel-layers-"><code>LatticeAdapter$detect_panel_layers()</code><a class="anchor" aria-label="anchor" href="#latticeadapter-detect-panel-layers-"></a></h3>
 <p>Group one panel's grobs into the layers it is read as</p>
 <p>Each layer is a list with the maidr <code>type</code> it is emitted as, the
-<code>role</code> of its grobs and the <code>grobs</code> themselves. A mark-per-observation
-type – points, dots, spikes – is one layer per group, named after it;
+<code>role</code> of its grobs and the <code>grobs</code> themselves. An <code><a href="https://rdrr.io/pkg/lattice/man/xyplot.html" class="external-link">xyplot()</a></code> scatter
+keeps all point grobs together so every group shares the same scales.
+Other points, dots and spikes are one layer per group, named after it;
 a curve type is one layer per kind of curve, holding a series per
 group; bars, bins, boxes and cells are one layer for the panel.</p><div class="section">
 <h4 id="usage-3">Usage<a class="anchor" aria-label="anchor" href="#usage-3"></a></h4>
