@@ -1,5 +1,13 @@
 # maidr (development version)
 
+* Base R `plot()` and `points()` and lattice `xyplot()` now give each
+  scatter group an instrument and let readers compare the whole cloud
+  with individual groups. `maidr_scatter()` can supply the original
+  measurement for distance, even when the drawing uses transformed sizes.
+  In its absence, varying point size or opacity provides a relative cue.
+* After moving from All to one group, individual points retain their
+  highlights in Base R, lattice and ggplot2 scatter plots.
+
 * A grouped `geom_point()` plot opens on **All** before its individual
   groups. Each point carries the legend's category and can also carry a
   numeric value mapped to colour, fill, size or alpha. For example, cars

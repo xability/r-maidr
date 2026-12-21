@@ -51,14 +51,22 @@ p
 
 ### Base R
 
+Start with all the cars together. Press Page Up to isolate one cylinder
+count. The instrument stays the same for that group. Horsepower determines
+the apparent distance. The points use a square root for their size, while
+`maidr_scatter()` gives the reader the original horsepower.
+
 ```{r}
 colors <- c("4" = "steelblue", "6" = "coral", "8" = "forestgreen")
-plot(mtcars$wt, mtcars$mpg,
-  pch = 19,
-  col = colors[as.character(mtcars$cyl)],
-  main = "Fuel Efficiency vs Vehicle Weight",
-  xlab = "Weight (1000 lbs)",
-  ylab = "Miles per Gallon"
+maidr_scatter(
+  plot(mtcars$wt, mtcars$mpg,
+    pch = 19, cex = sqrt(mtcars$hp / 100),
+    col = colors[as.character(mtcars$cyl)],
+    main = "Fuel Efficiency vs Vehicle Weight",
+    xlab = "Weight (1000 lbs)",
+    ylab = "Miles per Gallon"
+  ),
+  z = mtcars$hp, z_label = "Horsepower"
 )
 legend("topright",
   legend = c("4 cyl", "6 cyl", "8 cyl"),

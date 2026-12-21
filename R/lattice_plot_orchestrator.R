@@ -182,6 +182,12 @@ lattice_draw_gaps <- function(packets, prefix = LATTICE_PREFIX) {
 lattice_prepare <- function(plot) {
   panel_name <- lattice_panel_name(plot[["panel"]])
   if (panel_name == "panel.xyplot") {
+    # A plain, unconditioned scatter has implicit row numbers. Keep them
+    # with the observations if a spike layer orders the rows by position.
+    if (!is.null(attr(plot, "maidr_scatter")) && length(plot$panel.args) == 1L &&
+        is.null(plot$panel.args[[1L]][["subscripts"]]) && is.null(plot$call$subset)) {
+      plot$panel.args[[1L]]$subscripts <- seq_along(plot$panel.args[[1L]]$x)
+    }
     return(lattice_prepare_spikes(plot))
   }
   if (!panel_name %in% c("panel.barchart", "panel.dotplot", "panel.bwplot")) {
@@ -443,6 +449,13 @@ lattice_packet_limits <- function(limits, packet) {
 #'   layer keeps `layer`'s id; the others have none yet.
 #' @keywords internal
 lattice_split_series <- function(layer) {
+  # Keep the complete cloud immediately before its groups. As with
+  # separated curves the orchestrator gives each view its own layer id.
+  if (!is.null(layer$point_views)) {
+    views <- layer$point_views
+    layer$point_views <- NULL
+    return(c(list(layer), views))
+  }
   curves <- c("line", "step", "smooth")
   if (!layer$type %in% curves || length(layer$data) < 2L) {
     return(list(layer))

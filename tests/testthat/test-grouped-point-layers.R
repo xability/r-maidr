@@ -1,13 +1,5 @@
-# Points drawn in a colour per group are read as one layer per group
-#
-# `ggplot(d, aes(x, y, colour = group)) + geom_point()` and Base R's
-# `plot(x, y, col = colours[group])` with a `legend()` naming the colours draw
-# groups of points. Both were read as one cloud, each point carrying the group
-# in a `color` field maidr.js does not read: a reader never heard which group
-# a point was in, and PageUp said "No additional layer". A grouped lattice
-# `xyplot()` was already read as one layer per group, named after it; these
-# are now read that way too, each layer named as the legend names its group,
-# and highlighted through its own points.
+# A grouped scatter plot starts with the whole cloud. Named subsets
+# must highlight only their own marks, even after All has drawn outlines.
 
 skip_slow_file_on_cran()
 skip_if_not_installed("xml2")
@@ -23,6 +15,7 @@ grouped_render <- function(html) {
 
 # The `<use>` elements a `#id, #id, ...` selector names.
 named_marks <- function(doc, selector) {
+  selector <- gsub(":not([data-maidr-owned])", "", selector, fixed = TRUE)
   ids <- trimws(strsplit(gsub("\\", "", selector, fixed = TRUE), ",", fixed = TRUE)[[1]])
   lapply(sub("^#", "", ids), function(id) {
     xml2::xml_find_first(doc, sprintf("//*[@id='%s']", id))
@@ -140,7 +133,7 @@ base_r_grouped <- function(draw) {
   grouped_render(paste(readLines(file, warn = FALSE), collapse = "\n"))
 }
 
-test_that("a Base R scatter coloured by group is one layer per legend entry", {
+test_that("a Base R scatter starts with All followed by the legend entries", {
   skip_if_no_render()
   colours <- c("4" = "steelblue", "6" = "coral", "8" = "forestgreen")
   rendered <- base_r_grouped(function() {
@@ -148,7 +141,12 @@ test_that("a Base R scatter coloured by group is one layer per legend entry", {
     legend("topright", legend = c("4 cyl", "6 cyl", "8 cyl"), col = colours, pch = 19)
   })
 
-  expect_equal(layer_names(rendered$layers), c("4 cyl", "6 cyl", "8 cyl"))
+  expect_equal(layer_names(rendered$layers), c("All", "4 cyl", "6 cyl", "8 cyl"))
+  all <- rendered$layers[[1]]
+  expect_equal(vapply(all$data, function(p) p$x, 0), mtcars$wt)
+  expect_equal(vapply(all$data, function(p) p$zGroup, ""), paste(mtcars$cyl, "cyl"))
+  expect_false(all$scatterGroups$views)
+  rendered$layers <- rendered$layers[-1]
   for (k in seq_along(rendered$layers)) {
     rows <- mtcars[mtcars$cyl == c(4, 6, 8)[k], ]
     expect_equal(vapply(rendered$layers[[k]]$data, function(p) p$y, 0), rows$mpg)
@@ -163,7 +161,7 @@ test_that("a legend's title names the groups with their entries", {
     legend("topleft", legend = c("a", "b"), col = c("red", "blue"), pch = 1, title = "Batch")
   })
 
-  expect_equal(layer_names(rendered$layers), c("Batch a", "Batch b"))
+  expect_equal(layer_names(rendered$layers), c("All", "Batch a", "Batch b"))
 })
 
 test_that("Base R points of colours no legend names are read as one layer", {
@@ -198,7 +196,7 @@ test_that("a lattice key's title names the groups with their levels", {
   )
   layers <- lattice_rendered_layers(render_lattice(plot))
 
-  expect_equal(layer_names(layers), c("Cylinders 4", "Cylinders 6", "Cylinders 8"))
+  expect_equal(layer_names(layers), c("All", "Cylinders 4", "Cylinders 6", "Cylinders 8"))
 })
 
 test_that("each group of a strip chart is a layer named after it", {

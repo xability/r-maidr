@@ -483,7 +483,7 @@ test_that("a jittered axis is read at the data's values, not at the random offse
   d$g <- factor(rep(c("a", "b", "c"), 3))
   set.seed(7)
   r <- xy_render(lattice::xyplot(y ~ x, d, groups = g, jitter.x = TRUE, jitter.y = TRUE))
-  for (layer in lattice_rendered_layers(r)) {
+  for (layer in lattice_rendered_layers(r)[-1]) {
     rows <- d$g == layer$name
     testthat::expect_equal(unname(xy_matrix(layer$data)), unname(as.matrix(d[rows, c("x", "y")])))
   }
@@ -493,7 +493,7 @@ test_that("a jittered axis is read at the data's values, not at the random offse
 # groups
 # ------------------------------------------------------------------------------
 
-test_that("grouped points are one layer per group, named by its level and holding its rows", {
+test_that("a grouped xyplot starts with the whole cloud in drawing order", {
   skip_if_no_lattice()
   # Level "b" has no rows, and a row with no group is not drawn.
   d <- data.frame(
@@ -504,9 +504,16 @@ test_that("grouped points are one layer per group, named by its level and holdin
   r <- xy_render(lattice::xyplot(y ~ x, d, groups = g))
   layers <- lattice_rendered_layers(r)
 
-  testthat::expect_identical(vapply(layers, `[[`, "", "name"), c("a", "c"))
+  testthat::expect_identical(vapply(layers, `[[`, "", "name"), c("All", "a", "c"))
+  all_points <- layers[[1]]
+  testthat::expect_identical(unlist(all_points$scatterGroups$levels), levels(d$g))
+  testthat::expect_identical(all_points$scatterGroups$label, "g")
+  testthat::expect_false(all_points$scatterGroups$views)
+  layers <- layers[-1]
   for (layer in layers) {
     rows <- which(d$g == layer$name)
+    testthat::expect_identical(layer$scatterGroups, all_points$scatterGroups)
+    testthat::expect_identical(xy_field(layer$data, "zGroup"), as.character(d$g[rows]))
     testthat::expect_equal(unname(xy_matrix(layer$data)), unname(as.matrix(d[rows, 1:2])))
     testthat::expect_identical(lattice_selector_counts(r$doc, layer$selectors), length(rows))
   }
@@ -517,6 +524,9 @@ test_that("grouped points are one layer per group, named by its level and holdin
   # Every mark of the panel lies on the panel's one scale, each at its row.
   drawn <- do.call(rbind, lapply(layers, function(l) xy_use_positions(r$doc, l$selectors)))
   rows <- unlist(lapply(layers, function(l) which(d$g == l$name)))
+  testthat::expect_identical(xy_field(all_points$data, "zGroup"), as.character(d$g[rows]))
+  testthat::expect_equal(unname(xy_matrix(all_points$data)), unname(as.matrix(d[rows, 1:2])))
+  testthat::expect_equal(xy_use_positions(r$doc, all_points$selectors), drawn)
   xy_expect_drawn_at(drawn[, "x"], d$x[rows])
   xy_expect_drawn_at(drawn[, "y"], d$y[rows])
 })
@@ -528,9 +538,9 @@ test_that("numeric groups are named by their sorted values", {
 
   testthat::expect_identical(
     vapply(layers, `[[`, "", "name"),
-    as.character(sort(unique(mtcars$gear)))
+    c("All", as.character(sort(unique(mtcars$gear))))
   )
-  for (layer in layers) {
+  for (layer in layers[-1]) {
     rows <- mtcars$gear == as.numeric(layer$name)
     testthat::expect_equal(
       unname(xy_matrix(layer$data)),
@@ -742,18 +752,19 @@ test_that("a group's layers say what kind they are only where a panel mixes kind
     y = c(1, 3, 2, 5, 4, 6),
     g = rep(c("a", "b"), each = 3)
   )
-  # Points and the lines through them: four layers named a, b, a, b would
-  # not say which are the lines.
+  # The overview and each group need to be distinguishable from the lines.
   r <- xy_render(lattice::xyplot(y ~ x, d, groups = g, type = "b"))
   layers <- lattice_rendered_layers(r)
   testthat::expect_identical(
     vapply(layers, function(layer) paste(layer$type, layer$name), ""),
-    c("point a (point)", "point b (point)", "line a (line)", "line b (line)")
+    c("point All (point)", "point a (point)", "point b (point)", "line a (line)", "line b (line)")
   )
 
   # One kind of layer: the group is all a name has to say.
   r <- xy_render(lattice::xyplot(y ~ x, d, groups = g))
-  testthat::expect_identical(vapply(lattice_rendered_layers(r), `[[`, "", "name"), c("a", "b"))
+  testthat::expect_identical(
+    vapply(lattice_rendered_layers(r), `[[`, "", "name"), c("All", "a", "b")
+  )
 })
 
 test_that("a group's two curves of one type say which curve each is", {
@@ -790,19 +801,19 @@ test_that("a group's two curves of one type say which curve each is", {
   ))
   testthat::expect_identical(
     vapply(layers, `[[`, "", "name"),
-    c("a (point)", "b (point)", "a (loess)", "b (loess)", "a (spline)", "b (spline)")
+    c("All (point)", "a (point)", "b (point)", "a (loess)", "b (loess)", "a (spline)", "b (spline)")
   )
   rows <- d$g == "a"
   loess <- stats::loess.smooth(
     d$x[rows], d$y[rows],
     span = 2 / 3, degree = 1, family = "symmetric", evaluation = 50
   )
-  testthat::expect_equal(unname(xy_matrix(layers[[3]]$data[[1]])), cbind(loess$x, loess$y))
+  testthat::expect_equal(unname(xy_matrix(layers[[4]]$data[[1]])), cbind(loess$x, loess$y))
   spline <- stats::predict(
     stats::smooth.spline(d$x[rows], d$y[rows]),
     x = seq(1, 12, length.out = 102)
   )
-  testthat::expect_equal(unname(xy_matrix(layers[[5]]$data[[1]])), cbind(spline$x, spline$y))
+  testthat::expect_equal(unname(xy_matrix(layers[[6]]$data[[1]])), cbind(spline$x, spline$y))
 })
 
 test_that("two curves of one type kept whole say which curve each is", {
@@ -880,9 +891,11 @@ test_that("type 'b' and 'o' are read as the points and then the line through the
   d <- data.frame(x = rep(1:4, 2), y = c(1, 3, 2, 4, 5, 4, 6, 5), g = rep(c("a", "b"), each = 4))
   r <- xy_render(lattice::xyplot(y ~ x, d, groups = g, type = "b"))
   layers <- lattice_rendered_layers(r)
-  testthat::expect_identical(vapply(layers, `[[`, "", "type"), c("point", "point", "line"))
+  testthat::expect_identical(vapply(layers, `[[`, "", "type"), c("point", "point", "point", "line"))
   # Beside a line, a group's points say what they are.
-  testthat::expect_identical(vapply(layers[1:2], `[[`, "", "name"), c("a (point)", "b (point)"))
+  testthat::expect_identical(
+    vapply(layers[1:3], `[[`, "", "name"), c("All (point)", "a (point)", "b (point)")
+  )
 })
 
 # ------------------------------------------------------------------------------

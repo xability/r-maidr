@@ -117,6 +117,7 @@ reference:
       picture alone cannot say it
     contents:
       - maidr_gantt
+      - maidr_scatter
       - maidr_roc
       - maidr_pr_curve
       - maidr_volcano

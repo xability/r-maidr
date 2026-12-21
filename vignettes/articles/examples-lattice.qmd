@@ -112,16 +112,18 @@ histogram(~waiting,
 ## Scatter Plot [experimental]
 
 `xyplot()` draws points by default, and maidr reads them as a **point** layer.
-With `groups` it reads one point layer per group, named after it, so a reader
-moves between the groups with Page Up and Page Down.
+Start with all the cars and use Page Up and Page Down to compare groups.
+Each cylinder count has its own instrument. Larger horsepower values sound
+farther away. Press Enter to hear individual measurements.
 
 ```{r}
-xyplot(mpg ~ wt,
+cars <- xyplot(mpg ~ wt,
   data = mtcars, groups = factor(cyl),
   auto.key = list(title = "Cylinders", columns = 3),
   xlab = "Weight (1000 lbs)", ylab = "Miles per gallon",
   main = "Fuel economy by weight"
 )
+maidr_scatter(cars, z = mtcars$hp, z_label = "Horsepower")
 ```
 
 ## Line Plot [experimental]

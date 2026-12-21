@@ -250,6 +250,40 @@ test_that("every selector form the package builds is scoped to its chart", {
   expect_identical(maidr:::prefix_selectors(c("", " "), prefix), c("", " "))
 })
 
+test_that("inline scatter subsets keep the exclusion of highlight clones", {
+  selectors <- c(
+    "g#pts\\.1 > use:not([data-maidr-owned])",
+    "#pts\\.1\\.1:not([data-maidr-owned]), #pts\\.1\\.2:not([data-maidr-owned])"
+  )
+  json <- fixture_json(selectors)
+  out <- maidr:::inline_prefix_svg_ids(fixture_svg(json), prefix)
+  rewritten <- maidr_data_of(out)
+  expect_identical(gsub(prefix, "", rewritten, fixed = TRUE), json)
+  layer <- jsonlite::parse_json(rewritten)$subplots[[1]][[1]]$layers[[1]]
+  expect_identical(unlist(layer$selectors), c(
+    "g#mtest-pts\\.1 > use:not([data-maidr-owned])",
+    "#mtest-pts\\.1\\.1:not([data-maidr-owned]), #mtest-pts\\.1\\.2:not([data-maidr-owned])"
+  ))
+})
+
+test_that("only the literal clone exclusion may end a scoped selector", {
+  refused <- c(
+    "#a:not([other])", "#a:not([data-maidr-owned='true'])",
+    "#a:not( [data-maidr-owned])", "#a:not([data-maidr-owned], #b)",
+    "#a:not([data-maidr-owned]) > use", "#a :not([data-maidr-owned])",
+    "#a:not([data-maidr-owned]):not([data-maidr-owned])",
+    "use:not([data-maidr-owned])", "#a, use:not([data-maidr-owned])",
+    "use[id$='a']:not([data-maidr-owned])"
+  )
+  for (selector in refused) {
+    expect_error(
+      maidr:::inline_prefix_svg_ids(fixture_svg(fixture_json(selector)), prefix),
+      class = "maidr_inline_unsupported",
+      info = selector
+    )
+  }
+})
+
 test_that("a selector that cannot be scoped to its chart refuses the chart", {
   unscopable <- c(
     # no id: it would match the same shapes in every chart on the page

@@ -7,7 +7,8 @@
 recorded_formula_frame(
   args,
   call_env = NULL,
-  formula = recorded_formula(args, call_env)
+  formula = recorded_formula(args, call_env),
+  keep_missing = FALSE
 )
 }
 \arguments{
@@ -18,6 +19,9 @@ with, or NULL when every argument is a plain value.}
 
 \item{formula}{The formula the call carries, as \code{\link[=recorded_formula]{recorded_formula()}}
 resolves it; passed in when the recorder has already resolved it.}
+
+\item{keep_missing}{Retain rows with missing coordinates, as the formula
+methods of \code{plot()} and \code{points()} do before drawing their marks.}
 }
 \value{
 The model frame, or NULL when the call carries no formula or the
