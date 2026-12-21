@@ -27,7 +27,8 @@ Ggplot2PointLayerProcessor <- R6::R6Class(
       if (is.null(built)) {
         built <- ggplot2::ggplot_build(plot)
       }
-      extracted_data <- self$extract_data(plot, built, panel_id)
+      mappings <- point_mappings(plot, built, self$get_layer_index())
+      points <- self$extract_data(plot, built, panel_id, mappings)
 
       selectors <- self$generate_selectors(plot, gt, grob_id, panel_ctx)
 
@@ -35,140 +36,30 @@ Ggplot2PointLayerProcessor <- R6::R6Class(
       for (axis in c("x", "y")) {
         axes <- attach_axis_format(axes, axis, self$axis_time_format(built, axis, panel_id))
       }
-      # The values a continuous colour gives the points are named by the
-      # legend's title (`resolve_legend_label()`).
-      if (any(vapply(extracted_data, function(point) !is.null(point$z), logical(1)))) {
-        title <- resolve_legend_label(
-          plot,
-          built = built,
-          aes_names = c("colour", "color"),
-          layer_index = self$get_layer_index()
+      if (!is.null(mappings$z_label) &&
+          any(vapply(points, function(point) !is.null(point[["z"]]), logical(1)))) {
+        axes$z <- list(label = mappings$z_label)
+      }
+
+      result <- list(data = points, selectors = selectors, axes = axes)
+      if (!is.null(mappings$group)) {
+        # Keep each group's timbre stable across facets. A category absent
+        # from this panel still has its place in the overall legend. A list
+        # keeps a single level an array under jsonlite's auto_unbox.
+        result$scatterGroups <- list(
+          label = mappings$group_label, levels = as.list(mappings$levels)
         )
-        if (!is.null(title) && nzchar(title)) {
-          axes$z <- list(label = title)
+        if (is.null(panel_id)) {
+          groups <- vapply(points, function(point) point$zGroup %||% NA_character_, "")
+          present <- mappings$levels[mappings$levels %in% groups]
+          # Leave missing categories to the reader so it can give their
+          # view a localised name. Avoid hundreds of layers for ID columns.
+          if (!anyNA(groups) && length(present) > 1L && length(present) <= 256L) {
+            return(point_group_layers(result, groups, present))
+          }
         }
       }
-
-      # A facet panel's layers are read as one entry (`process_facet_panel()`),
-      # which has no room for a layer per group, so a faceted scatter is read
-      # whole, as before.
-      if (is.null(panel_id)) {
-        grouped <- self$colour_group_layers(plot, built, extracted_data, selectors, axes)
-        if (!is.null(grouped)) {
-          return(grouped)
-        }
-      }
-
-      # For point plots, data is directly the array of points
-      data <- extracted_data
-
-      list(
-        data = data,
-        selectors = selectors,
-        axes = axes
-      )
-    },
-
-    #' @description One point layer per colour group, named as the legend names it
-    #'
-    #' `aes(colour = group)` draws each group of points in its own colour and
-    #' names the colours in a legend. The layer was read as one cloud, each
-    #' point carrying the group in a `color` field maidr.js does not read, so
-    #' a reader never heard which group a point was in and could not walk one
-    #' group at a time. The groups are now layers of their own, as a grouped
-    #' lattice `xyplot()` and py-maidr's hue scatters are read: in the order
-    #' the legend lists them, each named for its entry and the legend's title
-    #' (`group_layer_name()`), and highlighted through its own points.
-    #'
-    #' ggplot2 draws every point of the layer in one grob, in row order, and
-    #' the export numbers each `<use>` by its place in it. A group's points are
-    #' named by those numbers: a selector list matches in document order,
-    #' which is the order the group's points are emitted in.
-    #'
-    #' A colour mapped to a continuous scale is a value, not a group, and is
-    #' left as it was; so is a layer in which any point has no group. Only a
-    #' plain `geom_point()` layer is split: a volcano or Manhattan layer,
-    #' read through this processor too, is one reading with its threshold,
-    #' and its colour groups are announced as each point's region.
-    #'
-    #' @param plot The ggplot2 object
-    #' @param built Built plot data
-    #' @param points The layer's points, from `extract_data()`
-    #' @param selectors The layer's selectors, from `generate_selectors()`
-    #' @param axes The layer's axes
-    #' @return A multi-layer result, or NULL when the layer is not grouped by
-    #'   colour into two groups or more
-    colour_group_layers = function(plot, built, points, selectors, axes) {
-      layer <- self$get_own_layer(plot)
-      if (is.null(layer) || !identical(class(layer$geom)[1], "GeomPoint")) {
-        return(NULL)
-      }
-      scale <- tryCatch(built$plot$scales$get_scales("colour"), error = function(e) NULL)
-      if (length(points) == 0 || is.null(scale) ||
-            !isTRUE(tryCatch(scale$is_discrete(), error = function(e) FALSE))) {
-        return(NULL)
-      }
-      groups <- vapply(
-        points,
-        function(point) if (is.null(point$color)) NA_character_ else as.character(point$color),
-        character(1)
-      )
-      if (anyNA(groups)) {
-        return(NULL)
-      }
-      limits <- tryCatch(as.character(scale$get_limits()), error = function(e) character(0))
-      levels <- c(limits[limits %in% groups], setdiff(unique(groups), limits))
-      if (length(levels) < 2L) {
-        return(NULL)
-      }
-      entries <- tryCatch(
-        as.character(scale$get_labels(levels)),
-        error = function(e) NULL
-      )
-      if (length(entries) != length(levels) || anyNA(entries)) {
-        entries <- levels
-      }
-      title <- resolve_legend_label(
-        plot,
-        built = built,
-        aes_names = c("colour", "color"),
-        layer_index = self$get_layer_index()
-      )
-
-      # The container's id, as `generate_selectors()` wrote it: `g#<id> > use`.
-      container <- NULL
-      if (length(selectors) == 1L && grepl("^g#.* > use$", selectors[[1]])) {
-        container <- sub("^g#(.*) > use$", "\\1", selectors[[1]])
-      }
-
-      layers <- lapply(seq_along(levels), function(k) {
-        at <- which(groups == levels[k])
-        layer <- list(
-          type = "point",
-          data = lapply(points[at], function(point) {
-            point$color <- NULL
-            point
-          }),
-          selectors = if (is.null(container)) {
-            list()
-          } else {
-            list(paste0("#", container, "\\.", at, collapse = ", "))
-          },
-          axes = axes,
-          name = group_layer_name(entries[k], title)
-        )
-        layer
-      })
-      list(multi_layer = TRUE, layers = layers)
-    },
-
-    #' @description Whether the plot's colour scale is discrete
-    #' @param built Built plot data
-    #' @return TRUE for a discrete colour scale; FALSE for a continuous one,
-    #'   or where the plot has none
-    colour_is_discrete = function(built) {
-      scale <- tryCatch(built$plot$scales$get_scales("colour"), error = function(e) NULL)
-      !is.null(scale) && isTRUE(tryCatch(scale$is_discrete(), error = function(e) FALSE))
+      result
     },
 
     #' @description Extract axis information from the plot
@@ -277,8 +168,9 @@ Ggplot2PointLayerProcessor <- R6::R6Class(
     #' @param plot The ggplot2 object
     #' @param built Built plot data (optional)
     #' @param panel_id Panel ID for faceted plots (optional)
-    #' @return List with points array and color information
-    extract_data = function(plot, built = NULL, panel_id = NULL) {
+    #' @param mappings Source values and legend labels from `point_mappings()`
+    #' @return List of drawn points with their mapped values and categories
+    extract_data = function(plot, built = NULL, panel_id = NULL, mappings = NULL) {
       if (is.null(built)) {
         built <- ggplot2::ggplot_build(plot)
       }
@@ -328,6 +220,13 @@ Ggplot2PointLayerProcessor <- R6::R6Class(
           drawn <- drawn & is.finite(layer_data[[aesthetic]])
         }
       }
+      # GeomPoint also drops missing sizes, shapes and colours. Keep
+      # `panel_rows` and the SVG mark numbers in step across those gaps.
+      if (identical(class(plot$layers[[layer_index]]$geom)[1], "GeomPoint")) {
+        for (aesthetic in intersect(c("size", "shape", "colour"), names(layer_data))) {
+          drawn <- drawn & !is.na(layer_data[[aesthetic]])
+        }
+      }
       if (any(!drawn)) {
         layer_data <- layer_data[drawn, , drop = FALSE]
         panel_rows <- panel_rows[drawn]
@@ -369,71 +268,8 @@ Ggplot2PointLayerProcessor <- R6::R6Class(
       # grammar, and a bar chart is navigated by category rather than by
       # distance, so nothing there subtracts one x from another.
 
-      original_data <- plot$data
-
-      plot_mapping <- plot$mapping
-      layer_mapping <- plot$layers[[layer_index]]$mapping
-
-      # Determine x, y column names
-      x_col <- if (!is.null(layer_mapping$x)) {
-        rlang::as_label(layer_mapping$x)
-      } else if (!is.null(plot_mapping$x)) {
-        rlang::as_label(plot_mapping$x)
-      } else {
-        names(original_data)[1]
-      }
-
-      y_col <- if (!is.null(layer_mapping$y)) {
-        rlang::as_label(layer_mapping$y)
-      } else if (!is.null(plot_mapping$y)) {
-        rlang::as_label(plot_mapping$y)
-      } else {
-        names(original_data)[2]
-      }
-
-      # Determine the colour aesthetic and the name it prints as
-      color_quo <- layer_mapping$colour %||% layer_mapping$color %||%
-        plot_mapping$colour %||% plot_mapping$color
-      color_col <- if (!is.null(color_quo)) rlang::as_label(color_quo) else NULL
-
-      # The mapped grouping variable (e.g. "Species") only exists in the
-      # ORIGINAL data; built data carries the mapped hex codes in
-      # `colour`. Compare against the UNFILTERED built rows: under faceting
-      # `layer_data` holds one panel while `original_data` holds every row,
-      # so comparing the two counts never matched and every faceted scatter
-      # announced raw hex codes instead of category names.
-      #
-      # `colour = factor(cyl)` names no column, so the expression is
-      # evaluated over the data the way ggplot2 evaluates it, and the level
-      # each row was drawn with is announced rather than its hex code.
-      color_values <- NULL
-      z_values <- NULL
-      if (!is.null(color_col)) {
-        mapped <- if (color_col %in% names(original_data)) {
-          original_data[[color_col]]
-        } else {
-          tryCatch(
-            rlang::eval_tidy(color_quo, data = original_data),
-            error = function(e) NULL
-          )
-        }
-        if (
-          length(mapped) == nrow(original_data) &&
-            nrow(original_data) == nrow(full_layer_data)
-        ) {
-          color_values <- as.character(mapped)[panel_rows]
-          # A colour on a continuous scale, as `aes(colour = depth)` maps
-          # it, is a value the legend's colour bar reads off: each point
-          # carries it as its `z`, which maidr.js announces under the
-          # legend's title and sounds as the point's intensity. It was
-          # carried only as text in `color`, which maidr.js does not read,
-          # so a reader heard nothing of it.
-          if (is.numeric(mapped) && !self$colour_is_discrete(built)) {
-            z_values <- as.numeric(mapped)[panel_rows]
-          }
-        } else if ("colour" %in% names(layer_data)) {
-          color_values <- as.character(layer_data$colour)
-        }
+      if (is.null(mappings)) {
+        mappings <- point_mappings(plot, built, layer_index)
       }
 
       # Back into the space the reader sees. ggplot2 transforms before the
@@ -484,11 +320,15 @@ Ggplot2PointLayerProcessor <- R6::R6Class(
           point$yLabel <- y_label
         }
 
-        if (!is.null(color_values)) {
-          point$color <- color_values[i]
+        row <- panel_rows[i]
+        if (!is.null(mappings$color)) {
+          point$color <- mappings$color[row]
         }
-        if (!is.null(z_values) && is.finite(z_values[i])) {
-          point$z <- z_values[i]
+        if (!is.null(mappings$z) && is.finite(mappings$z[row])) {
+          point$z <- mappings$z[row]
+        }
+        if (!is.null(mappings$group) && !is.na(mappings$group[row])) {
+          point$zGroup <- mappings$group[row]
         }
 
         points[[i]] <- point
@@ -554,6 +394,18 @@ Ggplot2PointLayerProcessor <- R6::R6Class(
     #' @param grob_id Grob ID for faceted plots (optional)
     #' @return List of selectors
     generate_selectors = function(plot, gt = NULL, grob_id = NULL, panel_ctx = NULL) {
+      # A second point layer draws into its own grob. Its category
+      # selectors must refer to that grob's marks, not the first one's.
+      if (is.null(grob_id) && identical(class(self$get_own_layer(plot)$geom)[1], "GeomPoint")) {
+        if (is.null(gt)) {
+          gt <- ggplot2::ggplotGrob(plot)
+        }
+        grob <- self$find_layer_grob_tree(plot, gt, panel_ctx)
+        if (!is.null(grob)) {
+          grob_id <- grob$name
+          panel_ctx <- NULL
+        }
+      }
       if (!is.null(panel_ctx) && !is.null(gt)) {
         panel_grob <- self$find_panel_grob(gt, panel_ctx)
         if (is.null(panel_grob)) {

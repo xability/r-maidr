@@ -48,14 +48,20 @@ layer_names <- function(layers) {
   vapply(layers, function(layer) layer$name, character(1))
 }
 
-test_that("a ggplot2 scatter coloured by group is one layer per group", {
+test_that("a ggplot2 scatter has all points followed by one layer per group", {
   skip_if_no_render()
   plot <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, colour = factor(cyl))) +
     ggplot2::geom_point() +
     ggplot2::labs(colour = "Cylinders")
   rendered <- grouped_render(rendered(plot))
 
-  expect_equal(layer_names(rendered$layers), c("Cylinders 4", "Cylinders 6", "Cylinders 8"))
+  expect_equal(layer_names(rendered$layers), c("All", "Cylinders 4", "Cylinders 6", "Cylinders 8"))
+  all_points <- rendered$layers[[1]]
+  expect_equal(vapply(all_points$data, function(p) p$x, 0), mtcars$wt)
+  expect_equal(vapply(all_points$data, function(p) p$zGroup, ""), as.character(mtcars$cyl))
+  expect_equal(unlist(all_points$scatterGroups$levels), c("4", "6", "8"))
+  expect_false(all_points$scatterGroups$views)
+  rendered$layers <- rendered$layers[-1]
   for (k in seq_along(rendered$layers)) {
     layer <- rendered$layers[[k]]
     rows <- mtcars[mtcars$cyl == c(4, 6, 8)[k], ]
@@ -77,7 +83,7 @@ test_that("a group whose name begins with the legend's title is named by itself"
     ggplot2::geom_point() +
     ggplot2::labs(colour = "Group")
 
-  expect_equal(layer_names(layers_from(rendered(plot))), c("Group A", "Group B"))
+  expect_equal(layer_names(layers_from(rendered(plot))), c("All", "Group A", "Group B"))
 })
 
 test_that("a colour mapped to a continuous value is not a group", {

@@ -22,7 +22,7 @@ test_that("a scatter coloured by an expression announces the level names", {
   layers <- maidr:::Ggplot2PlotOrchestrator$new(p)$generate_maidr_data()$subplots[[1]][[1]]$layers
   expect_equal(
     vapply(layers, function(layer) layer$name, character(1)),
-    c("factor(cyl) 4", "factor(cyl) 6", "factor(cyl) 8")
+    c("All", "factor(cyl) 4", "factor(cyl) 6", "factor(cyl) 8")
   )
 
   faceted <- colours_announced(p + ggplot2::facet_wrap(~am))

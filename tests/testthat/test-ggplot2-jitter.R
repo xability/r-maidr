@@ -128,8 +128,8 @@ test_that("position_jitterdodge is undone on the axis it displaces", {
   df <- likert_df()
   plot <- ggplot2::ggplot(df, ggplot2::aes(g, score, colour = h)) +
     ggplot2::geom_point(position = ggplot2::position_jitterdodge())
-  # Read as a layer per colour, each holding its rows in their order.
-  rows <- df[order(df$h), ]
+  # All preserves drawing order. The following layers preserve group order.
+  rows <- rbind(df, df[order(df$h), ])
 
   testthat::expect_equal(xs_of(plot), as.numeric(factor(rows$g)))
   testthat::expect_equal(ys_of(plot), as.numeric(rows$score))
@@ -150,7 +150,7 @@ test_that("a jitterdodge keeps the grouping its dodge was drawing", {
 
   testthat::expect_equal(
     vapply(layers, function(layer) layer$name, character(1)),
-    c("h p", "h q")
+    c("All", "h p", "h q")
   )
 })
 
@@ -162,8 +162,8 @@ test_that("an explicit jitterdodge height is undone too", {
   plot <- ggplot2::ggplot(df, ggplot2::aes(g, score, colour = h)) +
     ggplot2::geom_point(position = ggplot2::position_jitterdodge(jitter.height = 0.4))
 
-  # A layer per colour, each holding its rows in their order.
-  testthat::expect_equal(ys_of(plot), as.numeric(df$score[order(df$h)]))
+  # Read every point once in All and once in its colour group.
+  testthat::expect_equal(ys_of(plot), as.numeric(c(df$score, df$score[order(df$h)])))
 })
 
 test_that("every point lands on its category rather than beside it", {

@@ -1,3 +1,11 @@
+# maidr (development version)
+
+* A grouped `geom_point()` plot opens on **All** before its individual
+  groups. Each point carries the legend's category and can also carry a
+  numeric value mapped to colour, fill, size or alpha. For example, cars
+  grouped by cylinder count and sized by horsepower retain both values.
+  The plot uses the layer's own data and mappings, including within facets.
+
 # maidr 0.6.1
 
 * Shorten the Windows CRAN test run while preserving the full suite in CI.

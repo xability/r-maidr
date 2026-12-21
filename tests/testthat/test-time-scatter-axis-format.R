@@ -93,7 +93,7 @@ test_that("every colour group and facet panel of a scatter over date-times has t
   grouped <- maidr:::Ggplot2PlotOrchestrator$new(
     ggplot2::ggplot(frame, ggplot2::aes(t, y, colour = g)) + ggplot2::geom_point()
   )$generate_maidr_data()$subplots[[1]][[1]]$layers
-  testthat::expect_length(grouped, 2L)
+  testthat::expect_length(grouped, 3L)
   for (layer in grouped) {
     testthat::expect_identical(layer$axes$x$format, zone)
   }
