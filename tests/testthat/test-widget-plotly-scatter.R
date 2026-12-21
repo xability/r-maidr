@@ -93,6 +93,26 @@ test_that("unrelated traces stay untouched and ambiguous vectors are declined", 
   expect_error(widget_plotly_scatter(w, list(z = 1:4)), "Cannot align")
 })
 
+test_that("traces sharing one name are left to the ordinary reader", {
+  # A name is how a trace is matched to its group. Two traces called the
+  # same thing cannot be told apart, so no rows are guessed for either.
+  d <- transform(plotly_scatter_data(), x = 1:4, y = 5:8)
+  w <- plotly::plot_ly(type = "scatter", mode = "markers")
+  w <- plotly::add_markers(w, data = d[1:2, ], x = ~x, y = ~y, name = "same")
+  w <- plotly::add_markers(w, data = d[3:4, ], x = ~x, y = ~y, name = "same")
+  expect_identical(widget_plotly_scatter(w, list())$scatter, list())
+  expect_error(
+    widget_plotly_scatter(w, list(z = d$hp, group = as.character(d$site))),
+    "Cannot align"
+  )
+
+  w <- plotly::plot_ly(
+    d, x = ~x, y = ~y, color = ~site, name = "same",
+    type = "scatter", mode = "markers"
+  )
+  expect_identical(suppressWarnings(widget_plotly_scatter(w, list()))$scatter, list())
+})
+
 test_that("an already built scatter can omit a missing coordinate without shifting z", {
   d <- plotly_scatter_data()
   d$y[2] <- NA
