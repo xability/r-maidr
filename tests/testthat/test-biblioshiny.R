@@ -1,0 +1,97 @@
+test_that("PRISMA keeps both sources, criteria, zero exclusions and the final cohort", {
+  p <- list(
+    db_name = "WoS", query = "visualization", n_total = 18,
+    other_source = "Manual search", n_other = 2,
+    steps = data.frame(
+      phase = c("Screening", "Eligibility"), criterion = c("Language", "Year"),
+      values = c("Korean", ""), n_remaining = c(17, 17), n_excluded = c(3, 0)
+    ),
+    n_included = 17
+  )
+  nodes <- maidr:::biblioshiny_prisma(p)$data
+  expect_null(names(nodes))
+  expect_equal(nodes[[1]]$attributes$Query, "visualization")
+  expect_equal(nodes[[3]]$inputs, list("db", "other"))
+  expect_equal(nodes[[3]]$attributes$Records, 20)
+  expect_equal(nodes[[4]]$attributes$Filter, "Korean")
+  expect_equal(nodes[[6]]$attributes$Phase, "Eligibility")
+  expect_equal(nodes[[7]]$inputs, list("remaining1"))
+  expect_equal(nodes[[7]]$attributes$Records, 0)
+  expect_equal(nodes[[8]]$inputs, list("remaining2"))
+  expect_equal(nodes[[8]]$attributes$Records, 17)
+
+  p$steps <- data.frame()
+  p$n_other <- 0
+  p$n_included <- 18
+  short <- maidr:::biblioshiny_prisma(p)$data
+  expect_length(short, 3L)
+  expect_equal(short[[3]]$inputs, list("total"))
+})
+
+test_that("only matching Biblioshiny renderers are decorated", {
+  code <- quote({
+    output$refMatch_variantsPlot <- renderPlot(draw())
+    output$wordcloud <- wordcloud2::renderWordcloud2(cloud())
+    output$unrelated <- renderPlot(draw())
+    output$prismaPlotOutput <- renderUI(draw())
+    output$save <- downloadHandler(content = function(path) draw())
+  })
+  result <- maidr:::biblioshiny_outputs(code)
+  expect_equal(result$static, "refMatch_variantsPlot")
+  expect_identical(result$body[[2]][[3]], quote(.maidr_static(draw())))
+  expect_identical(result$body[[3]][[3]], quote(.maidr_cloud(cloud())))
+  for (i in 4:6) expect_identical(result$body[[i]], code[[i]])
+  expect_error(maidr_biblioshiny(use_cdn = NA), "must be TRUE or FALSE")
+})
+
+test_that("an installed Biblioshiny server still exposes the expected chart outputs", {
+  skip_if_not_installed("bibliometrix", "5.6.0")
+  path <- system.file("biblioshiny", "server.R", package = "bibliometrix")
+  # Parsing alone avoids the app's automatic installation of extra packages.
+  statements <- parse(path, keep.source = FALSE)
+  server <- Filter(function(s) {
+    is.call(s) && identical(s[[1]], quote(`<-`)) && identical(s[[2]], quote(server))
+  }, as.list(statements))
+  expect_length(server, 1)
+  decorated <- maidr:::biblioshiny_outputs(server[[1]][[3]][[3]])
+  expect_setequal(decorated$static, c("refMatch_clusterSizePlot",
+                                     "refMatch_variantsPlot", "prismaPlotOutput"))
+  names <- all.names(decorated$body)
+  expect_true(all(c(".maidr_cloud", "renderVisNetwork", "renderPlotly") %in% names))
+})
+
+test_that("the widget wrapper evaluates a reactive once per render in the server scope", {
+  # Same calling convention as renderVisNetwork() and renderWordcloud2().
+  render <- function(expr, env = parent.frame(), quoted = FALSE) {
+    f <- shiny::installExprFunction(substitute(expr), "f", env, quoted = TRUE)
+    f
+  }
+  wrapped <- maidr:::biblioshiny_renderer(render, FALSE)
+  hits <- 0
+  draw <- wrapped({
+    hits <<- hits + 1
+    if (hits == 1L) return(NULL)
+    htmlwidgets::createWidget("wordcloud2", list(word = "design", freq = hits),
+                              package = "wordcloud2")
+  })
+  expect_equal(hits, 0)
+  expect_null(draw())
+  widget <- draw()
+  expect_equal(hits, 2)
+  expect_equal(widget$jsHooks$render[[1]]$data$adapter, "wordcloud2")
+  expect_equal(widget$x$freq, 2)
+})
+
+test_that("each Biblioshiny session gets a private scratch directory", {
+  session <- shiny::MockShinySession$new()
+  on.exit(session$close())
+  path <- shiny::withReactiveDomain(session, maidr:::biblioshiny_workdir())
+  expect_true(dir.exists(path))
+  expect_identical(dirname(path), tempdir())
+  unlink(path, recursive = TRUE)
+  again <- shiny::withReactiveDomain(session, maidr:::biblioshiny_workdir())
+  expect_identical(again, path)
+  expect_true(dir.exists(path))
+  session$close()
+  expect_false(dir.exists(path))
+})

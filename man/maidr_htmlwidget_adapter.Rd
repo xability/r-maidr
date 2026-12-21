@@ -10,7 +10,7 @@ maidr_htmlwidget_adapter(widget)
 \item{widget}{The object passed to \code{\link[=maidr_htmlwidget]{maidr_htmlwidget()}}.}
 }
 \value{
-\code{"plotly"}, \code{"highcharts"} or \code{"echarts"}.
+\code{"plotly"}, \code{"highcharts"}, \code{"echarts"}, \code{"visNetwork"} or \code{"wordcloud2"}.
 }
 \description{
 Which MAIDR adapter reads a widget

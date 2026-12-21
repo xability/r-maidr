@@ -2,7 +2,7 @@
 % Please edit documentation in R/htmlwidget_bridge.R
 \name{maidr_htmlwidget}
 \alias{maidr_htmlwidget}
-\title{Make a plotly, highcharter or echarts4r htmlwidget accessible}
+\title{Make an interactive chart htmlwidget accessible}
 \usage{
 maidr_htmlwidget(
   widget,
@@ -12,7 +12,8 @@ maidr_htmlwidget(
 )
 }
 \arguments{
-\item{widget}{An htmlwidget created by plotly, highcharter or echarts4r.}
+\item{widget}{An htmlwidget created by plotly, highcharter, echarts4r,
+visNetwork or wordcloud2.}
 
 \item{use_cdn}{Logical. Where the MAIDR scripts are loaded from:
 \itemize{
@@ -45,7 +46,8 @@ reads once it has been drawn. \code{NULL} (default) takes
 nothing, so maidr.js uses the reader's own setting. A plotly chart is
 read by the MAIDR core itself, which takes no hover mode from R: an
 explicit \code{hover_mode} is refused for one, and the option is not
-applied to it.}
+applied to it. The two canvas widgets have no individual marks for
+pointer navigation and also refuse an explicit \code{hover_mode}.}
 }
 \value{
 The widget, with MAIDR attached. Print it, return it from a
@@ -54,9 +56,9 @@ Shiny render function, or save it as you would the original.
 \description{
 Attaches MAIDR to an interactive chart drawn by another R package, so a
 screen reader user can explore it with the keyboard, hear it as
-sonification, and read it as text and braille. The chart is read by the
-MAIDR JavaScript adapter for the library that draws it, once it has been
-drawn in the browser; nothing about it is recomputed in R.
+sonification, and read it as text and braille. MAIDR reads the chart in
+the browser or, for visNetwork and wordcloud2, uses the data supplied to
+the canvas widget in R.
 }
 \details{
 Supported widgets:
@@ -70,6 +72,13 @@ page by itself, so no adapter is added.
 switched to ECharts' SVG renderer, since MAIDR highlights the mark
 being read by finding it among the drawn SVG elements, and the
 default canvas renderer draws none.
+\item \strong{visNetwork}: networks supplied as nodes and edges.
+Follow links in either direction for undirected links, or along the
+arrows for directed links. Edge labels, weights and node attributes
+are read with the nodes. DOT and Gephi imports are unsupported.
+\item \strong{wordcloud2}: terms with their original positive weights,
+including terms too large to fit on the canvas. Both canvas widgets
+support keyboard exploration without individual mark highlighting.
 }
 
 Which chart types each library supports is decided by its MAIDR adapter;
@@ -79,7 +88,8 @@ is left as it was drawn, with a warning in the browser console.
 The widget keeps working everywhere an htmlwidget does: the RStudio
 viewer, \code{htmlwidgets::saveWidget()}, R Markdown and Quarto documents,
 and Shiny (\code{plotly::renderPlotly()},
-\code{highcharter::renderHighchart()}, \code{echarts4r::renderEcharts4r()}),
+\code{highcharter::renderHighchart()}, \code{echarts4r::renderEcharts4r()},
+\code{visNetwork::renderVisNetwork()}, \code{wordcloud2::renderWordcloud2()}),
 where the chart is read again each time the server re-renders it.
 
 Applying it twice returns the widget unchanged.

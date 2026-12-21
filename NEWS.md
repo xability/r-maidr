@@ -1,5 +1,10 @@
 # maidr (development version)
 
+* `maidr_bibliometrix()` opens the figures in a bibliometrix result on
+  one page. `maidr_biblioshiny()` adds chart navigation to the Biblioshiny
+  dashboard, including reference matching, metadata trends and PRISMA.
+* `maidr_htmlwidget()` reads visNetwork graphs and wordcloud2 term weights.
+
 * Base R `plot()` and `points()` and lattice `xyplot()` now give each
   scatter group an instrument and let readers compare the whole cloud
   with individual groups. `maidr_scatter()` can supply the original
