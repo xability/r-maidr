@@ -7,7 +7,6 @@
   In its absence, varying point size or opacity provides a relative cue.
 * After moving from All to one group, individual points retain their
   highlights in Base R, lattice and ggplot2 scatter plots.
-
 * A grouped `geom_point()` plot opens on **All** before its individual
   groups. Each point carries the legend's category and can also carry a
   numeric value mapped to colour, fill, size or alpha. For example, cars
