@@ -699,7 +699,11 @@ MAIDR_HTMLWIDGET_BIND_JS <- "function (el, x, data) {
     }
     instance.on('finished', once);
     window.requestAnimationFrame(function () {
-      if (!done && !instance.isDisposed() && instance.getZr().animation.isFinished()) once();
+      // `animation.isFinished()` is ECharts' own, not its public API. If a
+      // release drops it, the `finished` event above still reads the chart.
+      try {
+        if (!done && !instance.isDisposed() && instance.getZr().animation.isFinished()) once();
+      } catch (e) {}
     });
   }
 }"
