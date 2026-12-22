@@ -2,7 +2,7 @@
 
 skip_slow_file_on_cran()
 
-cluster_layers <- function(draw) {
+cluster_page <- function(draw) {
   grDevices::pdf(NULL)
   device_id <- grDevices::dev.cur()
   clear_base_r_device(device_id)
@@ -13,8 +13,13 @@ cluster_layers <- function(draw) {
     unlink(file)
   })
   draw()
-  suppressWarnings(suppressMessages(save_html(file = file)))
-  layers_from(paste(readLines(file, warn = FALSE), collapse = "\n"))
+  suppressMessages(save_html(file = file))
+  paste(readLines(file, warn = FALSE), collapse = "\n")
+}
+cluster_layers <- function(draw) layers_from(cluster_page(draw))
+cluster_svg <- function(draw) {
+  page <- cluster_page(draw)
+  regmatches(page, gregexpr("<use[^>]*>", page))[[1]]
 }
 zgroups <- function(layer) vapply(layer$data, function(p) p$zGroup %||% NA_character_, "")
 names_of <- function(layers) vapply(layers, function(l) l$name %||% "", "")
@@ -104,4 +109,25 @@ test_that("marks that do not follow the clusters are left alone", {
   layers <- cluster_layers(function() plot(x, y, col = km$cluster * size))
   expect_length(layers, 1)
   expect_null(layers[[1]]$scatterGroups)
+})
+
+test_that("a factor colours the points by its codes, as R draws them", {
+  skip_if_no_render()
+  fills <- function(values) {
+    marks <- cluster_svg(function() plot(1:4, 1:4, pch = 19, col = factor(values)))
+    sub('.*fill="([^"]*)".*', "\\1", marks)
+  }
+  colours <- grDevices::col2rgb(grDevices::palette()[c(1, 2, 3, 1)])
+  drawn <- sprintf("rgb(%d,%d,%d)", colours[1, ], colours[2, ], colours[3, ])
+  # col2rgb() refuses a factor with a level "0", which R itself draws.
+  expect_equal(fills(c(4, 6, 8, 4)), drawn)
+  expect_equal(fills(c("a", "b", "c", "a")), drawn)
+  expect_equal(fills(c(0, 1, 2, 0)), drawn)
+})
+
+test_that("factor(db$cluster) names the clusters and the noise", {
+  skip_if_no_render()
+  db <- structure(list(cluster = c(1L, 1L, 1L, 2L, 2L, 2L, 0L, 0L)), class = "dbscan")
+  layers <- cluster_layers(function() plot(x, y, pch = 19, col = factor(db$cluster)))
+  expect_equal(unlist(layers[[1]]$scatterGroups$levels), c("1", "2", "Noise"))
 })

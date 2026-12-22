@@ -5,6 +5,9 @@
   `pch = d$cluster_id`, tells the reader which cluster each point is in and
   can be read one cluster at a time. Without a legend it was one set of
   unnamed points. Cluster 0 of a dbscan is called "Noise".
+* A Base R scatter plot coloured by a factor with a level "0", as in
+  `col = factor(db$cluster)`, is an interactive chart. It was a static
+  picture.
 * A scatter plot says which of its axes is logarithmic, in ggplot2
   (`scale_x_log10()` and any other logarithm), base R (`log = "x"`) and
   lattice (`scales = list(x = list(log = 10))`). The grid a reader moves by
