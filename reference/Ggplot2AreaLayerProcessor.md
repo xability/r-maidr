@@ -536,11 +536,13 @@ A named list of group key to label
 
 The fill levels, in the order ggplot2 numbered the groups.
 
-ggplot2 numbers the groups in `add_group()` from the values the fill
-mapping gives on the data: the levels present, in a factor's order, or
-sorted. A scale's `limits` play no part, and a level no row holds
-numbers no group, so the levels are read from those values – a column,
-or an expression such as `factor(wt %% 2)` – and never from the scale.
+ggplot2 numbers the groups in
+[`add_group()`](https://rdrr.io/pkg/rENA/man/add_group.html) from the
+values the fill mapping gives on the data: the levels present, in a
+factor's order, or sorted. A scale's `limits` play no part, and a level
+no row holds numbers no group, so the levels are read from those values
+– a column, or an expression such as `factor(wt %% 2)` – and never from
+the scale.
 
 The values are those of the layer, as ggplot2 evaluates them: the
 layer's own fill mapping, else the plot's unless `inherit.aes = FALSE`,

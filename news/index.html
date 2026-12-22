@@ -31,7 +31,7 @@
 <meta name="DC.format" content="text/html">
 <meta name="DC.language" content="en">
 <meta name="DC.rights" content="MIT">
-<meta name="DC.date" content="2026-12-21">
+<meta name="DC.date" content="2026-12-22">
 </head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -85,7 +85,8 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="maidr-development-version">maidr (development version)<a class="anchor" aria-label="anchor" href="#maidr-development-version"></a></h2>
-<ul><li><p><code><a href="../reference/maidr_bibliometrix.html">maidr_bibliometrix()</a></code> opens the figures in a bibliometrix result on one page. <code><a href="../reference/maidr_biblioshiny.html">maidr_biblioshiny()</a></code> adds chart navigation to the Biblioshiny dashboard, including reference matching, metadata trends and PRISMA. Specialized Plotly readings for rankings, maps and thematic flows require the core update in xability/maidr#1941. The 5.2.0 bundle uses the previous Plotly reader until the automatic bundle refresh.</p></li>
+<ul><li><p><code><a href="../reference/maidr_ena.html">maidr_ena()</a></code> opens the epistemic network analysis plots of rENA: the network of codes with the weight of every connection, subtracted networks, where each code sits, group means with their confidence and outlier intervals, units and trajectories. It reads a plot, a movie, a model’s plots or a list of them, drawn with plotly or with qeviz. Each code is read with its total connection weight once the bundle carries the core update in xability/maidr#1942. Until then the weights are listed in a second network layer.</p></li>
+<li><p><code><a href="../reference/maidr_bibliometrix.html">maidr_bibliometrix()</a></code> opens the figures in a bibliometrix result on one page. <code><a href="../reference/maidr_biblioshiny.html">maidr_biblioshiny()</a></code> adds chart navigation to the Biblioshiny dashboard, including reference matching, metadata trends and PRISMA. Specialized Plotly readings for rankings, maps and thematic flows require the core update in xability/maidr#1941. The 5.2.0 bundle uses the previous Plotly reader until the automatic bundle refresh.</p></li>
 <li><p><code><a href="../reference/maidr_htmlwidget.html">maidr_htmlwidget()</a></code> reads visNetwork graphs and wordcloud2 term weights.</p></li>
 <li><p>Base R <code><a href="../reference/base-r-wrappers.html">plot()</a></code> and <code><a href="../reference/base-r-wrappers.html">points()</a></code> and lattice <code><a href="https://rdrr.io/pkg/lattice/man/xyplot.html" class="external-link">xyplot()</a></code> now give each scatter group an instrument and let readers compare the whole cloud with individual groups. <code><a href="../reference/maidr_scatter.html">maidr_scatter()</a></code> can supply the original measurement for distance, even when the drawing uses transformed sizes. In its absence, varying point size or opacity provides a relative cue.</p></li>
 <li><p>After moving from All to one group, individual points retain their highlights in Base R, lattice and ggplot2 scatter plots.</p></li>

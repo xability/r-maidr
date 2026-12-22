@@ -11,8 +11,8 @@ Primary user-facing functions for creating accessible plots
 
 ## Interactive htmlwidgets
 
-Explore charts from bibliometrix, Biblioshiny, plotly, highcharter,
-echarts4r, visNetwork and wordcloud2
+Explore charts from bibliometrix, Biblioshiny, rENA, plotly,
+highcharter, echarts4r, visNetwork and wordcloud2
 
 - [`maidr_htmlwidget()`](https://r.maidr.ai/reference/maidr_htmlwidget.md)
   : Make an interactive chart htmlwidget accessible
@@ -20,6 +20,8 @@ echarts4r, visNetwork and wordcloud2
   : Explore bibliometrix charts with MAIDR
 - [`maidr_biblioshiny()`](https://r.maidr.ai/reference/maidr_biblioshiny.md)
   : Launch Biblioshiny with accessible charts
+- [`maidr_ena()`](https://r.maidr.ai/reference/maidr_ena.md) : Explore
+  epistemic network analysis plots with MAIDR
 
 ## Declaring what a layer means
 
