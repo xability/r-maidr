@@ -3,6 +3,9 @@
 * `maidr_bibliometrix()` opens the figures in a bibliometrix result on
   one page. `maidr_biblioshiny()` adds chart navigation to the Biblioshiny
   dashboard, including reference matching, metadata trends and PRISMA.
+  Specialized Plotly readings for rankings, maps and thematic flows require
+  the core update in xability/maidr#1941. The 5.2.0 bundle uses the previous
+  Plotly reader until the automatic bundle refresh.
 * `maidr_htmlwidget()` reads visNetwork graphs and wordcloud2 term weights.
 
 * Base R `plot()` and `points()` and lattice `xyplot()` now give each

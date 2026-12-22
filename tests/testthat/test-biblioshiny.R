@@ -101,7 +101,8 @@ test_that("each Biblioshiny session gets a private scratch directory", {
   on.exit(session$close())
   path <- shiny::withReactiveDomain(session, maidr:::biblioshiny_workdir())
   expect_true(dir.exists(path))
-  expect_identical(dirname(path), tempdir())
+  # On Windows dirname() converts backslashes even when tempdir() mixes both.
+  expect_identical(normalizePath(dirname(path)), normalizePath(tempdir()))
   unlink(path, recursive = TRUE)
   again <- shiny::withReactiveDomain(session, maidr:::biblioshiny_workdir())
   expect_identical(again, path)
