@@ -106,12 +106,13 @@ reference:
 
   - title: Interactive htmlwidgets
     desc: >
-      Explore charts from bibliometrix, Biblioshiny, plotly, highcharter,
-      echarts4r, visNetwork and wordcloud2
+      Explore charts from bibliometrix, Biblioshiny, rENA, plotly,
+      highcharter, echarts4r, visNetwork and wordcloud2
     contents:
       - maidr_htmlwidget
       - maidr_bibliometrix
       - maidr_biblioshiny
+      - maidr_ena
 
   - title: Declaring what a layer means
     desc: >

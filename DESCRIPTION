@@ -19,7 +19,8 @@ Description: Provides accessible, interactive visualizations through the 'MAIDR'
     multi-panel layouts (including patchwork), and multi-layered plot combinations.
     Also makes 'plotly', 'highcharter' and 'echarts4r' 'htmlwidgets' accessible
     by attaching the matching 'MAIDR' JavaScript adapter. Reads 'visNetwork'
-    and 'wordcloud2' widgets and charts in 'bibliometrix' and 'Biblioshiny'. Enables
+    and 'wordcloud2' widgets, charts in 'bibliometrix' and 'Biblioshiny' and
+    the epistemic network plots of 'rENA'. Enables
     data exploration for users with visual impairments through multiple sensory
     modalities. For more details see the 'MAIDR' project
     <https://maidr.ai/>.
@@ -84,6 +85,7 @@ Suggests:
     ggraph,
     igraph,
     bibliometrix (>= 5.6.0),
+    rENA,
     Hmisc,
     plotly,
     highcharter,
