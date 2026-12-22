@@ -40,7 +40,9 @@ matching plots and PRISMA flow diagram keyboard navigable.
 }
 \details{
 The integration targets the two-file app in bibliometrix 5.6. The app's
-own startup checks run as usual and may install missing dependencies.
+own startup checks may install missing dependencies in your R library.
+While the app runs, the working directory is the installed app directory.
+The launcher restores your working directory when the app stops.
 The installed app files and the regular \code{bibliometrix::biblioshiny()}
 entry point are unchanged. Use \code{\link[=maidr_bibliometrix]{maidr_bibliometrix()}} for analysis
 results outside the dashboard.

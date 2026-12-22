@@ -6,7 +6,9 @@
 #' matching plots and PRISMA flow diagram keyboard navigable.
 #'
 #' The integration targets the two-file app in bibliometrix 5.6. The app's
-#' own startup checks run as usual and may install missing dependencies.
+#' own startup checks may install missing dependencies in your R library.
+#' While the app runs, the working directory is the installed app directory.
+#' The launcher restores your working directory when the app stops.
 #' The installed app files and the regular `bibliometrix::biblioshiny()`
 #' entry point are unchanged. Use [maidr_bibliometrix()] for analysis
 #' results outside the dashboard.
@@ -39,6 +41,7 @@ maidr_biblioshiny <- function(host = getOption("shiny.host", "127.0.0.1"),
   # runApp(directory), keep that working directory until the app stops.
   old <- setwd(directory)
   on.exit(setwd(old), add = TRUE)
+  # Biblioshiny sets this option in server.R using maxUploadSize.
   opts <- options("shiny.maxRequestSize")
   on.exit(options(opts), add = TRUE)
   app <- biblioshiny_app(use_cdn, maxUploadSize, max.rows)
@@ -179,6 +182,23 @@ biblioshiny_renderer <- function(renderer, use_cdn) {
   }
 }
 
+# Biblioshiny 5.6 embeds reorder(substr(...)) inside coord_flip(). The bar
+# reader needs a named category column to pair each reference with its count.
+biblioshiny_reference_bars <- function(plot) {
+  d <- plot$data
+  if (!inherits(plot$coordinates, "CoordFlip") ||
+      !all(c("CR_canonical", "n_variants") %in% names(d))) return(plot)
+  labels <- substr(d$CR_canonical, 1L, 40L)
+  # Two citations can share their first 40 characters. Keep them distinct.
+  shared <- duplicated(labels) | duplicated(labels, fromLast = TRUE)
+  labels[shared] <- as.character(d$CR_canonical[shared])
+  d$reference <- stats::reorder(labels, d$n_variants)
+  plot$data <- d[order(d$reference), , drop = FALSE]
+  plot$mapping <- ggplot2::aes(x = .data$n_variants, y = .data$reference)
+  plot$coordinates <- ggplot2::coord_cartesian()
+  plot + ggplot2::labs(x = plot$labels$y, y = "Reference")
+}
+
 biblioshiny_static <- function(use_cdn) {
   function(expr) {
     scope <- new.env(parent = parent.frame())
@@ -194,7 +214,9 @@ biblioshiny_static <- function(use_cdn) {
     draw <- shiny::installExprFunction(substitute(expr), "draw", scope, quoted = TRUE)
     shiny::renderUI({
       chart <- draw()
-      if (inherits(chart, "ggplot")) maidr_widget(chart, use_cdn) else chart
+      if (inherits(chart, "ggplot")) {
+        maidr_widget(biblioshiny_reference_bars(chart), use_cdn)
+      } else chart
     })
   }
 }

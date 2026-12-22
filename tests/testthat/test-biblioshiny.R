@@ -130,3 +130,25 @@ test_that("map frequencies follow the drawn positions without changing marker si
   plot$data <- plot$data[2:1, ]
   expect_identical(render(plot), convert(plot))
 })
+
+test_that("reference matching pairs each citation with its own variant count", {
+  prefix <- strrep("A", 40)
+  d <- data.frame(CR_canonical = c(paste0(prefix, " 2020"), "Lee", paste0(prefix, " 2021")),
+                  n_variants = c(4, 1, 2))
+  plot <- ggplot2::ggplot(d, ggplot2::aes(
+    x = reorder(substr(CR_canonical, 1, 40), n_variants), y = n_variants
+  )) + ggplot2::geom_col() + ggplot2::coord_flip() +
+    ggplot2::labs(x = "", y = "Number of Variants")
+  bars <- maidr:::biblioshiny_reference_bars(plot)
+  svg <- maidr:::create_maidr_html(bars, shiny = TRUE, use_cdn = FALSE)
+  doc <- xml2::read_html(svg)
+  payload <- xml2::xml_attr(xml2::xml_find_first(doc, "//*[@maidr-data]"), "maidr-data")
+  layer <- jsonlite::fromJSON(payload, simplifyVector = FALSE)$subplots[[1]][[1]]$layers[[1]]
+  expect_equal(layer$orientation, "horz")
+  expect_equal(layer$axes$y$label, "Reference")
+  expect_equal(vapply(layer$data, `[[`, numeric(1), "x"), c(1, 2, 4))
+  expect_equal(vapply(layer$data, `[[`, character(1), "y"), d$CR_canonical[c(2, 3, 1)])
+  expect_true(inherits(plot$coordinates, "CoordFlip"))
+  ordinary <- ggplot2::ggplot(data.frame(x = 1)) + ggplot2::coord_flip()
+  expect_identical(maidr:::biblioshiny_reference_bars(ordinary), ordinary)
+})
