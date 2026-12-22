@@ -1,5 +1,13 @@
 # maidr (development version)
 
+* `maidr_ena()` opens the epistemic network analysis plots of rENA: the
+  network of codes with the weight of every connection, subtracted
+  networks, where each code sits, group means with their confidence and
+  outlier intervals, units and trajectories. It reads a plot, a movie, a
+  model's plots or a list of them, drawn with plotly or with qeviz. Each
+  code is read with its total connection weight once the bundle carries
+  the core update in xability/maidr#1942. Until then the weights are
+  listed in a second network layer.
 * `maidr_bibliometrix()` opens the figures in a bibliometrix result on
   one page. `maidr_biblioshiny()` adds chart navigation to the Biblioshiny
   dashboard, including reference matching, metadata trends and PRISMA.

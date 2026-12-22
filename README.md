@@ -110,6 +110,36 @@ The PRISMA diagram includes each exclusion and the number
 of records remaining. Canvas charts and some composite plots have no
 individual SVG marks to highlight. The dashboard's PNG downloads are static.
 
+### Epistemic network analysis
+
+`maidr_ena()` makes a plot from **rENA** explorable. Tab to the plot and
+use the arrow keys to move through the codes, strongest first. Each code
+is read with the total weight of its connections and the codes it is
+connected to. Page Up and Page Down move to where the codes sit, the group
+means with their intervals, the units and the trajectories.
+
+```r
+library(rENA)
+set <- ena(RS.data, units = c("Condition", "UserName"),
+           conversation = c("Condition", "GroupName"),
+           codes = c("Data", "Technical.Constraints", "Design.Reasoning",
+                     "Collaboration"),
+           window.size.back = 4)
+first <- as.matrix(set$line.weights$Condition$FirstGame)
+second <- as.matrix(set$line.weights$Condition$SecondGame)
+
+plot <- ena.plot(set, title = "First game minus second game")
+plot <- ena.plot.network(plot, network = colMeans(first) - colMeans(second))
+maidr::maidr_ena(plot)
+```
+
+A network drawn in two colours is a subtraction, and its weights are
+signed. Pass a model that holds plots, or a list of plots, to get one page
+with a heading for each. Plots drawn with qeviz are read as well, without
+an outline on the plot. Reading a code's total connection weight requires
+the MAIDR core with [link weights](https://github.com/xability/maidr/pull/1942).
+With the 5.2.0 bundle the weights are listed in a second network layer.
+
 ### Interactive widgets
 
 `maidr_htmlwidget()` makes an interactive chart from
