@@ -166,6 +166,9 @@ biblio_charts <- function(x, use_cdn, heading = "Bibliometric chart", period = N
     x <- x[!names(x) %in% c("graph_pajek", "graph_shiny")]
   }
   if (inherits(x[["g"]], "ggplot")) x <- x[names(x) != "g_shiny"]
+  # rpysTable starts with Year and numeric columns, just like a growth
+  # table. These are the source values for the spectroscopy plot above.
+  if (inherits(x[["spectroscopy"]], "ggplot")) x <- x[names(x) != "rpysTable"]
   result <- lapply(seq_along(x), function(i) {
     name <- names(x)[i]
     if (!is_band_text(name)) name <- heading

@@ -73,6 +73,16 @@ test_that("nested groups keep siblings and custom bars use the mapped values", {
   expect_equal(layer$data[[1]]$y, 25)
 })
 
+test_that("RPYS source values are not shown again as a growth chart", {
+  d <- data.frame(Year = 2001:2003, Citations = 2:4, diffMedian = -1:1)
+  p <- ggplot2::ggplot(d, ggplot2::aes(Year, Citations)) + ggplot2::geom_line()
+  result <- list(spectroscopy = p, rpysTable = d)
+  charts <- biblio_read(maidr_bibliometrix(list(result, data.frame(Year = 1:3, Topic = 4:6))))
+  expect_length(charts, 2L)
+  expect_length(charts[[1]]$subplots[[1]][[1]]$layers[[1]]$data, 2L)
+  expect_identical(charts[[2]]$title, "Growth over time")
+})
+
 test_that("a bibliodendrogram exposes every leaf and its path in the drawn order", {
   d <- stats::as.dendrogram(stats::hclust(stats::dist(USArrests[1:4, ])))
   tree <- structure(list(dend = d, line = 2), class = "bibliodendrogram")
