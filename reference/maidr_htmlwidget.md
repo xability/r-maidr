@@ -39,6 +39,12 @@ maidr_htmlwidget(
     unless `maidr.cdn_version` pins one; see
     [`?"maidr-options"`](https://r.maidr.ai/reference/maidr-options.md).
 
+  Scatter groups and distance are read by maidr.js 5.2.0 and later. With
+  `use_cdn = TRUE` and a `maidr.cdn_version` pinned below 5.2.0 the
+  scatter is read as it was before, with no groups to compare and no
+  distance; a warning says so only when `z`, `group` or one of their
+  labels was supplied.
+
 - percentile_bands:
 
   echarts4r only. The fan charts the chart draws, each read as one

@@ -134,7 +134,11 @@ which works offline and makes no network request.</p></li>
 <li><p><code>TRUE</code>: the jsDelivr CDN, which loads the latest published
 MAIDR unless <code>maidr.cdn_version</code> pins one; see
 <code><a href="maidr-options.html">?"maidr-options"</a></code>.</p></li>
-</ul></dd>
+</ul><p>Scatter groups and distance are read by maidr.js 5.2.0 and later. With
+<code>use_cdn = TRUE</code> and a <code>maidr.cdn_version</code> pinned below
+5.2.0 the scatter is read as it was before, with no groups to compare
+and no distance; a warning says so only when <code>z</code>, <code>group</code>
+or one of their labels was supplied.</p></dd>
 
 
 <dt id="arg-percentile-bands">percentile_bands<a class="anchor" aria-label="anchor" href="#arg-percentile-bands"></a></dt>
