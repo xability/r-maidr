@@ -311,6 +311,9 @@ LatticePointLayerProcessor <- R6::R6Class(
     #' @return Canonical axes list
     point_axes = function(plot, layout, panel_ctx) {
       grid <- function(scales, limits) {
+        if (!is.null(scales$log) && !isFALSE(scales$log)) {
+          return(list(scale = "log"))
+        }
         lattice_axis_grid(
           limits,
           log = scales$log,

@@ -147,17 +147,19 @@ BaseRQqLayerProcessor <- R6::R6Class(
 
       pairs <- self$quantile_pairs(layer_info)
       if (!is.null(pairs)) {
-        x_grid <- self$extract_base_r_axis_grid_info(pairs$x, args[["xlim"]])
-        y_grid <- self$extract_base_r_axis_grid_info(pairs$y, args[["ylim"]])
+        x_grid <- self$axis_grid(layer_info$plot_call, "x", pairs$x)
+        y_grid <- self$axis_grid(layer_info$plot_call, "y", pairs$y)
         if (!is.null(x_grid)) {
           x_axis$min <- x_grid$min
           x_axis$max <- x_grid$max
           x_axis$tickStep <- x_grid$tickStep
+          x_axis$scale <- x_grid$scale
         }
         if (!is.null(y_grid)) {
           y_axis$min <- y_grid$min
           y_axis$max <- y_grid$max
           y_axis$tickStep <- y_grid$tickStep
+          y_axis$scale <- y_grid$scale
         }
       }
 

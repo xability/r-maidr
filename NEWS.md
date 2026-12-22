@@ -1,5 +1,12 @@
 # maidr (development version)
 
+* A scatter plot says which of its axes is logarithmic, in ggplot2
+  (`scale_x_log10()` and any other logarithm), base R (`log = "x"`) and
+  lattice (`scales = list(x = list(log = 10))`). The grid a reader moves by
+  is then cut evenly along the axis as it is drawn, rather than evenly in
+  value, which put most of the points in one cell. A base R plot no longer
+  gives such an axis a tick step it does not have. The cells follow once the
+  bundled MAIDR.js reads the new field, `scale`; earlier versions ignore it.
 * Every chart of the stm package (Structural Topic Models) is read. `plot()`
   of a model, an `estimateEffect()`, a `searchK()`, a `topicCorr()`, a
   `permutationTest()`, a `multiSTM()` or a `findThoughts()` is recorded as

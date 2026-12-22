@@ -19,6 +19,7 @@ Processes Base R scatter plot layers based on recorded plot calls
     \item \href{#method-BaseRPointLayerProcessor-resolve_coordinates}{\code{BaseRPointLayerProcessor$resolve_coordinates()}}
     \item \href{#method-BaseRPointLayerProcessor-formula_variables}{\code{BaseRPointLayerProcessor$formula_variables()}}
     \item \href{#method-BaseRPointLayerProcessor-extract_axis_titles}{\code{BaseRPointLayerProcessor$extract_axis_titles()}}
+    \item \href{#method-BaseRPointLayerProcessor-axis_grid}{\code{BaseRPointLayerProcessor$axis_grid()}}
     \item \href{#method-BaseRPointLayerProcessor-extract_base_r_axis_grid_info}{\code{BaseRPointLayerProcessor$extract_base_r_axis_grid_info()}}
     \item \href{#method-BaseRPointLayerProcessor-extract_main_title}{\code{BaseRPointLayerProcessor$extract_main_title()}}
     \item \href{#method-BaseRPointLayerProcessor-generate_selectors}{\code{BaseRPointLayerProcessor$generate_selectors()}}
@@ -206,6 +207,35 @@ up with none of them is left out of the payload entirely.
   }
   \subsection{Returns}{
     Canonical axes list
+  }
+}
+
+\if{html}{\out{<hr>}}
+\if{html}{\out{<a id="method-BaseRPointLayerProcessor-axis_grid"></a>}}
+\if{latex}{\out{\hypertarget{method-BaseRPointLayerProcessor-axis_grid}{}}}
+\subsection{\code{BaseRPointLayerProcessor$axis_grid()}}{
+  The navigation grid of one axis of a call
+
+A logarithmic axis has no step in value to give, only its scale: its
+grid is then cut evenly along the axis as drawn. It is one where the
+call's own \code{log} says so, or where the plot it was drawn on is, as for
+\code{points()} added to \code{plot(log = "x")}.
+  \subsection{Usage}{
+    \if{html}{\out{<div class="r">}}
+    \preformatted{BaseRPointLayerProcessor$axis_grid(plot_call, axis, data)}
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Arguments}{
+    \if{html}{\out{<div class="arguments">}}
+    \describe{
+      \item{\code{plot_call}}{The recorded call}
+      \item{\code{axis}}{Either "x" or "y"}
+      \item{\code{data}}{Numeric vector of data values}
+    }
+    \if{html}{\out{</div>}}
+  }
+  \subsection{Returns}{
+    List with min, max and tickStep, or with scale, or NULL
   }
 }
 

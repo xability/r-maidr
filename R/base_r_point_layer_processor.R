@@ -260,22 +260,44 @@ BaseRPointLayerProcessor <- R6::R6Class(
         }
       }
 
-      x_grid <- self$extract_base_r_axis_grid_info(x_data, args[["xlim"]])
-      y_grid <- self$extract_base_r_axis_grid_info(y_data, args[["ylim"]])
+      x_grid <- self$axis_grid(plot_call, "x", x_data)
+      y_grid <- self$axis_grid(plot_call, "y", y_data)
 
       if (!is.null(x_grid)) {
         x_axis$min <- x_grid$min
         x_axis$max <- x_grid$max
         x_axis$tickStep <- x_grid$tickStep
+        x_axis$scale <- x_grid$scale
       }
 
       if (!is.null(y_grid)) {
         y_axis$min <- y_grid$min
         y_axis$max <- y_grid$max
         y_axis$tickStep <- y_grid$tickStep
+        y_axis$scale <- y_grid$scale
       }
 
       build_axes(x = x_axis, y = y_axis)
+    },
+
+    #' @description The navigation grid of one axis of a call
+    #'
+    #' A logarithmic axis has no step in value to give, only its scale: its
+    #' grid is then cut evenly along the axis as drawn. It is one where the
+    #' call's own `log` says so, or where the plot it was drawn on is, as for
+    #' `points()` added to `plot(log = "x")`.
+    #'
+    #' @param plot_call The recorded call
+    #' @param axis Either "x" or "y"
+    #' @param data Numeric vector of data values
+    #' @return List with min, max and tickStep, or with scale, or NULL
+    axis_grid = function(plot_call, axis, data) {
+      log <- plot_call$args[["log"]]
+      if ((is.character(log) && any(grepl(axis, log, fixed = TRUE))) ||
+        isTRUE(plot_call$window[[paste0(axis, "log")]])) {
+        return(list(scale = "log"))
+      }
+      self$extract_base_r_axis_grid_info(data, plot_call$args[[paste0(axis, "lim")]])
     },
 
     #' @description Extract grid navigation info for a Base R axis

@@ -4,7 +4,13 @@
 \alias{build_axis_config}
 \title{Build a single AxisConfig}
 \usage{
-build_axis_config(label = NULL, min = NULL, max = NULL, tickStep = NULL)
+build_axis_config(
+  label = NULL,
+  min = NULL,
+  max = NULL,
+  tickStep = NULL,
+  scale = NULL
+)
 }
 \arguments{
 \item{label}{Axis label, or NULL}
@@ -14,6 +20,10 @@ build_axis_config(label = NULL, min = NULL, max = NULL, tickStep = NULL)
 \item{max}{Axis maximum, or NULL}
 
 \item{tickStep}{Distance between ticks, or NULL}
+
+\item{scale}{\code{"log"} for a scatter's axis drawn on a logarithmic scale of
+any base, or NULL. MAIDR.js then cuts the grid evenly along the axis as
+it is drawn.}
 }
 \value{
 A named list (AxisConfig), possibly empty

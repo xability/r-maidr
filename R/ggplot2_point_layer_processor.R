@@ -146,6 +146,15 @@ Ggplot2PointLayerProcessor <- R6::R6Class(
         y_axis$tickStep <- y_grid$tickStep
       }
 
+      # A log axis has no step in value, so MAIDR.js cuts its grid from the
+      # points: evenly along the axis as drawn, once it is told it is one.
+      if (is_log_transformation(panel_transformation(built, "x", panel_id))) {
+        x_axis$scale <- "log"
+      }
+      if (is_log_transformation(panel_transformation(built, "y", panel_id))) {
+        y_axis$scale <- "log"
+      }
+
       list(x = x_axis, y = y_axis)
     },
 

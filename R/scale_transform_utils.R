@@ -19,6 +19,28 @@ scale_transformation <- function(scale) {
   transformation
 }
 
+#' Whether a scale's transformation is a logarithm, of any base
+#'
+#' Asked of what it does rather than of its name, which spells the base
+#' (`log-10`, `log-2`, `log-2.718282`). `log1p` and `pseudo_log` are not
+#' logarithms near zero, and answer FALSE.
+#'
+#' @param transformation A transformation object, or NULL
+#' @return TRUE or FALSE
+#' @keywords internal
+#' @noRd
+is_log_transformation <- function(transformation) {
+  if (is.null(transformation) || !is.function(transformation$inverse)) {
+    return(FALSE)
+  }
+  back <- tryCatch(
+    suppressWarnings(as.numeric(transformation$inverse(c(0, 1, 2)))),
+    error = function(e) NULL
+  )
+  length(back) == 3L && all(is.finite(back)) && back[2] > 1 &&
+    isTRUE(all.equal(back, c(1, back[2], back[2]^2)))
+}
+
 #' The transformation applied to one axis of a built plot
 #'
 #' @param built Built plot from \code{ggplot2::ggplot_build()}
