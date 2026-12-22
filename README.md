@@ -166,7 +166,7 @@ show()
 `plot()` of a `searchK()`, `topicCorr()`, `permutationTest()`, `multiSTM()` or
 `findThoughts()` is read too, as are `plotQuote()`, `plotModels()`,
 `plotRemoved()`, `plotTopicLoess()`, `topicQuality()` and `topicLasso()`. See
-[`?"stm-charts"`](https://r.maidr.ai/reference/stm-charts.html). A call that
+`?"stm-charts"`. A call that
 names the package, as `stm::topicQuality()`, is not recorded. The browser
 `toLDAvis()` opens is a web page of its own; `maidr_ldavis()` draws its
 charts from the same data:
