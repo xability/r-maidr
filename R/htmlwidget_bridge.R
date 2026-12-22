@@ -42,6 +42,9 @@
 #' Applying it twice returns the widget unchanged.
 #'
 #' @section Scatter plots:
+#' Scatter mappings apply to Plotly, highcharter and echarts4r.
+#' visNetwork and wordcloud2 reject these arguments.
+#'
 #' Larger measurements sound farther away. Each category has an instrument.
 #' Start with all points, then use Page Up and Page Down to compare groups.
 #' Press Enter to explore points at the same position one at a time.
@@ -181,6 +184,11 @@ maidr_htmlwidget <- function(widget, use_cdn = FALSE, percentile_bands = NULL,
   # The two canvas widgets have no individual marks to hover over.
   check_hover_mode(hover_mode)
   canvas <- adapter %in% c("visNetwork", "wordcloud2")
+  if (canvas && (!is.null(z) || !is.null(group) ||
+                 !is.null(z_label) || !is.null(group_label))) {
+    stop("Scatter mappings are not supported for visNetwork or wordcloud2.",
+         call. = FALSE)
+  }
   if (identical(adapter, "plotly") || canvas) {
     if (!is.null(hover_mode)) {
       stop(

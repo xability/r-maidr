@@ -69,6 +69,10 @@ biblio_charts <- function(x, use_cdn, heading = "Bibliometric chart", period = N
     list(htmltools::tags$section(htmltools::tags$h2(title), chart))
   }
   if (inherits(x, "htmlwidget")) {
+    # The page already loads MAIDR, which detects Plotly on its own. A
+    # generic scatter hook would use marker diameters before the core can
+    # read the term and its contribution. Keep any user-supplied hook.
+    if (inherits(x, "plotly")) return(section(heading, x))
     return(section(heading, maidr_htmlwidget(x, use_cdn)))
   }
   if (inherits(x, "ggplot")) {

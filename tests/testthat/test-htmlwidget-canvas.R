@@ -7,6 +7,20 @@ canvas_layer <- function(w) {
   hook$data$chart$subplots[[1]][[1]]$layers[[1]]
 }
 
+test_that("canvas widgets reject scatter mappings, even when already bound", {
+  widgets <- list(
+    canvas_widget("wordcloud2", word = "design", freq = 2),
+    canvas_widget("visNetwork", nodes = data.frame(id = 1), edges = data.frame())
+  )
+  for (widget in widgets) {
+    expect_error(maidr_htmlwidget(widget, z = 2), "Scatter mappings")
+    expect_error(maidr_htmlwidget(widget, group = "A"), "Scatter mappings")
+    bound <- maidr_htmlwidget(widget)
+    expect_error(maidr_htmlwidget(bound, z_label = "Count"), "Scatter mappings")
+    expect_error(maidr_htmlwidget(bound, group_label = "Field"), "Scatter mappings")
+  }
+})
+
 test_that("wordcloud2 uses term weights, not shuffled canvas positions or font sizes", {
   cloud <- canvas_widget(
     "wordcloud2",

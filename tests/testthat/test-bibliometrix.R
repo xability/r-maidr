@@ -6,6 +6,25 @@ biblio_read <- function(page) {
   })
 }
 
+test_that("bibliometric Plotly maps keep their tooltips and any explicit scatter mapping", {
+  skip_if_not_installed("plotly")
+  chart <- plotly::plot_ly(
+    x = c(1, 2), y = c(2, 1), type = "scatter", mode = "markers",
+    marker = list(size = c(20, 15)),
+    text = c("alpha Contribute: 0.3", "beta Contribute: 0")
+  )
+  chart <- plotly::layout(chart, xaxis = list(title = "Dim 1"), yaxis = list(title = "Dim 2"))
+  dependencies <- function(widget) {
+    page <- htmltools::renderTags(maidr_bibliometrix(widget))
+    vapply(page$dependencies, function(d) d$name, character(1))
+  }
+  deps <- dependencies(chart)
+  expect_true("maidr" %in% deps)
+  expect_false("maidr-widget-scatter" %in% deps)
+  mapped <- maidr_htmlwidget(chart, z = c(0.3, 0), z_label = "Contribution")
+  expect_true("maidr-widget-scatter" %in% dependencies(mapped))
+})
+
 test_that("a bibliometrix list keeps its views, ignores absent plots and scopes the SVG ids", {
   x <- data.frame(AU = c("A & B", "C"), Freq = c(10, 2))
   p <- ggplot2::ggplot(x, ggplot2::aes(AU, Freq)) +

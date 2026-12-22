@@ -110,6 +110,9 @@ Applying it twice returns the widget unchanged.
 }
 \section{Scatter plots}{
 
+Scatter mappings apply to Plotly, highcharter and echarts4r.
+visNetwork and wordcloud2 reject these arguments.
+
 Larger measurements sound farther away. Each category has an instrument.
 Start with all points, then use Page Up and Page Down to compare groups.
 Press Enter to explore points at the same position one at a time.
