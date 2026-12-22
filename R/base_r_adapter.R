@@ -519,6 +519,11 @@ BaseRAdapter <- R6::R6Class(
         return("unknown")
       }
 
+      # A chart of the stm package, read as it was recorded (stm.R).
+      if (is.list(layer$maidr_stm)) {
+        return("stm")
+      }
+
       function_name <- layer$function_name
       args <- layer$args
 
@@ -741,6 +746,8 @@ BaseRAdapter <- R6::R6Class(
             "unknown"
           }
         },
+        # A scatter of many points, drawn as their density.
+        "smoothScatter" = "smooth_scatter",
         # A Q-Q plot: the scatter of one sample's quantiles against another
         # distribution's. Read as `point` -- it is a scatter, and the only
         # thing separating it from any other is that its coordinates are

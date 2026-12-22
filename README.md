@@ -140,6 +140,41 @@ an outline on the plot. Reading a code's total connection weight requires
 the MAIDR core with [link weights](https://github.com/xability/maidr/pull/1942).
 With the 5.2.0 bundle the weights are listed in a second network layer.
 
+### Structural topic models
+
+maidr reads every chart of the **stm** package [experimental]. Attach stm
+before maidr, draw the chart, and call `show()`.
+
+```r
+library(stm)
+library(maidr)
+
+plot(gadarianFit)                       # topic proportions, as bars
+show()
+
+effect <- estimateEffect(1:3 ~ treatment, gadarianFit, gadarian)
+plot(effect, "treatment", method = "difference", cov.value1 = 1, cov.value2 = 0)
+show()                                  # each difference with its interval
+
+plot(gadarianFit, type = "perspectives", topics = c(1, 2))
+show()                                  # each word by the topic that uses it more
+
+cloud(gadarianFit, topic = 1)
+show()
+```
+
+`plot()` of a `searchK()`, `topicCorr()`, `permutationTest()`, `multiSTM()` or
+`findThoughts()` is read too, as are `plotQuote()`, `plotModels()`,
+`plotRemoved()`, `plotTopicLoess()`, `topicQuality()` and `topicLasso()`. See
+[`?"stm-charts"`](https://r.maidr.ai/reference/stm-charts.html). A call that
+names the package, as `stm::topicQuality()`, is not recorded. The browser
+`toLDAvis()` opens is a web page of its own; `maidr_ldavis()` draws its
+charts from the same data:
+
+```r
+maidr_ldavis(toLDAvisJson(fit, documents))
+```
+
 ### Interactive widgets
 
 `maidr_htmlwidget()` makes an interactive chart from
@@ -438,7 +473,7 @@ ggplot(mtcars, aes(factor(cyl))) + geom_bar()
   lists them at `library(maidr)`. Each records the call and passes through
   to the original, and `show()` hands anything that is not a plot back to
   `methods::show()`. In a script or a package call `maidr::show()` by name,
-  and attach vioplot, wordcloud, quantmod or ROCR *before* maidr, or their
+  and attach vioplot, wordcloud, quantmod, stm or ROCR *before* maidr, or their
   own functions mask the wrappers and their charts go unrecorded -- ROCR's
   `plot()` masks maidr's for every chart, not only its own. See
   [`?"base-r-wrappers"`](https://r.maidr.ai/reference/base-r-wrappers.html).
@@ -640,9 +675,11 @@ own, as they do here.
 | `radar` | `stars()` |
 | `residual` | `assocplot()` (two-way tables) |
 | `rocr_performance` | ROCR's `plot()` of a `performance` object: a `pr_curve` layer for `performance(pred, "prec", "rec")`, a line for any other measure (attach ROCR before maidr) |
+| `smooth_scatter` | `smoothScatter()` |
 | `spectral_density` | `spectrum()` |
 | `spine` | `spineplot()` |
 | `stacked_normalized_bar` | `barplot()` of proportions |
+| `stm` | every chart of the stm package, read as the bars, lines, points, intervals or network it draws; see [Structural topic models](#structural-topic-models) |
 | `strip` | `stripchart()` |
 | `subseries` | `monthplot()` |
 | `survival` | survival's `plot()` of a `survfit` object: one Kaplan-Meier curve per stratum, with its censored times and, when drawn, its confidence band |

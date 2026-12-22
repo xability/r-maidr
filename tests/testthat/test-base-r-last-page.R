@@ -811,13 +811,14 @@ test_that("a low-level call on a plot no recorded call started is drawn there, r
   expect_selectors_drawn(chart)
   expect_drawn_where_r_draws(chart, leading, c("Note panel", "Right hist"))
 
-  # On a plot maidr does not record: drawn over it, in its coordinates, and
+  # On a plot maidr does not record, as a call that names its package goes
+  # around the wrapper: drawn over it, in its coordinates, and
   # not read as a layer of the histogram before it.
   testthat::skip_if_not_installed("KernSmooth")
   unrecorded <- quote({
     par(mfrow = c(1, 2))
     hist(mtcars$mpg, main = "Left hist")
-    smoothScatter(mtcars$wt, mtcars$mpg, main = "Right smooth")
+    graphics::smoothScatter(mtcars$wt, mtcars$mpg, main = "Right smooth")
     abline(h = 20)
     text(4, 30, "smoothed", adj = c(0.5, 0))
   })

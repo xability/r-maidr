@@ -40,6 +40,7 @@
 \alias{interaction.plot}
 \alias{bxp}
 \alias{stars}
+\alias{smoothScatter}
 \alias{vioplot}
 \alias{wordcloud}
 \alias{chartSeries}
@@ -138,6 +139,8 @@ bxp(...)
 
 stars(...)
 
+smoothScatter(...)
+
 vioplot(...)
 
 wordcloud(...)
@@ -204,8 +207,8 @@ From graphics: the high-level plotting functions \code{barplot()}, \code{plot()}
 \code{hist()}, \code{boxplot()}, \code{image()}, \code{contour()}, \code{matplot()}, \code{curve()},
 \code{dotchart()}, \code{stripchart()}, \code{stem()}, \code{pie()}, \code{mosaicplot()},
 \code{assocplot()}, \code{pairs()}, \code{coplot()}, \code{persp()}, \code{sunflowerplot()},
-\code{fourfoldplot()}, \code{spineplot()}, \code{cdplot()}, \code{filled.contour()}, \code{bxp()}
-and \code{stars()}; the low-level additions \code{lines()}, \code{points()}, \code{text()},
+\code{fourfoldplot()}, \code{spineplot()}, \code{cdplot()}, \code{filled.contour()}, \code{bxp()},
+\code{stars()} and \code{smoothScatter()}; the low-level additions \code{lines()}, \code{points()}, \code{text()},
 \code{mtext()}, \code{abline()}, \code{segments()}, \code{arrows()}, \code{polygon()}, \code{rect()},
 \code{symbols()}, \code{legend()}, \code{axis()}, \code{title()} and \code{grid()}; and the layout
 functions \code{par()}, \code{layout()} and \code{split.screen()}.
@@ -261,6 +264,13 @@ draws. Attach ROCR before maidr, or call \code{maidr::plot()}; maidr says so
 when ROCR is attached after it. A precision-recall curve drawn as
 \code{plot(performance(pred, "prec", "rec"))} is then read as one, with the
 cutoff of each point.
+}
+
+\subsection{Attach order for stm}{
+
+maidr has copies of seven stm functions, among them \code{topicQuality()} and
+\code{cloud()}, which is also a lattice function; see \link{stm-charts}. Attach stm
+before maidr for a bare call to reach them.
 }
 
 \subsection{Calling an original directly}{

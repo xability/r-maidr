@@ -64,6 +64,15 @@ WRAPPED_SUGGESTS <- c(
 #' @keywords internal
 PLOT_MASKING_SUGGESTS <- c(ROCR = "plot")
 
+#' The Suggests packages maidr exports recording copies of functions of
+#'
+#' Named by package, valued by one of the functions, for the advice to name.
+#' Attached after maidr, stm masks maidr's copies of `topicQuality()` and the
+#' rest (`STM_FUNCTIONS`), but not `plot()`, which draws most of its charts.
+#'
+#' @keywords internal
+COPIED_SUGGESTS <- c(stm = "topicQuality")
+
 #' Is a package attached ahead of maidr on the search path?
 #'
 #' `library(quantmod)` after `library(maidr)` puts `package:quantmod` in
@@ -79,8 +88,8 @@ PLOT_MASKING_SUGGESTS <- c(ROCR = "plot")
 #' wrapper, which for quantmod corrupts the `match.call(expand.dots = TRUE)`
 #' it relies on. maidr reports the condition instead.
 #'
-#' @param package Name of the package, as in [WRAPPED_SUGGESTS] or
-#'   [PLOT_MASKING_SUGGESTS].
+#' @param package Name of the package, as in [WRAPPED_SUGGESTS],
+#'   [PLOT_MASKING_SUGGESTS] or [COPIED_SUGGESTS].
 #' @return `TRUE` when both packages are attached and `package` comes first.
 #' @keywords internal
 package_masks_maidr <- function(package) {
@@ -106,7 +115,9 @@ quantmod_masks_maidr <- function() {
 #' @return Package names, in [WRAPPED_SUGGESTS] order; empty when none masks.
 #' @keywords internal
 packages_masking_maidr <- function() {
-  packages <- c(names(WRAPPED_SUGGESTS), names(PLOT_MASKING_SUGGESTS))
+  packages <- c(
+    names(WRAPPED_SUGGESTS), names(PLOT_MASKING_SUGGESTS), names(COPIED_SUGGESTS)
+  )
   packages[vapply(packages, package_masks_maidr, logical(1))]
 }
 
@@ -115,8 +126,8 @@ packages_masking_maidr <- function() {
 #' Shared by `.onAttach`, the attach hooks and the "No Base R plots
 #' detected" errors so the wording stays in one place.
 #'
-#' @param package Name of the package, as in [WRAPPED_SUGGESTS] or
-#'   [PLOT_MASKING_SUGGESTS].
+#' @param package Name of the package, as in [WRAPPED_SUGGESTS],
+#'   [PLOT_MASKING_SUGGESTS] or [COPIED_SUGGESTS].
 #' @return A single advice string.
 #' @keywords internal
 mask_advice <- function(package) {
@@ -126,6 +137,14 @@ mask_advice <- function(package) {
       "its plot() generic masks maidr's, so no bare plot() call is recorded, ",
       "whatever it draws. Attach '", package, "' before 'maidr', or call ",
       "maidr::plot() explicitly."
+    ))
+  }
+  if (package %in% names(COPIED_SUGGESTS)) {
+    return(paste0(
+      "'", package, "' is attached ahead of 'maidr' on the search path, so its ",
+      "own ", paste0(STM_FUNCTIONS, "()", collapse = ", "), " are called and ",
+      "not recorded; plot() is. Attach '", package, "' before 'maidr', or call ",
+      "maidr::", COPIED_SUGGESTS[[package]], "() explicitly."
     ))
   }
   fn <- WRAPPED_SUGGESTS[[package]]
@@ -175,8 +194,8 @@ no_base_r_plots_message <- function() {
 #' calls to its entry point will no longer be recorded. Silent when the
 #' package does not mask, and under `maidr.startup_message = FALSE`.
 #'
-#' @param package Name of the package, as in [WRAPPED_SUGGESTS] or
-#'   [PLOT_MASKING_SUGGESTS].
+#' @param package Name of the package, as in [WRAPPED_SUGGESTS],
+#'   [PLOT_MASKING_SUGGESTS] or [COPIED_SUGGESTS].
 #' @keywords internal
 announce_masking <- function(package) {
   tryCatch(
@@ -208,6 +227,10 @@ announce_masking <- function(package) {
 
 .maidr_rocr_attach_hook <- function(...) {
   announce_masking("ROCR")
+}
+
+.maidr_stm_attach_hook <- function(...) {
+  announce_masking("stm")
 }
 
 #' Wrap vioplot's entry point once its namespace is available
@@ -379,6 +402,13 @@ announce_masking <- function(package) {
     error = function(e) NULL
   )
 
+  # stm attached after maidr masks maidr's copies of its functions
+  # (`COPIED_SUGGESTS`); said as it happens.
+  tryCatch(
+    setHook(packageEvent("stm", "attach"), .maidr_stm_attach_hook),
+    error = function(e) NULL
+  )
+
   # pheatmap attached after maidr masks maidr's pheatmap(), which keeps the
   # matrix a chart was drawn from; said as it happens.
   tryCatch(
@@ -427,6 +457,7 @@ announce_masking <- function(package) {
   drop_hook("attach", .maidr_wordcloud_attach_hook, package = "wordcloud")
   drop_hook("onLoad", .maidr_lattice_onload_hook, package = "lattice")
   drop_hook("attach", .maidr_rocr_attach_hook, package = "ROCR")
+  drop_hook("attach", .maidr_stm_attach_hook, package = "stm")
   drop_hook("attach", .maidr_pheatmap_attach_hook, package = "pheatmap")
 
   # lattice outlives maidr, and would otherwise keep printing through a

@@ -1,5 +1,19 @@
 # maidr (development version)
 
+* Every chart of the stm package (Structural Topic Models) is read. `plot()`
+  of a model, an `estimateEffect()`, a `searchK()`, a `topicCorr()`, a
+  `permutationTest()`, a `multiSTM()` or a `findThoughts()` is recorded as
+  any `plot()` is, and maidr has recording copies of `plotQuote()`,
+  `plotModels()`, `plotRemoved()`, `plotTopicLoess()`, `topicQuality()`,
+  `topicLasso()` and `cloud()`: attach stm before maidr. Topic proportions
+  are read as bars, effects as estimates with their intervals, and words,
+  topics and quotes by name. See `?"stm-charts"`.
+* `maidr_ldavis()` draws the topic browser `stm::toLDAvis()` opens, or any
+  LDAvis JSON, as accessible charts on one page: the map of the topics and
+  the most relevant terms of each.
+* Base R `smoothScatter()` is read as the scatter plot it stands for.
+* A vertical `abline()` over a `hist()` is read as the line it draws. It was
+  a line of no points.
 * `maidr_ena()` opens the epistemic network analysis plots of rENA: the
   network of codes with the weight of every connection, subtracted
   networks, where each code sits, group means with their confidence and
