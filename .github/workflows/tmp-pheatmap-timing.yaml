@@ -23,7 +23,8 @@ jobs:
         with:
           extra-packages: any::rcmdcheck
           needs: check
-      - run: R CMD INSTALL --no-docs .
+      - shell: bash
+        run: R CMD INSTALL --no-docs .
       - shell: bash
         run: |
           cat > "$RUNNER_TEMP/t.R" <<'R'
