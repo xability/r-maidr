@@ -25,7 +25,12 @@ which works offline and makes no network request.
 \item \code{TRUE}: the jsDelivr CDN, which loads the latest published
 MAIDR unless \code{maidr.cdn_version} pins one; see
 \code{?"maidr-options"}.
-}}
+}
+Scatter groups and distance are read by maidr.js 5.2.0 and later. With
+\code{use_cdn = TRUE} and a \code{maidr.cdn_version} pinned below
+5.2.0 the scatter is read as it was before, with no groups to compare
+and no distance; a warning says so only when \code{z}, \code{group}
+or one of their labels was supplied.}
 
 \item{percentile_bands}{echarts4r only. The fan charts the chart draws,
 each read as one percentile band layer; see "Fan charts in echarts4r"
