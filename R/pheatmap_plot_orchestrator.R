@@ -97,10 +97,11 @@ PheatmapPlotOrchestrator <- R6::R6Class(
       tracks <- list()
       for (side in c("col", "row")) {
         labels <- if (side == "row") result$data$y else result$data$x
+        clusters <- if (side == "row") result$data$yClusters else result$data$xClusters
         for (track in pheatmap_annotation_tracks(plot, private$.gtable, side)) {
           info <- list(
             index = length(private$.layers) + 1L, type = "annotation",
-            track = track, labels = labels
+            track = track, labels = labels, clusters = clusters
           )
           track_processor <- factory$create_processor("annotation", info)
           layer <- track_processor$process(plot, private$.layout)

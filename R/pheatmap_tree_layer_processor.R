@@ -174,9 +174,9 @@ pheatmap_measure_units <- function(units) {
       height = grid::unit(size[[2]], "bigpts")
     ))
     on.exit(grid::popViewport())
-    lapply(names(units), function(axis) {
-      convert <- if (identical(axis, "x")) grid::convertX else grid::convertY
-      convert(units[[axis]], "bigpts", valueOnly = TRUE)
+    lapply(seq_along(units), function(i) {
+      convert <- if (identical(names(units)[i], "x")) grid::convertX else grid::convertY
+      convert(units[[i]], "bigpts", valueOnly = TRUE)
     })
   })
   lapply(seq_along(units), function(i) {

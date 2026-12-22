@@ -103,6 +103,63 @@ complexheatmap_rect_is_cells <- function(rect, nr, nc) {
   at_middle(rect$x, (k %/% nr + 0.5) / nc) && at_middle(rect$y, (nr - k %% nr - 0.5) / nr)
 }
 
+#' The cluster each row or column of a ComplexHeatmap is drawn in: its slice
+#'
+#' A slice is called what is written beside it, its own title, and else --
+#' `row_title = NULL`, or one title for all the slices -- what the split
+#' calls it: the level of `row_split`, the number of the `row_km` cluster or
+#' of the piece of a cut dendrogram, or, of a split by several variables,
+#' their levels joined by commas, as 'ComplexHeatmap' joins them. A name
+#' more than one slice has is numbered, `"a (2)"`, so two neighbouring
+#' slices are never read as one.
+#'
+#' In a list the slices are shared along one side, the rows of a horizontal
+#' list and the columns of a vertical one, and only the main heat map
+#' records their titles and split, so they are read from it.
+#'
+#' @param capture The capture, from [complexheatmap_capture()], its
+#'   `heatmap` the one read
+#' @param side `"row"` or `"column"`
+#' @return Character vector, one name per row (top first) or column drawn,
+#'   or NULL when the side is a single slice
+#' @keywords internal
+complexheatmap_clusters <- function(capture, side) {
+  slot_of <- function(heatmap, what) methods::slot(heatmap, paste0(side, "_", what))
+  heatmap <- capture$heatmap
+  orders <- slot_of(heatmap, "order_list")
+  count <- length(orders)
+  if (count < 2L) {
+    return(NULL)
+  }
+  drawn <- capture$drawn
+  shared <- if (identical(drawn@direction, "vertical")) "column" else "row"
+  if (identical(side, shared)) {
+    main <- drawn@ht_list[[drawn@ht_list_param$main_heatmap]]
+    if (inherits(main, "Heatmap") && length(slot_of(main, "order_list")) == count) {
+      heatmap <- main
+    }
+  }
+
+  names <- names(orders)
+  if (is.null(names)) {
+    # A cut dendrogram: its split has a row per row or column as drawn.
+    names <- as.character(seq_len(count))
+    split <- heatmap@matrix_param[[paste0(side, "_split")]]
+    if (is.data.frame(split) && nrow(split) == sum(lengths(orders))) {
+      names <- as.character(split[[1]][cumsum(lengths(orders))])
+    }
+  }
+  titles <- slot_of(heatmap, "title")
+  # An object -- plotmath, `gt_render()` markup -- is not the text drawn.
+  if (is.atomic(titles) && !is.object(titles) && length(titles) == count) {
+    titled <- !is.na(titles) & nzchar(trimws(titles))
+    names[titled] <- as.character(titles)[titled]
+  }
+  repeats <- stats::ave(seq_len(count), names, FUN = seq_along)
+  names <- ifelse(repeats > 1L, sprintf("%s (%d)", names, repeats), names)
+  rep(names, lengths(orders))
+}
+
 #' ComplexHeatmap Heatmap Layer Processor
 #'
 #' @description
@@ -121,7 +178,9 @@ complexheatmap_rect_is_cells <- function(rect, nr, nc) {
 #' `column_split`, `column_km`) is read as one grid, its slices put side by
 #' side in the order drawn, top to bottom and left to right. The gaps
 #' between slices are not cells, and are not read: moving past the last
-#' row of one slice reaches the first row of the next.
+#' row of one slice reaches the first row of the next. Each row and column
+#' of a split side carries the slice it is in, as `yClusters` and
+#' `xClusters`; see [complexheatmap_clusters()].
 #'
 #' **Values.** Each cell is the value of the heat map's own matrix (the
 #' `matrix` slot), exactly; a missing or infinite value is a hole (`null`).
@@ -181,7 +240,8 @@ ComplexHeatmapLayerProcessor <- R6::R6Class(
     #' @description The cells' values and labels, rows top first
     #' @param plot The `Heatmap` or `HeatmapList` passed in
     #' @param built The capture, from [complexheatmap_capture()]
-    #' @return List with `x`, `y` and `points`
+    #' @return List with `x`, `y` and `points`, and `xClusters` and
+    #'   `yClusters` for a side split into slices
     extract_data = function(plot, built = NULL) {
       heatmap <- built$heatmap
       rows <- unlist(heatmap@row_order_list, use.names = FALSE)
@@ -189,10 +249,14 @@ ComplexHeatmapLayerProcessor <- R6::R6Class(
       values <- heatmap@matrix[rows, cols, drop = FALSE]
       values <- matrix(as.double(values), length(rows), length(cols))
       values[!is.finite(values)] <- NA_real_
-      list(
-        x = as.list(self$labels(heatmap@column_names_param, colnames(heatmap@matrix), cols)),
-        y = as.list(self$labels(heatmap@row_names_param, rownames(heatmap@matrix), rows)),
-        points = lapply(seq_len(nrow(values)), function(i) as.list(values[i, ]))
+      heat_with_clusters(
+        list(
+          x = as.list(self$labels(heatmap@column_names_param, colnames(heatmap@matrix), cols)),
+          y = as.list(self$labels(heatmap@row_names_param, rownames(heatmap@matrix), rows)),
+          points = lapply(seq_len(nrow(values)), function(i) as.list(values[i, ]))
+        ),
+        columns = complexheatmap_clusters(built, "column"),
+        rows = complexheatmap_clusters(built, "row")
       )
     },
 

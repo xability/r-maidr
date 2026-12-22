@@ -17,7 +17,7 @@ from a heat cell to a column track keeps the column.
 \itemize{
 \item A numeric track is a \code{heat} layer of one row: \code{y} the variable's
 name, \code{points} its values, exactly; a value with no colour drawn is a
-hole.
+hole. Its cells carry the heat layer's clusters (\code{xClusters}).
 \item A categorical track is a \code{step} layer of one series, one point per
 cell: \code{x} its label, \code{y} the level's place among the levels (the
 order of \code{annotation_colors}, or else the factor's), and \code{label} the

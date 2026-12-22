@@ -253,7 +253,8 @@ complexheatmap_rect_is_track <- function(rect, fills, which) {
 #'
 #' - A track mapped to a continuous colour scale is a 1-row `heat` layer:
 #'   `y` is the track's name, `points` its values, exactly; a missing value
-#'   is a hole (`null`).
+#'   is a hole (`null`). Its cells carry the heat layer's clusters
+#'   (`xClusters`).
 #' - A track mapped to discrete colours (characters, factors, logicals, or
 #'   numbers given discrete colours) is a `step` layer of one series, one
 #'   point per cell: `x` its label, `y` the level's place among the colour
@@ -341,10 +342,13 @@ ComplexHeatmapAnnotationLayerProcessor <- R6::R6Class(
       if (!self$is_categorical()) {
         values <- as.double(values)
         values[!is.finite(values)] <- NA_real_
-        return(list(
-          x = as.list(labels),
-          y = list(track$label),
-          points = list(as.list(values))
+        return(heat_with_clusters(
+          list(
+            x = as.list(labels),
+            y = list(track$label),
+            points = list(as.list(values))
+          ),
+          columns = complexheatmap_clusters(built, track$which)
         ))
       }
       levels <- as.character(complexheatmap_track_mapping(track)@levels)
