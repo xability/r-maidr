@@ -194,6 +194,7 @@ biblioshiny_reference_bars <- function(plot) {
   labels[shared] <- as.character(d$CR_canonical[shared])
   d$reference <- stats::reorder(labels, d$n_variants)
   plot$data <- d[order(d$reference), , drop = FALSE]
+  .data <- rlang::.data
   plot$mapping <- ggplot2::aes(x = .data$n_variants, y = .data$reference)
   plot$coordinates <- ggplot2::coord_cartesian()
   plot + ggplot2::labs(x = plot$labels$y, y = "Reference")
