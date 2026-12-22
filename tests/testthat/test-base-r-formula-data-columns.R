@@ -19,7 +19,7 @@ shadowed_env <- function(functions = list()) {
 
 drawn_svg <- function(call, functions) {
   file <- withr::local_tempfile(fileext = ".svg")
-  grDevices::svg(file)
+  svglite::svglite(file)
   device_id <- grDevices::dev.cur()
   tryCatch(
     eval(call, shadowed_env(functions)),
@@ -67,7 +67,6 @@ maidr_functions <- lapply(
 )
 
 test_that("a formula call draws what R draws beside a variable named as a column", {
-  skip_if_not(capabilities("cairo"))
   for (name in names(formula_calls)) {
     call <- formula_calls[[name]]
     expect_identical(
@@ -78,7 +77,6 @@ test_that("a formula call draws what R draws beside a variable named as a column
 })
 
 test_that("a formula call draws what R draws with maidr off", {
-  skip_if_not(capabilities("cairo"))
   suppressMessages(maidr_off())
   withr::defer(suppressMessages(maidr_on()))
   for (name in names(formula_calls)) {
