@@ -112,6 +112,7 @@ biblio_charts <- function(x, use_cdn, heading = "Bibliometric chart", period = N
     }
     if (!igraph::vcount(graph)) return(list())
     title <- igraph::graph_attr(graph, "main")
+    # networkPlot() uses "Plot" when the caller supplies no title.
     if (!is_band_text(title) || title == "Plot") title <- heading
     if (history) title <- "Historical Direct Citation Network"
     title <- with_period(title)
@@ -119,7 +120,8 @@ biblio_charts <- function(x, use_cdn, heading = "Bibliometric chart", period = N
     layers <- visnetwork_layers(biblio_network(graph, if (history) x$graph.data))
     return(section(title, biblio_inline(biblio_svg(draw, layers, title), title)))
   }
-  if (inherits(x, "bibliometrix") || all(c("TM", "Nodes", "Edges") %in% names(x))) {
+  if (inherits(x, "bibliometrix") ||
+      (is.list(x) && all(c("TM", "Nodes", "Edges") %in% names(x)))) {
     if (!requireNamespace("bibliometrix", quietly = TRUE)) {
       stop("Install bibliometrix to draw the analysis plots.", call. = FALSE)
     }
@@ -150,9 +152,9 @@ biblio_charts <- function(x, use_cdn, heading = "Bibliometric chart", period = N
     x <- biblio_life_cycle(x)
   }
 
-  # A result is often a named list without any class. Only the fields
-  # below hold distinct views. The outer list may group results by region,
-  # period or the names the author gave them.
+  # A result and a user-defined group of results are both ordinary lists.
+  # A name like "map" can occur at either level. Only skip alternate
+  # renderings when the corresponding original plot is present.
   fields <- c(
     graph = "Network", map = "Thematic map", g = "Productivity", net = "Network",
     spectroscopy = "Reference publication year spectroscopy",
@@ -160,12 +162,10 @@ biblio_charts <- function(x, use_cdn, heading = "Bibliometric chart", period = N
     graph_documents_Contrib = "Top contributing documents",
     graph_documents_TC = "Most cited documents", subgraphs = "Cluster networks"
   )
-  if (any(c("graph", "map", "graph_terms", "spectroscopy", "g") %in% names(x))) {
-    x <- x[!names(x) %in% c("graph_pajek", "graph_shiny", "g_shiny") &
-           (names(x) %in% names(fields) | vapply(x, function(item) {
-             inherits(item, c("ggplot", "htmlwidget", "igraph", "bibliodendrogram"))
-           }, logical(1)))]
+  if (inherits(x[["graph"]], c("ggplot", "igraph"))) {
+    x <- x[!names(x) %in% c("graph_pajek", "graph_shiny")]
   }
+  if (inherits(x[["g"]], "ggplot")) x <- x[names(x) != "g_shiny"]
   result <- lapply(seq_along(x), function(i) {
     name <- names(x)[i]
     if (!is_band_text(name)) name <- heading

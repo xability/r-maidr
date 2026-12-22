@@ -71,6 +71,8 @@ Suggests:
     hexbin,
     vioplot,
     wordcloud,
+    wordcloud2,
+    visNetwork,
     sm,
     pROC,
     ROCR,

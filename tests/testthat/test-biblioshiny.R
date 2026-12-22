@@ -37,6 +37,7 @@ test_that("only matching Biblioshiny renderers are decorated", {
     output$save <- downloadHandler(content = function(path) draw())
   })
   result <- maidr:::biblioshiny_outputs(code)
+  expect_true(result$cloud)
   expect_equal(result$static, "refMatch_variantsPlot")
   expect_identical(result$body[[2]][[3]], quote(.maidr_static(draw())))
   expect_identical(result$body[[3]][[3]], quote(.maidr_cloud(cloud())))
@@ -44,7 +45,20 @@ test_that("only matching Biblioshiny renderers are decorated", {
   expect_error(maidr_biblioshiny(use_cdn = NA), "must be TRUE or FALSE")
 })
 
+test_that("Biblioshiny checks the version and files before starting the app", {
+  directory <- tempfile()
+  dir.create(directory)
+  on.exit(unlink(directory, recursive = TRUE))
+  check <- maidr:::biblioshiny_directory
+  expect_error(check(""), "5.6.0 or later", fixed = TRUE)
+  expect_error(check(directory, numeric_version("5.6.0")), "two-file")
+  file.create(file.path(directory, c("ui.R", "server.R")))
+  expect_error(check(directory, numeric_version("5.5.9")), "5.6.0 or later", fixed = TRUE)
+  expect_identical(check(directory, numeric_version("5.6.0")), directory)
+})
+
 test_that("an installed Biblioshiny server still exposes the expected chart outputs", {
+  skip_on_cran()
   skip_if_not_installed("bibliometrix", "5.6.0")
   path <- system.file("biblioshiny", "server.R", package = "bibliometrix")
   # Parsing alone avoids the app's automatic installation of extra packages.

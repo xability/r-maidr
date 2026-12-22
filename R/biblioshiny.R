@@ -12,7 +12,8 @@
 #' results outside the dashboard.
 #'
 #' @param host IP address to listen on. Defaults to this computer only.
-#' @param port TCP port. Use `NULL` to let Shiny choose a free port.
+#' @param port TCP port. If the default port 3838 is busy, use `NULL`
+#'   to let Shiny choose a free port.
 #' @param launch.browser Whether to open a browser, or a function taking
 #'   the URL of the running application.
 #' @param maxUploadSize Maximum upload size in megabytes.
@@ -32,12 +33,7 @@ maidr_biblioshiny <- function(host = getOption("shiny.host", "127.0.0.1"),
   if (!is.logical(use_cdn) || length(use_cdn) != 1L || is.na(use_cdn)) {
     stop("`use_cdn` must be TRUE or FALSE.", call. = FALSE)
   }
-  directory <- system.file("biblioshiny", package = "bibliometrix")
-  if (!nzchar(directory) || utils::packageVersion("bibliometrix") < "5.6.0" ||
-      !all(file.exists(file.path(directory, c("ui.R", "server.R"))))) {
-    stop("Install bibliometrix with the Biblioshiny app (version 5.6).",
-         call. = FALSE)
-  }
+  directory <- biblioshiny_directory()
 
   # The original scripts source their helpers by relative path. As in
   # runApp(directory), keep that working directory until the app stops.
@@ -47,6 +43,16 @@ maidr_biblioshiny <- function(host = getOption("shiny.host", "127.0.0.1"),
   on.exit(options(opts), add = TRUE)
   app <- biblioshiny_app(use_cdn, maxUploadSize, max.rows)
   shiny::runApp(app, host = host, port = port, launch.browser = launch.browser)
+}
+
+biblioshiny_directory <- function(directory = system.file("biblioshiny", package = "bibliometrix"),
+                                  version = utils::packageVersion("bibliometrix")) {
+  if (!nzchar(directory) || version < "5.6.0" ||
+      !all(file.exists(file.path(directory, c("ui.R", "server.R"))))) {
+    stop("Install bibliometrix 5.6.0 or later with the two-file Biblioshiny app.",
+         call. = FALSE)
+  }
+  directory
 }
 
 # Keep UI and server definitions separate, as Shiny does. The server's
@@ -62,8 +68,16 @@ biblioshiny_app <- function(use_cdn, max_upload, max_rows) {
   # Biblioshiny 5.6 clears getWD() recursively at session startup.
   # Keep its reports and temporary files in a fresh session directory.
   server_env$getWD <- biblioshiny_workdir
+  renderer <- function(name) {
+    draw <- get0(name, envir = server_env, mode = "function")
+    if (is.null(draw)) {
+      stop("This Biblioshiny installation is missing the ", name, " renderer.",
+           call. = FALSE)
+    }
+    draw
+  }
   server_env$renderVisNetwork <- biblioshiny_renderer(
-    get("renderVisNetwork", envir = server_env), use_cdn
+    renderer("renderVisNetwork"), use_cdn
   )
   # visHclust adds elbow vertices and cut lines. Retain the hierarchy
   # before dend2vis adjusts branch lengths for the labels.
@@ -78,10 +92,14 @@ biblioshiny_app <- function(use_cdn, max_upload, max_rows) {
   # The cloud uses a namespace-qualified call, so a local binding alone
   # cannot decorate it. Only change the renderer in the in-memory copy.
   server_env$.maidr_cloud <- biblioshiny_renderer(
-    get("renderWordcloud2", envir = server_env), use_cdn
+    renderer("renderWordcloud2"), use_cdn
   )
   server_env$.maidr_static <- biblioshiny_static(use_cdn)
   decorated <- biblioshiny_outputs(body(server))
+  if (!decorated$cloud || length(decorated$static) != 3L) {
+    warning("Biblioshiny's chart outputs have changed. Some charts may lack MAIDR controls.",
+            call. = FALSE)
+  }
   body(server) <- decorated$body
   ui_env$plotOutput <- function(outputId, ...) {
     if (outputId %in% decorated$static) {
@@ -123,6 +141,7 @@ biblioshiny_workdir <- function() {
 # new plotOutput or a download calling the same drawing code remains intact.
 biblioshiny_outputs <- function(code) {
   static <- character()
+  cloud <- FALSE
   for (i in seq_along(code)[-1L]) {
     assignment <- code[[i]]
     if (!is.call(assignment) || !identical(assignment[[1]], quote(`<-`))) next
@@ -134,6 +153,7 @@ biblioshiny_outputs <- function(code) {
     id <- as.character(lhs[[3]])
     if (id == "wordcloud" && identical(rhs[[1]], quote(wordcloud2::renderWordcloud2))) {
       code[[i]][[3]][[1]] <- quote(.maidr_cloud)
+      cloud <- TRUE
     }
     if (id %in% c("prismaPlotOutput", "refMatch_clusterSizePlot", "refMatch_variantsPlot") &&
         identical(rhs[[1]], quote(renderPlot))) {
@@ -141,7 +161,7 @@ biblioshiny_outputs <- function(code) {
       static <- c(static, id)
     }
   }
-  list(body = code, static = static)
+  list(body = code, static = static, cloud = cloud)
 }
 
 biblioshiny_renderer <- function(renderer, use_cdn) {

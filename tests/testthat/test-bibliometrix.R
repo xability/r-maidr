@@ -33,11 +33,12 @@ test_that("trend topics retain each term's frequency, median and quartiles in ch
     item = factor(c("X", "Y"), levels = c("Y", "X")), freq = c(20, 12),
     year_q1 = c(2001, 2000), year_med = c(2003, 2002), year_q3 = c(2012, 2004)
   )
-  layers <- biblio_plot_layers(ggplot2::ggplot(d))
+  layers <- biblio_plot_layers(ggplot2::ggplot(d) + ggplot2::geom_point())
   expect_equal(layers[[1]]$data[[1]], list(x = 2003, y = 2L, z = 20, yLabel = "X"))
   expect_equal(layers[[2]]$data$points[[1]][[1]], list(x = "Y", start = 2000, end = 2004))
   authors <- data.frame(Author = factor("Smith"), year = 2012, freq = 4, TCpY = 5.5)
-  point <- biblio_plot_layers(ggplot2::ggplot(authors))[[1]]$data[[1]]
+  p <- ggplot2::ggplot(authors) + ggplot2::geom_point()
+  point <- biblio_plot_layers(p)[[1]]$data[[1]]
   expect_identical(point$label, "Citations per year 5.5")
   expect_identical(point$yLabel, "Smith")
   expect_equal(point$z, 4)
@@ -52,10 +53,24 @@ test_that("map layers read identities and original frequencies before the size t
   expect_equal(layer$data[[1]], list(x = 5, y = 2, label = "A & B", z = 100))
   expect_identical(layer$axes$y$label, "Density")
   terms <- data.frame(Dim1 = 1:2, Dim2 = 2:3, clust = c(1, 1), label = c("science", ""))
-  points <- biblio_plot_layers(ggplot2::ggplot(terms))[[1]]$data
+  p <- ggplot2::ggplot(terms) + ggplot2::geom_point()
+  points <- biblio_plot_layers(p)[[1]]$data
   expect_identical(points[[1]]$label, "science")
   expect_identical(points[[2]]$label, "Cluster centre")
   expect_identical(points[[1]]$zGroup, "1")
+})
+
+test_that("nested groups keep siblings and custom bars use the mapped values", {
+  d <- data.frame(Author = c("A", "B"), year = c(2012, 2013), freq = 4, TCpY = 5.5, TC = 25:26)
+  bars <- ggplot2::ggplot(d, ggplot2::aes(Author, TC)) + ggplot2::geom_col()
+  expect_null(biblio_plot_layers(bars))
+  charts <- biblio_read(maidr_bibliometrix(list(
+    map = list(map = bars), authors = list(graph = bars, graph_shiny = bars)
+  )))
+  expect_length(charts, 2L)
+  layer <- charts[[2]]$subplots[[1]][[1]]$layers[[1]]
+  expect_identical(layer$type, "bar")
+  expect_equal(layer$data[[1]]$y, 25)
 })
 
 test_that("a bibliodendrogram exposes every leaf and its path in the drawn order", {

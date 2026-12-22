@@ -16,7 +16,8 @@ maidr_biblioshiny(
 \arguments{
 \item{host}{IP address to listen on. Defaults to this computer only.}
 
-\item{port}{TCP port. Use \code{NULL} to let Shiny choose a free port.}
+\item{port}{TCP port. If the default port 3838 is busy, use \code{NULL}
+to let Shiny choose a free port.}
 
 \item{launch.browser}{Whether to open a browser, or a function taking
 the URL of the running application.}

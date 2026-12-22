@@ -3,7 +3,12 @@
 biblio_plot_layers <- function(plot) {
   d <- plot$data
   has <- function(...) all(c(...) %in% names(d))
-  if (has("Author", "year", "freq", "TCpY")) {
+  # The same result tables can be reused in unrelated plots. Match the
+  # displayed geometry too, so e.g. a column chart keeps its own reader.
+  geoms <- vapply(plot$layers, function(layer) class(layer$geom)[1], character(1))
+  points <- "GeomPoint" %in% geoms
+  lines <- "GeomLine" %in% geoms
+  if (points && has("Author", "year", "freq", "TCpY")) {
     authors <- as.character(d$Author)
     axis <- if (is.factor(d$Author)) levels(d$Author) else sort(unique(authors))
     label <- ifelse(is.finite(d$TCpY), paste("Citations per year", round(d$TCpY, 2)), "")
@@ -12,7 +17,7 @@ biblio_plot_layers <- function(plot) {
       d$freq, "Articles", categories = authors
     )))
   }
-  if (has("item", "year_q1", "year_med", "year_q3", "freq")) {
+  if (points && has("item", "year_q1", "year_med", "year_q3", "freq")) {
     terms <- as.character(d$item)
     axis <- if (is.factor(d$item)) levels(d$item) else sort(unique(terms))
     slots <- match(terms, axis)
@@ -34,7 +39,7 @@ biblio_plot_layers <- function(plot) {
     )
     return(list(medians, intervals))
   }
-  if (has("rcentrality", "freq") && (has("rdensity") || has("rimpact"))) {
+  if (points && has("rcentrality", "freq") && (has("rdensity") || has("rimpact"))) {
     density <- has("rdensity")
     label <- d[["name_full"]] %||% d[["name"]] %||% d[["label"]]
     return(list(biblio_points(
@@ -42,39 +47,39 @@ biblio_plot_layers <- function(plot) {
       "Centrality", if (density) "Density" else "Impact", label, d$freq, "Frequency"
     )))
   }
-  if (has("Dim1", "Dim2", "clust", "label")) {
+  if (points && has("Dim1", "Dim2", "clust", "label")) {
     label <- as.character(d$label)
     label[!nzchar(label)] <- "Cluster centre"
     return(list(biblio_points(
       d$Dim1, d$Dim2, "Dimension 1", "Dimension 2", label, group = d$clust
     )))
   }
-  if (has("dim1", "dim2", "nomi")) {
+  if (points && has("dim1", "dim2", "nomi")) {
     return(list(biblio_points(d$dim1, d$dim2, "Dimension 1", "Dimension 2", d$nomi)))
   }
-  if (has("Articles", "DomFactor", "Label", "Multi", "Quadrant")) {
+  if (points && has("Articles", "DomFactor", "Label", "Multi", "Quadrant")) {
     return(list(biblio_points(
       d$Articles, d$DomFactor, "Articles", "Dominance factor", d$Label,
       d$Multi, "Multi-authored articles", d$Quadrant, "Quadrant"
     )))
   }
-  if (has("N.Articles", "Freq", "Theoretical", "Fitted")) {
+  if (lines && has("N.Articles", "Freq", "Theoretical", "Fitted")) {
     return(list(biblio_lines(d$N.Articles, "Documents written", "Percent of authors",
       Observed = d$Freq * 100, Theoretical = d$Theoretical * 100, Fitted = d$Fitted * 100
     )))
   }
-  if (has("SO", "Rank", "cumFreq", "Zone", "Theoretical")) {
+  if (lines && has("SO", "Rank", "cumFreq", "Zone", "Theoretical")) {
     sources <- paste(d$Rank, d$SO, d$Zone, sep = ", ")
     return(list(biblio_lines(sources, "Rank, source and zone", "Cumulative articles",
       Observed = d$cumFreq, Theoretical = d$Theoretical
     )))
   }
-  if (has("Year", "Citations", "diffMedian")) {
+  if (lines && has("Year", "Citations", "diffMedian")) {
     return(list(biblio_lines(d$Year, "Year", "Cited references",
       Citations = d$Citations, "Deviation from median" = d$diffMedian
     )))
   }
-  if (has("from", "to", "name", "years", "id", "xend", "yend")) {
+  if ("GeomSegment" %in% geoms && has("from", "to", "name", "years", "id", "xend", "yend")) {
     # histPlot adds a row from each terminal paper to itself to draw it.
     # The network reader keeps the paper and omits those drawing edges.
     nodes <- data.frame(id = d$from, label = d$name, years = d$years)
