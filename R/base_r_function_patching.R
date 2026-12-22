@@ -517,8 +517,10 @@ reads_within_data <- function(.function_name, .original_function, ...) {
   formula_at <- c(which(tags %in% c("formula", "x")), unnamed)[1L]
   others <- setdiff(seq_along(written), formula_at)
   variables <- lapply(written[others], all.vars)
-  if (is.na(formula_at) || !length(unlist(variables)) ||
-      !has_formula_method(.function_name, .original_function)) {
+  if (is.na(formula_at) || !length(unlist(variables))) {
+    return(FALSE)
+  }
+  if (!has_formula_method(.function_name, .original_function)) {
     return(FALSE)
   }
 

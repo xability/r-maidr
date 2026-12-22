@@ -34,6 +34,8 @@ drawn_svg <- function(call, functions) {
 formula_calls <- alist(
   plot = plot(y ~ x, data = d, subset = x > 4, cex = size),
   plot_unnamed_data = plot(y ~ x, d, subset = x > 4),
+  plot_column_only = plot(y ~ x, data = d, cex = size),
+  plot_column_unnamed_data = plot(y ~ x, d, cex = size, main = g[1]),
   boxplot = boxplot(y ~ g, data = d, subset = x > 4),
   stripchart = stripchart(y ~ g, data = d, subset = x > 4),
   pairs = pairs(~ x + y, data = d, subset = x > 4),
@@ -55,7 +57,7 @@ formula_calls <- alist(
     text(y ~ x, data = d, subset = x > 4, labels = g)
   }
 )
-plotting <- setdiff(names(formula_calls), "plot_unnamed_data")
+plotting <- grep("_", names(formula_calls), invert = TRUE, value = TRUE)
 r_functions <- lapply(stats::setNames(plotting, plotting), function(name) {
   if (name == "plot") base::plot else getExportedValue("graphics", name)
 })
@@ -96,6 +98,15 @@ test_that("the rows and sizes read are those of the data, not the variable", {
     data <- layers[[length(layers)]]$data
     expect_equal(vapply(data, `[[`, 0, "x"), 5:8, info = name)
     expect_equal(vapply(data, `[[`, 0, "z"), (5:8) / 2, info = name)
+  }
+})
+
+test_that("a column named without a subset is read from the data", {
+  for (name in c("plot_column_only", "plot_column_unnamed_data")) {
+    data <- base_r_layers(function() {
+      eval(formula_calls[[name]], shadowed_env(maidr_functions))
+    })[[1]]$data
+    expect_equal(vapply(data, `[[`, 0, "z"), (1:8) / 2, info = name)
   }
 })
 
