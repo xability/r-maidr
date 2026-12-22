@@ -24,6 +24,10 @@ Every source is the matrix as drawn, so with scale = &quot;row&quot; or
 &quot;column&quot; it is the scaled value (a z-score) the legend shows, not the
 input, and with kmeans_k the cluster centres. A cell drawn in na_col
 is a hole (null).
+Clusters. Rows or columns drawn in groups, with gaps between them
+(cutree_rows, cutree_cols, gaps_row, gaps_col), carry the group
+each is in, &quot;Cluster 1&quot;, &quot;Cluster 2&quot;, ... in drawn order, as
+yClusters and xClusters; see pheatmap_clusters().
 Selectors. The cells are one rect grob drawn column by column, each
 column top to bottom. Each is selected by its own id, in a grid whose rows
 run bottom first, as maidr.js's heat grid does."><meta property="og:description" content="Reads the one heat layer of a pheatmap from its drawn gtable.
@@ -51,6 +55,10 @@ Every source is the matrix as drawn, so with scale = &quot;row&quot; or
 &quot;column&quot; it is the scaled value (a z-score) the legend shows, not the
 input, and with kmeans_k the cluster centres. A cell drawn in na_col
 is a hole (null).
+Clusters. Rows or columns drawn in groups, with gaps between them
+(cutree_rows, cutree_cols, gaps_row, gaps_col), carry the group
+each is in, &quot;Cluster 1&quot;, &quot;Cluster 2&quot;, ... in drawn order, as
+yClusters and xClusters; see pheatmap_clusters().
 Selectors. The cells are one rect grob drawn column by column, each
 column top to bottom. Each is selected by its own id, in a grid whose rows
 run bottom first, as maidr.js's heat grid does."><meta property="og:image" content="https://raw.githubusercontent.com/xability/maidr/refs/heads/main/media/logo.jpg"><meta property="og:image:alt" content="maidr hex sticker logo - accessible data visualization for R"><meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@seo_jooyoung"><meta name="twitter:site" content="@seo_jooyoung"><meta property="og:type" content="website"><meta property="og:site_name" content="maidr"><meta property="og:locale" content="en_US"><meta name="twitter:image" content="https://raw.githubusercontent.com/xability/maidr/refs/heads/main/media/logo.jpg"><meta name="twitter:image:alt" content="maidr hex sticker logo - accessible data visualization for R"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.1.0/dist/cookieconsent.css" integrity="sha384-9KcNFt4axT+TNOVPHpwGHOm4Kv0UcMjdVya1kl+EPBQG+Vmqtz28cnx0f5PZYcnF" crossorigin="anonymous"><script defer src="https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.1.0/dist/cookieconsent.umd.js" integrity="sha384-xOY5eqzqHsjfa8YYAomICWjVJ3g9q1C1tWgRF09ut5PzRJjLFSpKH7gCsIN3hKcA" crossorigin="anonymous"></script><script type="text/plain" data-category="analytics">
@@ -103,6 +111,10 @@ Every source is the matrix as drawn, so with scale = &quot;row&quot; or
 &quot;column&quot; it is the scaled value (a z-score) the legend shows, not the
 input, and with kmeans_k the cluster centres. A cell drawn in na_col
 is a hole (null).
+Clusters. Rows or columns drawn in groups, with gaps between them
+(cutree_rows, cutree_cols, gaps_row, gaps_col), carry the group
+each is in, &quot;Cluster 1&quot;, &quot;Cluster 2&quot;, ... in drawn order, as
+yClusters and xClusters; see pheatmap_clusters().
 Selectors. The cells are one rect grob drawn column by column, each
 column top to bottom. Each is selected by its own id, in a grid whose rows
 run bottom first, as maidr.js&#x27;s heat grid does.">
@@ -111,7 +123,7 @@ run bottom first, as maidr.js&#x27;s heat grid does.">
 <meta name="DC.format" content="text/html">
 <meta name="DC.language" content="en">
 <meta name="DC.rights" content="MIT">
-<meta name="DC.date" content="2026-10-16">
+<meta name="DC.date" content="2026-12-22">
 </head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -187,6 +199,10 @@ not read as them.</p>
 <code>"column"</code> it is the scaled value (a z-score) the legend shows, not the
 input, and with <code>kmeans_k</code> the cluster centres. A cell drawn in <code>na_col</code>
 is a hole (<code>null</code>).</p>
+<p><strong>Clusters.</strong> Rows or columns drawn in groups, with gaps between them
+(<code>cutree_rows</code>, <code>cutree_cols</code>, <code>gaps_row</code>, <code>gaps_col</code>), carry the group
+each is in, <code>"Cluster 1"</code>, <code>"Cluster 2"</code>, ... in drawn order, as
+<code>yClusters</code> and <code>xClusters</code>; see <code><a href="pheatmap_clusters.html">pheatmap_clusters()</a></code>.</p>
 <p><strong>Selectors.</strong> The cells are one rect grob drawn column by column, each
 column top to bottom. Each is selected by its own id, in a grid whose rows
 run bottom first, as maidr.js's heat grid does.</p>
@@ -294,7 +310,8 @@ run bottom first, as maidr.js's heat grid does.</p>
 </dl><p></p></div>
 </div><p></p><div class="section">
 <h4 id="returns-1">Returns<a class="anchor" aria-label="anchor" href="#returns-1"></a></h4>
-<p>List with <code>x</code>, <code>y</code> and <code>points</code>, its <code>"source"</code> attribute
+<p>List with <code>x</code>, <code>y</code> and <code>points</code>, and <code>xClusters</code> and
+<code>yClusters</code> for a side drawn in clusters, its <code>"source"</code> attribute
 <code>"matrix"</code>, <code>"printed"</code> or <code>"legend"</code>; or NULL</p>
 </div>
 

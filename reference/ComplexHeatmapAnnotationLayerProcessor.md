@@ -14,7 +14,8 @@ track keeps the column.
 
 - A track mapped to a continuous colour scale is a 1-row `heat` layer:
   `y` is the track's name, `points` its values, exactly; a missing value
-  is a hole (`null`).
+  is a hole (`null`). Its cells carry the heat layer's clusters
+  (`xClusters`).
 
 - A track mapped to discrete colours (characters, factors, logicals, or
   numbers given discrete colours) is a `step` layer of one series, one

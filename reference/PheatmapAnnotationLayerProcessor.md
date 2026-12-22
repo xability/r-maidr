@@ -14,6 +14,7 @@ heat cell to a column track keeps the column.
 
 - A numeric track is a `heat` layer of one row: `y` the variable's name,
   `points` its values, exactly; a value with no colour drawn is a hole.
+  Its cells carry the heat layer's clusters (`xClusters`).
 
 - A categorical track is a `step` layer of one series, one point per
   cell: `x` its label, `y` the level's place among the levels (the order

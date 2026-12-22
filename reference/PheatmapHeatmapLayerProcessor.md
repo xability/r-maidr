@@ -33,6 +33,12 @@ Every source is the matrix as drawn, so with `scale = "row"` or
 input, and with `kmeans_k` the cluster centres. A cell drawn in `na_col`
 is a hole (`null`).
 
+**Clusters.** Rows or columns drawn in groups, with gaps between them
+(`cutree_rows`, `cutree_cols`, `gaps_row`, `gaps_col`), carry the group
+each is in, `"Cluster 1"`, `"Cluster 2"`, ... in drawn order, as
+`yClusters` and `xClusters`; see
+[`pheatmap_clusters()`](https://r.maidr.ai/reference/pheatmap_clusters.md).
+
 **Selectors.** The cells are one rect grob drawn column by column, each
 column top to bottom. Each is selected by its own id, in a grid whose
 rows run bottom first, as maidr.js's heat grid does.
@@ -161,8 +167,9 @@ The cells' values and labels, rows top first
 
 #### Returns
 
-List with `x`, `y` and `points`, its `"source"` attribute `"matrix"`,
-`"printed"` or `"legend"`; or NULL
+List with `x`, `y` and `points`, and `xClusters` and `yClusters` for a
+side drawn in clusters, its `"source"` attribute `"matrix"`, `"printed"`
+or `"legend"`; or NULL
 
 ------------------------------------------------------------------------
 

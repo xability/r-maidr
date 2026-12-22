@@ -16,7 +16,10 @@ reads `data.points`.
 `column_split`, `column_km`) is read as one grid, its slices put side by
 side in the order drawn, top to bottom and left to right. The gaps
 between slices are not cells, and are not read: moving past the last row
-of one slice reaches the first row of the next.
+of one slice reaches the first row of the next. Each row and column of a
+split side carries the slice it is in, as `yClusters` and `xClusters`;
+see
+[`complexheatmap_clusters()`](https://r.maidr.ai/reference/complexheatmap_clusters.md).
 
 **Values.** Each cell is the value of the heat map's own matrix (the
 `matrix` slot), exactly; a missing or infinite value is a hole (`null`).
@@ -159,7 +162,8 @@ The cells' values and labels, rows top first
 
 #### Returns
 
-List with `x`, `y` and `points`
+List with `x`, `y` and `points`, and `xClusters` and `yClusters` for a
+side split into slices
 
 ------------------------------------------------------------------------
 

@@ -2,6 +2,20 @@
 
 ## maidr (development version)
 
+- A clustered heat map tells the reader which cluster each cell is in,
+  experimentally, when its rows or columns are drawn in groups. For
+  pheatmap these are the groups between the gaps, from `cutree_rows` and
+  `cutree_cols`, or `gaps_row` and `gaps_col` on a side that is not
+  clustered, named “Cluster 1”, “Cluster 2” and so on in drawn order;
+  they are read from the drawing, so a chart
+  [`pheatmap::pheatmap()`](https://rdrr.io/pkg/pheatmap/man/pheatmap.html)
+  drew has them too. For ComplexHeatmap they are the slices of
+  `row_split`, `column_split`, `row_km` or `column_km`, named by the
+  slice’s title or else by the split. The heat layer, and a numeric
+  annotation track beside it, carry them as `xClusters` and `yClusters`.
+  The clusters are announced once the bundled MAIDR.js reads these
+  fields; earlier versions ignore them.
+
 - [`maidr_ena()`](https://r.maidr.ai/reference/maidr_ena.md) opens the
   epistemic network analysis plots of rENA: the network of codes with
   the weight of every connection, subtracted networks, where each code

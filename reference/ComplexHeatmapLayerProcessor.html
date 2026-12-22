@@ -12,7 +12,9 @@ Splits. A heat map split into slices (row_split, row_km,
 column_split, column_km) is read as one grid, its slices put side by
 side in the order drawn, top to bottom and left to right. The gaps
 between slices are not cells, and are not read: moving past the last
-row of one slice reaches the first row of the next.
+row of one slice reaches the first row of the next. Each row and column
+of a split side carries the slice it is in, as yClusters and
+xClusters; see complexheatmap_clusters().
 Values. Each cell is the value of the heat map's own matrix (the
 matrix slot), exactly; a missing or infinite value is a hole (null).
 A value the colour mapping clips is still its own value, not the end of
@@ -38,7 +40,9 @@ Splits. A heat map split into slices (row_split, row_km,
 column_split, column_km) is read as one grid, its slices put side by
 side in the order drawn, top to bottom and left to right. The gaps
 between slices are not cells, and are not read: moving past the last
-row of one slice reaches the first row of the next.
+row of one slice reaches the first row of the next. Each row and column
+of a split side carries the slice it is in, as yClusters and
+xClusters; see complexheatmap_clusters().
 Values. Each cell is the value of the heat map's own matrix (the
 matrix slot), exactly; a missing or infinite value is a hole (null).
 A value the colour mapping clips is still its own value, not the end of
@@ -89,7 +93,9 @@ Splits. A heat map split into slices (row_split, row_km,
 column_split, column_km) is read as one grid, its slices put side by
 side in the order drawn, top to bottom and left to right. The gaps
 between slices are not cells, and are not read: moving past the last
-row of one slice reaches the first row of the next.
+row of one slice reaches the first row of the next. Each row and column
+of a split side carries the slice it is in, as yClusters and
+xClusters; see complexheatmap_clusters().
 Values. Each cell is the value of the heat map&#x27;s own matrix (the
 matrix slot), exactly; a missing or infinite value is a hole (null).
 A value the colour mapping clips is still its own value, not the end of
@@ -108,7 +114,7 @@ says so.">
 <meta name="DC.format" content="text/html">
 <meta name="DC.language" content="en">
 <meta name="DC.rights" content="MIT">
-<meta name="DC.date" content="2026-10-16">
+<meta name="DC.date" content="2026-12-22">
 </head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -175,7 +181,9 @@ reads <code>data.points</code>.</p>
 <code>column_split</code>, <code>column_km</code>) is read as one grid, its slices put side by
 side in the order drawn, top to bottom and left to right. The gaps
 between slices are not cells, and are not read: moving past the last
-row of one slice reaches the first row of the next.</p>
+row of one slice reaches the first row of the next. Each row and column
+of a split side carries the slice it is in, as <code>yClusters</code> and
+<code>xClusters</code>; see <code><a href="complexheatmap_clusters.html">complexheatmap_clusters()</a></code>.</p>
 <p><strong>Values.</strong> Each cell is the value of the heat map's own matrix (the
 <code>matrix</code> slot), exactly; a missing or infinite value is a hole (<code>null</code>).
 A value the colour mapping clips is still its own value, not the end of
@@ -294,7 +302,8 @@ and <code>cells</code> those of the heat map read</p></dd>
 </dl><p></p></div>
 </div><p></p><div class="section">
 <h4 id="returns-1">Returns<a class="anchor" aria-label="anchor" href="#returns-1"></a></h4>
-<p>List with <code>x</code>, <code>y</code> and <code>points</code></p>
+<p>List with <code>x</code>, <code>y</code> and <code>points</code>, and <code>xClusters</code> and
+<code>yClusters</code> for a side split into slices</p>
 </div>
 
 </div>
