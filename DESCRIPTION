@@ -55,6 +55,7 @@ Suggests:
     styler,
     goodpractice,
     cyclocomp,
+    codetools,
     knitr (>= 1.44),
     evaluate,
     xfun (>= 0.43),
