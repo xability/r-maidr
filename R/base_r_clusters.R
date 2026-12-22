@@ -8,7 +8,7 @@
 #' Looks in `col`, `bg` and `pch` for a variable or element called cluster
 #' (`km$cluster`, `df$cluster_id`, `pal[cluster]`, `factor(pam1$clustering)`)
 #' and reads its values. Only names and `$`, `[[` or `@` on names are
-#' evaluated, so nothing the user wrote runs a second time.
+#' evaluated, so no call the user wrote is run a second time.
 #'
 #' @param call_expr The call as written
 #' @param env The frame it was written in
@@ -34,8 +34,8 @@ written_clusters <- function(call_expr, env) {
     values <- read(source, data)
     if (!is.atomic(values) || !is.null(dim(values)) || length(values) < 2L) next
     # Zero is dbscan's name for the points it left out of every cluster.
-    if (is.call(source) && is.numeric(values) &&
-        inherits(read(source[[2L]], data), c("dbscan", "hdbscan", "dbscan_fast"))) {
+    fit <- if (is.call(source)) read(source[[2L]], data)
+    if (is.numeric(values) && inherits(fit, c("dbscan", "hdbscan", "dbscan_fast"))) {
       values <- ifelse(values == 0, "Noise", as.character(values))
     }
     found[[field]] <- values
@@ -82,15 +82,16 @@ cluster_references <- function(expr) {
 #' @return A list of `group` and `label`, or `NULL`
 #' @keywords internal
 base_scatter_clusters <- function(call, styles, rows, n) {
+  if (is.null(call$clusters)) return(NULL)
+  source <- tryCatch(base_scatter_rows(call), error = function(e) NULL)
+  if (length(source$at) != n) return(NULL)
   for (field in names(call$clusters)) {
     values <- call$clusters[[field]]
-    source <- tryCatch(base_scatter_rows(call), error = function(e) NULL)
-    if (is.null(source) || length(values) != source$count ||
-        length(source$at) != n) next
+    if (length(values) != source$count) next
     group <- factor(values)[source$at][rows]
     marks <- styles[[field]]
-    if (length(marks) != length(group) || anyNA(group) || anyNA(marks) ||
-        length(unique(marks)) < 2L) next
+    if (length(marks) != length(group) || length(unique(marks)) < 2L) next
+    if (anyNA(group) || anyNA(marks)) next
     # One colour or symbol per cluster, or the marks show something else. A
     # palette shorter than the clusters repeats, which is still a cluster each.
     group <- droplevels(group)

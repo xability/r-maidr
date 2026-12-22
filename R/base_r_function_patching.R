@@ -1113,7 +1113,9 @@ create_function_wrapper <- function(function_name, original_function) {
         FNAME, this_call, args_list, device_id,
         call_env = call_env,
         arg_text = arg_text,
-        clusters = if (identical(FNAME, "plot")) written_clusters(this_call, caller_env)
+        clusters = if (FNAME %in% c("plot", "points")) {
+          written_clusters(this_call, caller_env)
+        }
       )
 
       # NOTE: auto-show is deliberately NOT scheduled here. show() ends the

@@ -31,6 +31,7 @@ test_that("only what is called cluster is read, and nothing is run", {
   expect_equal(refs(quote(pam1$clustering + 1)), "pam1$clustering")
   expect_length(cluster_references(quote(km$size)), 0)
   expect_length(cluster_references(quote(cluster_size)), 0)
+  expect_length(cluster_references(quote(pam1$clustering_cost)), 0)
   expect_length(cluster_references(quote(cluster(x))), 0)
   expect_length(cluster_references(quote(kmeans(m, 3)$cluster)), 0)
   expect_length(cluster_references("cluster"), 0)
@@ -57,6 +58,17 @@ test_that("a palette or an offset keeps the clusters' own numbers", {
   }
 })
 
+test_that("points() and a fill name their clusters too", {
+  skip_if_no_render()
+  layers <- cluster_layers(function() {
+    plot(x, y, type = "n")
+    points(x, y, col = km$cluster)
+  })
+  expect_equal(zgroups(layers[[1]]), as.character(km$cluster))
+  layers <- cluster_layers(function() plot(x, y, pch = 21, bg = km$cluster))
+  expect_equal(zgroups(layers[[1]]), as.character(km$cluster))
+})
+
 test_that("a formula's clusters follow its data and subset", {
   skip_if_no_render()
   d <- data.frame(x = x, y = y, cluster = km$cluster)
@@ -78,6 +90,12 @@ test_that("dbscan's cluster 0 is noise", {
   db <- structure(list(cluster = c(1L, 1L, 1L, 2L, 2L, 2L, 0L, 0L)), class = "dbscan")
   layers <- cluster_layers(function() plot(x, y, col = db$cluster + 1))
   expect_equal(unlist(layers[[1]]$scatterGroups$levels), c("1", "2", "Noise"))
+  # A palette is looked through; a bare variable no longer says where it is from.
+  layers <- cluster_layers(function() plot(x, y, pch = 19, col = c("grey", "red", "blue")[db$cluster + 1]))
+  expect_equal(unlist(layers[[1]]$scatterGroups$levels), c("1", "2", "Noise"))
+  cluster <- db$cluster
+  layers <- cluster_layers(function() plot(x, y, pch = 19, col = cluster + 1))
+  expect_equal(unlist(layers[[1]]$scatterGroups$levels), c("0", "1", "2"))
 })
 
 test_that("marks that do not follow the clusters are left alone", {

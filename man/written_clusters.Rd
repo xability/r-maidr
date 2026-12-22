@@ -18,6 +18,6 @@ A list of cluster vectors, named by argument, or \code{NULL}
 Looks in \code{col}, \code{bg} and \code{pch} for a variable or element called cluster
 (\code{km$cluster}, \code{df$cluster_id}, \code{pal[cluster]}, \code{factor(pam1$clustering)})
 and reads its values. Only names and \code{$}, \code{[[} or \code{@} on names are
-evaluated, so nothing the user wrote runs a second time.
+evaluated, so no call the user wrote is run a second time.
 }
 \keyword{internal}
