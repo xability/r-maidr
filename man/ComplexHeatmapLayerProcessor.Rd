@@ -19,7 +19,9 @@ reads \code{data.points}.
 \code{column_split}, \code{column_km}) is read as one grid, its slices put side by
 side in the order drawn, top to bottom and left to right. The gaps
 between slices are not cells, and are not read: moving past the last
-row of one slice reaches the first row of the next.
+row of one slice reaches the first row of the next. Each row and column
+of a split side carries the slice it is in, as \code{yClusters} and
+\code{xClusters}; see \code{\link[=complexheatmap_clusters]{complexheatmap_clusters()}}.
 
 \strong{Values.} Each cell is the value of the heat map's own matrix (the
 \code{matrix} slot), exactly; a missing or infinite value is a hole (\code{null}).
@@ -134,7 +136,8 @@ and \code{cells} those of the heat map read}
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    List with \code{x}, \code{y} and \code{points}
+    List with \code{x}, \code{y} and \code{points}, and \code{xClusters} and
+\code{yClusters} for a side split into slices
   }
 }
 

@@ -324,7 +324,7 @@ pheatmap_annotation_tracks <- function(plot, gt, side) {
 #'
 #' - A numeric track is a `heat` layer of one row: `y` the variable's
 #'   name, `points` its values, exactly; a value with no colour drawn is a
-#'   hole.
+#'   hole. Its cells carry the heat layer's clusters (`xClusters`).
 #' - A categorical track is a `step` layer of one series, one point per
 #'   cell: `x` its label, `y` the level's place among the levels (the
 #'   order of `annotation_colors`, or else the factor's), and `label` the
@@ -394,10 +394,13 @@ PheatmapAnnotationLayerProcessor <- R6::R6Class(
       track <- self$layer_info$track
       labels <- as.character(unlist(self$layer_info$labels))
       if (is.null(track$levels)) {
-        return(list(
-          x = as.list(labels),
-          y = list(track$name),
-          points = list(as.list(track$values))
+        return(heat_with_clusters(
+          list(
+            x = as.list(labels),
+            y = list(track$name),
+            points = list(as.list(track$values))
+          ),
+          columns = self$layer_info$clusters
         ))
       }
       list(lapply(seq_along(labels), function(i) {

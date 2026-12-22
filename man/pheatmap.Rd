@@ -39,6 +39,12 @@ The matrix kept is the one drawn: the input after \code{scale = "row"} or
 kept are \code{annotation_row}, \code{annotation_col} (or the older \code{annotation})
 and \code{annotation_colors} as passed; they are matched to the drawn rows and
 columns when read, as pheatmap matches them.
+
+Rows or columns drawn in groups with gaps between them -- by
+\code{cutree_rows} or \code{cutree_cols}, or by \code{gaps_row} or \code{gaps_col} on a side
+that is not clustered -- are read as clusters, \code{"Cluster 1"},
+\code{"Cluster 2"} and so on in drawn order. This needs only the drawing, so a
+chart \code{pheatmap::pheatmap()} drew has them too.
 }
 \section{Attach order}{
 

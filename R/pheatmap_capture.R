@@ -21,6 +21,12 @@
 #' and `annotation_colors` as passed; they are matched to the drawn rows and
 #' columns when read, as pheatmap matches them.
 #'
+#' Rows or columns drawn in groups with gaps between them -- by
+#' `cutree_rows` or `cutree_cols`, or by `gaps_row` or `gaps_col` on a side
+#' that is not clustered -- are read as clusters, `"Cluster 1"`,
+#' `"Cluster 2"` and so on in drawn order. This needs only the drawing, so a
+#' chart `pheatmap::pheatmap()` drew has them too.
+#'
 #' @section Attach order:
 #' Attach 'pheatmap' *before* maidr, or call `maidr::pheatmap()`:
 #'
