@@ -64,10 +64,9 @@ jobs:
 
       - uses: r-lib/actions/setup-tinytex@v2
 
-      # The Linux TinyTeX image can lag the package repository. In that
+      # The TinyTeX images can lag the package repository. In that
       # case tlmgr refuses to install even the manual's fonts until updated.
-      - name: Update the TeX package manager on Linux
-        if: runner.os == 'Linux'
+      - name: Update the TeX package manager
         run: tlmgr update --self
 
       # The minimal TinyTeX lacks the Courier metrics Rd.sty's `times` fonts
