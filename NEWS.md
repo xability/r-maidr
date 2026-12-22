@@ -1,5 +1,12 @@
 # maidr (development version)
 
+* A base R formula call reads its arguments within `data`, as R does, when a
+  variable of yours has a column's name. With an `x` in the workspace,
+  `plot(y ~ x, data = d, subset = x > 1)` took it for the column, so the
+  chart drew, and read, the wrong rows without a word; `cex = size` and the
+  like did the same. It holds after `maidr_off()` too, where such a call
+  failed when there was no such variable. `barplot(y ~ x, data = d,
+  subset = )` no longer fails.
 * A scatter plot says which of its axes is logarithmic, in ggplot2
   (`scale_x_log10()` and any other logarithm), base R (`log = "x"`) and
   lattice (`scales = list(x = list(log = 10))`). The grid a reader moves by
