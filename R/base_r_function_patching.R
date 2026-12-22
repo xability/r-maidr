@@ -997,6 +997,11 @@ create_function_wrapper <- function(function_name, original_function) {
           if (is_maidr_plot_object(first)) {
             return(draw_on_default_device(ORIG(...)))
           }
+          # stm draws its charts out of the wrappers' sight; see stm.R.
+          method <- stm_plot_method(first)
+          if (!is.null(method)) {
+            return(stm_draw(method, ...))
+          }
         }
       }
 

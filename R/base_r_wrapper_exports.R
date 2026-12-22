@@ -17,8 +17,9 @@
 #' `hist()`, `boxplot()`, `image()`, `contour()`, `matplot()`, `curve()`,
 #' `dotchart()`, `stripchart()`, `stem()`, `pie()`, `mosaicplot()`,
 #' `assocplot()`, `pairs()`, `coplot()`, `persp()`, `sunflowerplot()`,
-#' `fourfoldplot()`, `spineplot()`, `cdplot()`, `filled.contour()`, `bxp()`
-#' and `stars()`; the low-level additions `lines()`, `points()`, `text()`,
+#' `fourfoldplot()`, `spineplot()`, `cdplot()`, `filled.contour()`, `bxp()`,
+#' `stars()` and `smoothScatter()`; the low-level additions `lines()`,
+#' `points()`, `text()`,
 #' `mtext()`, `abline()`, `segments()`, `arrows()`, `polygon()`, `rect()`,
 #' `symbols()`, `legend()`, `axis()`, `title()` and `grid()`; and the layout
 #' functions `par()`, `layout()` and `split.screen()`.
@@ -72,6 +73,12 @@
 #' when ROCR is attached after it. A precision-recall curve drawn as
 #' `plot(performance(pred, "prec", "rec"))` is then read as one, with the
 #' cutoff of each point.
+#'
+#' ## Attach order for stm
+#'
+#' maidr has copies of seven stm functions, among them `topicQuality()` and
+#' `cloud()`, which is also a lattice function; see [stm-charts]. Attach stm
+#' before maidr for a bare call to reach them.
 #'
 #' ## Calling an original directly
 #'
@@ -265,6 +272,10 @@ bxp <- function(...) graphics::bxp(...)
 #' @rdname base-r-wrappers
 #' @export
 stars <- function(...) graphics::stars(...)
+
+#' @rdname base-r-wrappers
+#' @export
+smoothScatter <- function(...) graphics::smoothScatter(...)
 
 #' @rdname base-r-wrappers
 #' @export

@@ -455,7 +455,14 @@ BaseRLineLayerProcessor <- R6::R6Class(
       }
 
       high_args <- group$high_call$args
-      self$axis_extent(high_args$ylim, resolve_xy_args(high_args)$y)
+      y <- resolve_xy_args(high_args)$y
+      if (identical(group$high_call$function_name, "hist")) {
+        # A histogram's vertical axis is its bars', which its call holds none of.
+        bars <- BaseRHistogramLayerProcessor$new(group$high_call)
+        bins <- bars$extract_data(list(plot_call = group$high_call))
+        y <- c(0, vapply(bins, function(bin) as.numeric(bin$y), numeric(1)))
+      }
+      self$axis_extent(high_args$ylim, y)
     },
     #' @description The extent of an axis the way `plot.default()` sets it: an explicit
     #' `xlim`/`ylim`, or the finite data extended by 4 % each way, which is

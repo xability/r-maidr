@@ -114,6 +114,12 @@ reference:
       - maidr_biblioshiny
       - maidr_ena
 
+  - title: Structural topic models
+    desc: The charts of the stm package and the LDAvis topic browser
+    contents:
+      - stm-charts
+      - maidr_ldavis
+
   - title: Declaring what a layer means
     desc: >
       Functions an author adds to a plot to say what a layer is, where the
