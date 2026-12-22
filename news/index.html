@@ -31,7 +31,7 @@
 <meta name="DC.format" content="text/html">
 <meta name="DC.language" content="en">
 <meta name="DC.rights" content="MIT">
-<meta name="DC.date" content="2026-12-22">
+<meta name="DC.date" content="2026-12-21">
 </head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -85,11 +85,12 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="maidr-development-version">maidr (development version)<a class="anchor" aria-label="anchor" href="#maidr-development-version"></a></h2>
-<ul><li>Base R <code><a href="../reference/base-r-wrappers.html">plot()</a></code> and <code><a href="../reference/base-r-wrappers.html">points()</a></code> and lattice <code><a href="https://rdrr.io/pkg/lattice/man/xyplot.html" class="external-link">xyplot()</a></code> now give each scatter group an instrument and let readers compare the whole cloud with individual groups. <code><a href="../reference/maidr_scatter.html">maidr_scatter()</a></code> can supply the original measurement for distance, even when the drawing uses transformed sizes. In its absence, varying point size or opacity provides a relative cue.</li>
-<li>After moving from All to one group, individual points retain their highlights in Base R, lattice and ggplot2 scatter plots.</li>
-<li>A grouped <code><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point()</a></code> plot opens on <strong>All</strong> before its individual groups. Each point carries the legend’s category and can also carry a numeric value mapped to colour, fill, size or alpha. For example, cars grouped by cylinder count and sized by horsepower retain both values. The plot uses the layer’s own data and mappings, including within facets.</li>
-<li>
-<code><a href="../reference/maidr_htmlwidget.html">maidr_htmlwidget()</a></code> adds distance and group instruments to scatter plots in plotly, ggplotly, highcharter and echarts4r. Use <code>z = ~hp</code> and <code>group = ~cyl</code> to name source columns. Page Up and Page Down switch between all points and individual groups.</li>
+<ul><li><p><code><a href="../reference/maidr_bibliometrix.html">maidr_bibliometrix()</a></code> opens the figures in a bibliometrix result on one page. <code><a href="../reference/maidr_biblioshiny.html">maidr_biblioshiny()</a></code> adds chart navigation to the Biblioshiny dashboard, including reference matching, metadata trends and PRISMA. Specialized Plotly readings for rankings, maps and thematic flows require the core update in xability/maidr#1941. The 5.2.0 bundle uses the previous Plotly reader until the automatic bundle refresh.</p></li>
+<li><p><code><a href="../reference/maidr_htmlwidget.html">maidr_htmlwidget()</a></code> reads visNetwork graphs and wordcloud2 term weights.</p></li>
+<li><p>Base R <code><a href="../reference/base-r-wrappers.html">plot()</a></code> and <code><a href="../reference/base-r-wrappers.html">points()</a></code> and lattice <code><a href="https://rdrr.io/pkg/lattice/man/xyplot.html" class="external-link">xyplot()</a></code> now give each scatter group an instrument and let readers compare the whole cloud with individual groups. <code><a href="../reference/maidr_scatter.html">maidr_scatter()</a></code> can supply the original measurement for distance, even when the drawing uses transformed sizes. In its absence, varying point size or opacity provides a relative cue.</p></li>
+<li><p>After moving from All to one group, individual points retain their highlights in Base R, lattice and ggplot2 scatter plots.</p></li>
+<li><p>A grouped <code><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point()</a></code> plot opens on <strong>All</strong> before its individual groups. Each point carries the legend’s category and can also carry a numeric value mapped to colour, fill, size or alpha. For example, cars grouped by cylinder count and sized by horsepower retain both values. The plot uses the layer’s own data and mappings, including within facets.</p></li>
+<li><p><code><a href="../reference/maidr_htmlwidget.html">maidr_htmlwidget()</a></code> adds distance and group instruments to scatter plots in plotly, ggplotly, highcharter and echarts4r. Use <code>z = ~hp</code> and <code>group = ~cyl</code> to name source columns. Page Up and Page Down switch between all points and individual groups.</p></li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.1" id="maidr-061">maidr 0.6.1<a class="anchor" aria-label="anchor" href="#maidr-061"></a></h2><p class="text-muted">CRAN release: 2026-12-19</p>

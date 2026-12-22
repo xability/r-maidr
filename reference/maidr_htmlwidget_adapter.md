@@ -17,4 +17,5 @@ maidr_htmlwidget_adapter(widget)
 
 ## Value
 
-`"plotly"`, `"highcharts"` or `"echarts"`.
+`"plotly"`, `"highcharts"`, `"echarts"`, `"visNetwork"` or
+`"wordcloud2"`.

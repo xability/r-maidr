@@ -11,11 +11,15 @@ Primary user-facing functions for creating accessible plots
 
 ## Interactive htmlwidgets
 
-Charts drawn by plotly, highcharter and echarts4r, read by the MAIDR
-JavaScript adapter for the library that draws them
+Explore charts from bibliometrix, Biblioshiny, plotly, highcharter,
+echarts4r, visNetwork and wordcloud2
 
 - [`maidr_htmlwidget()`](https://r.maidr.ai/reference/maidr_htmlwidget.md)
-  : Make a plotly, highcharter or echarts4r htmlwidget accessible
+  : Make an interactive chart htmlwidget accessible
+- [`maidr_bibliometrix()`](https://r.maidr.ai/reference/maidr_bibliometrix.md)
+  : Explore bibliometrix charts with MAIDR
+- [`maidr_biblioshiny()`](https://r.maidr.ai/reference/maidr_biblioshiny.md)
+  : Launch Biblioshiny with accessible charts
 
 ## Declaring what a layer means
 

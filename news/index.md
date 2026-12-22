@@ -2,6 +2,18 @@
 
 ## maidr (development version)
 
+- [`maidr_bibliometrix()`](https://r.maidr.ai/reference/maidr_bibliometrix.md)
+  opens the figures in a bibliometrix result on one page.
+  [`maidr_biblioshiny()`](https://r.maidr.ai/reference/maidr_biblioshiny.md)
+  adds chart navigation to the Biblioshiny dashboard, including
+  reference matching, metadata trends and PRISMA. Specialized Plotly
+  readings for rankings, maps and thematic flows require the core update
+  in xability/maidr#1941. The 5.2.0 bundle uses the previous Plotly
+  reader until the automatic bundle refresh.
+
+- [`maidr_htmlwidget()`](https://r.maidr.ai/reference/maidr_htmlwidget.md)
+  reads visNetwork graphs and wordcloud2 term weights.
+
 - Base R [`plot()`](https://r.maidr.ai/reference/base-r-wrappers.md) and
   [`points()`](https://r.maidr.ai/reference/base-r-wrappers.md) and
   lattice [`xyplot()`](https://rdrr.io/pkg/lattice/man/xyplot.html) now
@@ -11,8 +23,10 @@
   supply the original measurement for distance, even when the drawing
   uses transformed sizes. In its absence, varying point size or opacity
   provides a relative cue.
+
 - After moving from All to one group, individual points retain their
   highlights in Base R, lattice and ggplot2 scatter plots.
+
 - A grouped
   [`geom_point()`](https://ggplot2.tidyverse.org/reference/geom_point.html)
   plot opens on **All** before its individual groups. Each point carries
@@ -20,6 +34,7 @@
   colour, fill, size or alpha. For example, cars grouped by cylinder
   count and sized by horsepower retain both values. The plot uses the
   layer’s own data and mappings, including within facets.
+
 - [`maidr_htmlwidget()`](https://r.maidr.ai/reference/maidr_htmlwidget.md)
   adds distance and group instruments to scatter plots in plotly,
   ggplotly, highcharter and echarts4r. Use `z = ~hp` and `group = ~cyl`

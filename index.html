@@ -292,7 +292,7 @@
 <meta name="DC.format" content="text/html">
 <meta name="DC.language" content="en">
 <meta name="DC.rights" content="MIT">
-<meta name="DC.date" content="2026-12-22">
+<meta name="DC.date" content="2026-12-21">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -419,10 +419,25 @@
 <span><span class="fu"><a href="reference/show.html">show</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="plotly-highcharter-and-echarts4r-widgets">plotly, highcharter and echarts4r widgets<a class="anchor" aria-label="anchor" href="#plotly-highcharter-and-echarts4r-widgets"></a>
+<h3 id="bibliometrix-and-biblioshiny">Bibliometrix and Biblioshiny<a class="anchor" aria-label="anchor" href="#bibliometrix-and-biblioshiny"></a>
 </h3>
-<p><code><a href="reference/maidr_htmlwidget.html">maidr_htmlwidget()</a></code> makes an interactive chart from <a href="https://plotly-r.com/" class="external-link">plotly</a> (<code><a href="https://rdrr.io/pkg/plotly/man/plot_ly.html" class="external-link">plot_ly()</a></code>, <code><a href="https://rdrr.io/pkg/plotly/man/ggplotly.html" class="external-link">ggplotly()</a></code>), <a href="https://jkunst.com/highcharter/" class="external-link">highcharter</a> or <a href="https://echarts4r.john-coene.com/" class="external-link">echarts4r</a> accessible. The chart is read in the browser by the MAIDR adapter for the library that draws it, so it works wherever the widget does: the viewer, <code><a href="https://rdrr.io/pkg/htmlwidgets/man/saveWidget.html" class="external-link">htmlwidgets::saveWidget()</a></code>, R Markdown, Quarto and Shiny.</p>
+<p>Use <code><a href="reference/maidr_biblioshiny.html">maidr_biblioshiny()</a></code> to start the dashboard with chart navigation. Install <strong>bibliometrix</strong> first. Its normal startup checks may install additional packages. This integration uses the app layout in bibliometrix 5.6. The specialized Plotly readings for rankings, map overlays and thematic flows require the MAIDR core with <a href="https://github.com/xability/maidr/pull/1941" class="external-link">Plotly bibliometric support</a>. The 5.2.0 bundle uses the earlier Plotly reader until the next bundle refresh.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">maidr</span><span class="fu">::</span><span class="fu"><a href="reference/maidr_biblioshiny.html">maidr_biblioshiny</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>To explore the figures from an analysis outside Shiny, pass the result to <code><a href="reference/maidr_bibliometrix.html">maidr_bibliometrix()</a></code>. The returned HTML page has a heading for each chart. Tab to a chart and use the arrow keys to explore it. Page Up and Page Down change layers, for instance between the median year of a trend and its interquartile range.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">management</span>, package <span class="op">=</span> <span class="st">"bibliometrixData"</span><span class="op">)</span></span>
+<span><span class="va">analysis</span> <span class="op">&lt;-</span> <span class="fu">bibliometrix</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/bibliometrix/man/biblioAnalysis.html" class="external-link">biblioAnalysis</a></span><span class="op">(</span><span class="va">management</span><span class="op">)</span></span>
+<span><span class="va">authors</span> <span class="op">&lt;-</span> <span class="fu">bibliometrix</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/bibliometrix/man/authorProdOverTime.html" class="external-link">authorProdOverTime</a></span><span class="op">(</span><span class="va">management</span>, graph <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">page</span> <span class="op">&lt;-</span> <span class="fu">maidr</span><span class="fu">::</span><span class="fu"><a href="reference/maidr_bibliometrix.html">maidr_bibliometrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">analysis</span>, <span class="va">authors</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">htmltools</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/htmltools/reference/save_html.html" class="external-link">save_html</a></span><span class="op">(</span><span class="va">page</span>, <span class="st">"bibliometrics.html"</span><span class="op">)</span></span></code></pre></div>
+<p>The dashboard reads rankings, time series, productivity laws, trend topics, thematic and conceptual maps, flow diagrams, networks, dendrograms, country maps, treemaps, word clouds, heatmaps, missing-data trends, author profiles and reference matching charts. On an author profile, tab to the publication trend or the weighted topics and keywords. Topic links remain available separately. The PRISMA diagram includes each exclusion and the number of records remaining. Canvas charts and some composite plots have no individual SVG marks to highlight. The dashboard’s PNG downloads are static.</p>
+</div>
+<div class="section level3">
+<h3 id="interactive-widgets">Interactive widgets<a class="anchor" aria-label="anchor" href="#interactive-widgets"></a>
+</h3>
+<p><code><a href="reference/maidr_htmlwidget.html">maidr_htmlwidget()</a></code> makes an interactive chart from <a href="https://plotly-r.com/" class="external-link">plotly</a> (<code><a href="https://rdrr.io/pkg/plotly/man/plot_ly.html" class="external-link">plot_ly()</a></code>, <code><a href="https://rdrr.io/pkg/plotly/man/ggplotly.html" class="external-link">ggplotly()</a></code>), <a href="https://jkunst.com/highcharter/" class="external-link">highcharter</a>, <a href="https://echarts4r.john-coene.com/" class="external-link">echarts4r</a>, visNetwork or wordcloud2 accessible. The widget works in the viewer, <code><a href="https://rdrr.io/pkg/htmlwidgets/man/saveWidget.html" class="external-link">htmlwidgets::saveWidget()</a></code>, R Markdown, Quarto and Shiny.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/xability/r-maidr" class="external-link">maidr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://plotly-r.com" class="external-link">plotly</a></span><span class="op">)</span></span>
 <span></span>
@@ -435,7 +450,7 @@
 <span>  <span class="fu"><a href="reference/maidr_htmlwidget.html">maidr_htmlwidget</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>In the first example, weight moves the sound left or right, fuel economy controls pitch, and cars with more horsepower sound farther away. Each cylinder count has its own instrument. Start with <strong>All</strong>, switch groups with <strong>Page Up</strong> and <strong>Page Down</strong>, and use <strong>Enter</strong> to inspect overlapping points. Press <strong>Escape</strong> to return to the group.</p>
 <p>You can also use the chart’s own group and size mappings. These examples keep the original horsepower even when the library rescales its markers.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">highcharter</span><span class="fu">::</span><span class="fu"><a href="https://jkunst.com/highcharter/reference/hchart.html" class="external-link">hchart</a></span><span class="op">(</span></span>
 <span>  <span class="va">mtcars</span>, <span class="st">"bubble"</span>, <span class="fu">highcharter</span><span class="fu">::</span><span class="fu"><a href="https://jkunst.com/highcharter/reference/hcaes.html" class="external-link">hcaes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">wt</span>, y <span class="op">=</span> <span class="va">mpg</span>, z <span class="op">=</span> <span class="va">hp</span>, group <span class="op">=</span> <span class="va">cyl</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="reference/maidr_htmlwidget.html">maidr_htmlwidget</a></span><span class="op">(</span>z_label <span class="op">=</span> <span class="st">"Horsepower"</span>, group_label <span class="op">=</span> <span class="st">"Cylinders"</span><span class="op">)</span></span>
@@ -447,7 +462,7 @@
 <p>Use <code>~column</code> when the library sorts or groups the data. A factor or character <code>z</code> supplies categories. Numeric Plotly marker charts, including <code><a href="https://rdrr.io/pkg/plotly/man/ggplotly.html" class="external-link">ggplotly()</a></code> scatters, use this reading. Mixed Plotly charts such as points with a fitted line retain the automatic reader. WebGL points support audio and text without an individual SVG highlight.</p>
 <p>An echarts4r chart is switched to ECharts’ SVG renderer, which MAIDR needs to highlight the mark being read. If the marks cannot be individually matched, audio, text and braille remain available.</p>
 <p>An echarts4r fan chart – a median line with bands drawn as stacked areas – is read as a percentile band once <code>percentile_bands</code> names its series and the quantiles of each band’s edges. The option needs maidr.js 4.15.0 or later, the version bundled with this package; with an older one pinned by <code>maidr.cdn_version</code> it is ignored with a warning. See <code><a href="reference/maidr_htmlwidget.html">?maidr_htmlwidget</a></code>.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/xability/r-maidr" class="external-link">maidr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://echarts4r.john-coene.com" class="external-link">echarts4r</a></span><span class="op">)</span></span>
 <span></span>
@@ -476,7 +491,7 @@
 <h3 id="lattice">lattice<a class="anchor" aria-label="anchor" href="#lattice"></a>
 </h3>
 <p>A lattice chart is used the way a ggplot2 object is: printing it opens the maidr viewer, and <code><a href="reference/show.html">show()</a></code> and <code><a href="reference/save_html.html">save_html()</a></code> take it. Every lattice chart type maidr reads is experimental; the lattice table under <a href="#experimental-plot-types">Experimental Plot Types</a> lists them.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/xability/r-maidr" class="external-link">maidr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://lattice.r-forge.r-project.org/" class="external-link">lattice</a></span><span class="op">)</span></span>
 <span></span>
@@ -502,7 +517,7 @@
 <h3 id="chart-size">Chart size<a class="anchor" aria-label="anchor" href="#chart-size"></a>
 </h3>
 <p>A chart is drawn at 7 x 5 inches unless you give it a size, in inches as <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggplot2::ggsave()</a></code> takes one, and its SVG is 72 pixels to the inch (in a knitted page it is shown at the size of the chunk’s figure instead). The size is the room the chart is laid out in; the data, titles and axis labels a reader hears are the same at every size. Only a lattice chart conditioned on one variable with no <code>layout =</code> changes for a reader: lattice arranges its panels for the shape of the page, and the order a reader moves through them follows, so give it <code>layout =</code> to keep one. A side over 50 in is refused, as <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggsave()</a></code> refuses one, since it is most likely pixels.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/show.html">show</a></span><span class="op">(</span><span class="va">p</span>, width <span class="op">=</span> <span class="fl">10</span>, height <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/save_html.html">save_html</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"wide.html"</span>, width <span class="op">=</span> <span class="fl">10</span>, height <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
 <span></span>
@@ -518,7 +533,7 @@
 <h3 id="hover-mode">Hover mode<a class="anchor" aria-label="anchor" href="#hover-mode"></a>
 </h3>
 <p>By default, moving the pointer over a chart moves the reader’s position with it, and the highlight, sound and announcement follow. <code>hover_mode</code> sets how a chart starts instead: <code>"click"</code> moves the reader only where they click, and <code>"off"</code> leaves the pointer out of it, so only the keyboard moves them. It is the chart’s starting value for the reader’s own Hover Mode setting, not a lock on it: a reader who has changed that setting keeps theirs.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/show.html">show</a></span><span class="op">(</span><span class="va">p</span>, hover_mode <span class="op">=</span> <span class="st">"click"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/save_html.html">save_html</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"quiet.html"</span>, hover_mode <span class="op">=</span> <span class="st">"off"</span><span class="op">)</span></span>
 <span><span class="va">output</span><span class="op">$</span><span class="va">plot</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/render_maidr.html">render_maidr</a></span><span class="op">(</span><span class="va">p</span>, hover_mode <span class="op">=</span> <span class="st">"click"</span><span class="op">)</span></span>
@@ -532,14 +547,14 @@
 <h3 id="r-markdown-and-quarto">R Markdown and Quarto<a class="anchor" aria-label="anchor" href="#r-markdown-and-quarto"></a>
 </h3>
 <p><code><a href="https://github.com/xability/r-maidr" class="external-link">library(maidr)</a></code> in a setup chunk is all a document needs. Every plot it draws, with ggplot2, lattice or Base R, becomes an accessible chart:</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="in">```{r setup, include = FALSE}</span></span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="in">library(maidr)</span></span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="in">library(ggplot2)</span></span>
-<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a></span>
-<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="in">```{r cars, fig.cap = "Cars by cylinder count"}</span></span>
-<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="in">ggplot(mtcars, aes(factor(cyl))) + geom_bar()</span></span>
-<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="in">```{r setup, include = FALSE}</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a><span class="in">library(maidr)</span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a><span class="in">library(ggplot2)</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="in">```{r cars, fig.cap = "Cars by cylinder count"}</span></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="in">ggplot(mtcars, aes(factor(cyl))) + geom_bar()</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="in">```</span></span></code></pre></div>
 <ul>
 <li>
 <strong>Charts are part of the page.</strong> In HTML output (<code>html_document</code>, bookdown, Quarto, reveal.js, ioslides, slidy, flexdashboard and Quarto dashboards) each chart is an <code>&lt;svg&gt;</code> in the page, not an iframe, and the page loads maidr.js once however many charts it has: from the document’s <code>_files</code> folder, or embedded in it when the document is <code>self_contained</code> or uses <code>embed-resources</code>. <strong>Tab</strong> moves into a chart and <strong>Shift+Tab</strong> out of it. While a chart has the focus, its keys go to the chart, not to the slide deck, book or website around it.</li>
@@ -694,7 +709,7 @@
 <h4 id="grouped-scatter-plots-in-base-r">Grouped scatter plots in Base R<a class="anchor" aria-label="anchor" href="#grouped-scatter-plots-in-base-r"></a>
 </h4>
 <p>Use <code><a href="reference/maidr_scatter.html">maidr_scatter()</a></code> around one <code><a href="reference/base-r-wrappers.html">plot()</a></code> or <code><a href="reference/base-r-wrappers.html">points()</a></code> call when you know the original measurement. It is passed separately from the sizes you choose for drawing.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/xability/r-maidr" class="external-link">maidr</a></span><span class="op">)</span></span>
 <span><span class="va">colours</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"4"</span> <span class="op">=</span> <span class="st">"steelblue"</span>, <span class="st">"6"</span> <span class="op">=</span> <span class="st">"coral"</span>, <span class="st">"8"</span> <span class="op">=</span> <span class="st">"forestgreen"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/maidr_scatter.html">maidr_scatter</a></span><span class="op">(</span></span>
@@ -710,7 +725,7 @@
 <div class="section level4">
 <h4 id="grouped-scatter-plots-in-lattice-experimental">Grouped scatter plots in lattice (experimental)<a class="anchor" aria-label="anchor" href="#grouped-scatter-plots-in-lattice-experimental"></a>
 </h4>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/xability/r-maidr" class="external-link">maidr</a></span><span class="op">)</span></span>
 <span><span class="va">cars</span> <span class="op">&lt;-</span> <span class="fu">lattice</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lattice/man/xyplot.html" class="external-link">xyplot</a></span><span class="op">(</span></span>
 <span>  <span class="va">mpg</span> <span class="op">~</span> <span class="va">wt</span>, data <span class="op">=</span> <span class="va">mtcars</span>, groups <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">cyl</span><span class="op">)</span>,</span>
@@ -724,7 +739,7 @@
 <div class="section level4">
 <h4 id="grouped-scatter-plots-in-ggplot2">Grouped scatter plots in ggplot2<a class="anchor" aria-label="anchor" href="#grouped-scatter-plots-in-ggplot2"></a>
 </h4>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/xability/r-maidr" class="external-link">maidr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">mtcars</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">wt</span>, <span class="va">mpg</span>, colour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">cyl</span><span class="op">)</span>, size <span class="op">=</span> <span class="va">hp</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -1195,7 +1210,7 @@
 <h2 id="offline-support">Offline support<a class="anchor" aria-label="anchor" href="#offline-support"></a>
 </h2>
 <p>By default, <code><a href="reference/show.html">show()</a></code> and <code><a href="reference/save_html.html">save_html()</a></code> use the bundled maidr.js library, so the result works offline. <code><a href="reference/save_html.html">save_html()</a></code> writes the library to a <code>lib/</code> folder beside the file, and the two have to be shared together: zip the folder that holds both, or copy both. An <code>.html</code> sent on its own loads no maidr.js and shows a plain, inaccessible chart. A knitted R Markdown or Quarto page loads the bundled maidr.js once for all its charts, from its <code>_files</code> folder or embedded in it when it is <code>self_contained</code> / uses <code>embed-resources</code>, so it works offline wherever it was rendered. Widgets, Shiny apps, and the few knitted outputs that keep a chart in an iframe (an HTML fragment, pagedown) auto-detect internet availability and use the CDN when online. A page holding a widget rendered online also carries its own copy of maidr.js, which its charts fall back on when the CDN cannot be reached, so a <code>self_contained</code> / <code>embed-resources</code> page works offline too. Use the <code>use_cdn</code> parameter for explicit control:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Force CDN: one self-contained file, needs internet whenever it is viewed</span></span>
 <span><span class="fu"><a href="reference/show.html">show</a></span><span class="op">(</span><span class="va">p</span>, use_cdn <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/save_html.html">save_html</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"plot.html"</span>, use_cdn <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -1204,20 +1219,20 @@
 <span><span class="fu"><a href="reference/show.html">show</a></span><span class="op">(</span><span class="va">p</span>, use_cdn <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/save_html.html">save_html</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"plot.html"</span>, use_cdn <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p>The CDN paths load the <strong>latest published maidr.js</strong>, not the copy bundled with this package, as the Python binding does. The first CDN document in an R session asks jsDelivr (then the npm registry) which version that is, within 3 seconds, and every document in the session names that version. If the lookup cannot be made it costs no error: the document names the bundled version instead, the copy <code>use_cdn = FALSE</code> would serve. Pin a version when a document has to load the same maidr.js whenever it is opened:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>maidr.cdn_version <span class="op">=</span> <span class="st">"bundled"</span><span class="op">)</span>  <span class="co"># the bundled version, no lookup</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>maidr.cdn_version <span class="op">=</span> <span class="st">"4.9.0"</span><span class="op">)</span>    <span class="co"># a particular release</span></span></code></pre></div>
 <p>or set <code>MAIDR_CDN_VERSION</code> in the environment. <code>use_cdn = FALSE</code> never makes that lookup. See <code><a href="reference/maidr-options.html">?"maidr-options"</a></code>.</p>
 <p>Two things still reach the network from an offline document, and only when a reader uses them. One is a language other than English. maidr.js reads charts in English on its own and fetches Korean, Japanese, Chinese, Spanish, German, French, Italian or Hindi as a small pack from beside itself. This package does not bundle the packs, which would add 0.8 MB against CRAN’s size limit, so a <code>use_cdn = FALSE</code> document points maidr.js at the packs of the bundled version on jsDelivr: a reader whose language is not English hears it when online, and English when not. Serve the packs yourself, or turn this off:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>maidr.locale_base_url <span class="op">=</span> <span class="st">"https://example.org/maidr/"</span><span class="op">)</span>  <span class="co"># your own copy</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>maidr.locale_base_url <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>  <span class="co"># never fetch a pack: English only</span></span></code></pre></div>
 <p>The other is connecting a <a href="https://maidr.ai/docs/TACTILE_DISPLAY.html" class="external-link">DotPad tactile display</a>. maidr.js does not bundle the DotPad SDK, so pages that do not use a DotPad need not carry its braille engine and tables; it imports the vendor’s copy from jsDelivr the first time a DotPad is connected. Rendering, sonification and braille work offline regardless. To keep the DotPad offline too, download the pinned SDK once and every <code>use_cdn = FALSE</code> document carries it in its <code>lib/</code> folder:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/maidr_download_dotpad_sdk.html">maidr_download_dotpad_sdk</a></span><span class="op">(</span><span class="op">)</span>          <span class="co"># once, into a per-user cache</span></span>
 <span><span class="fu"><a href="reference/save_html.html">save_html</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"plot.html"</span>, use_cdn <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>   <span class="co"># lib/dotpad-sdk-&lt;version&gt;/ beside it</span></span></code></pre></div>
 <p>A page served from elsewhere, or a knitted R Markdown or Quarto document, which does not carry the downloaded copy, names its copy by URL instead, through options or the environment variables of the same names:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span></span>
 <span>  maidr.dotpad_sdk_url <span class="op">=</span> <span class="st">"https://intranet.example/dotpad/DotPadSDK-3.0.5.js"</span>,</span>
 <span>  maidr.dotpad_asset_base_url <span class="op">=</span> <span class="st">"https://intranet.example/dotpad/lib/"</span></span>
