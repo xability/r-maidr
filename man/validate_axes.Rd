@@ -29,6 +29,8 @@ number/array.
 \code{fill}, or \code{level} at the top level of \code{axes}.
 \item \code{min}, \code{max}, \code{tickStep} (when present inside an
 axis) must be numeric scalars.
+\item \code{scale} (when present inside an axis) must be
+\code{"linear"} or \code{"log"}.
 }
 }
 \keyword{internal}

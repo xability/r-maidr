@@ -1,5 +1,13 @@
 # maidr (development version)
 
+* A scatter plot says which of its axes is logarithmic, in ggplot2
+  (`scale_x_log10()` and any other logarithm), base R (`log = "x"`) and
+  lattice (`scales = list(x = list(log = 10))`). The grid a reader moves by
+  is then cut evenly along the axis as it is drawn, rather than evenly in
+  value, which put most of the points in one cell. A base R plot no longer
+  gives such an axis a tick step it does not have. The cells follow once the
+  bundled MAIDR.js reads the new field, `scale`; earlier versions ignore it.
+
 * A clustered heat map tells the reader which cluster each cell is in,
   experimentally, when its rows or columns are drawn in groups. For
   pheatmap these are the groups between the gaps, from `cutree_rows` and

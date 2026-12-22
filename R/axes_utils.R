@@ -85,14 +85,19 @@ extract_axis_label <- function(value, default = "") {
 #' @param min Axis minimum, or NULL
 #' @param max Axis maximum, or NULL
 #' @param tickStep Distance between ticks, or NULL
+#' @param scale `"log"` for a scatter's axis drawn on a logarithmic scale of
+#'   any base, or NULL. MAIDR.js then cuts the grid evenly along the axis as
+#'   it is drawn.
 #' @return A named list (AxisConfig), possibly empty
 #' @keywords internal
-build_axis_config <- function(label = NULL, min = NULL, max = NULL, tickStep = NULL) {
+build_axis_config <- function(label = NULL, min = NULL, max = NULL, tickStep = NULL,
+                              scale = NULL) {
   cfg <- structure(list(), names = character(0))
   if (!is.null(label)) cfg$label <- as.character(plotmath_text(label))
   if (!is.null(min)) cfg$min <- min
   if (!is.null(max)) cfg$max <- max
   if (!is.null(tickStep)) cfg$tickStep <- tickStep
+  if (!is.null(scale)) cfg$scale <- scale
   cfg
 }
 
@@ -770,6 +775,8 @@ layer_format_config <- function(format_config, plot, layer_type) {
 #'         \code{fill}, or \code{level} at the top level of \code{axes}.
 #'   \item \code{min}, \code{max}, \code{tickStep} (when present inside an
 #'         axis) must be numeric scalars.
+#'   \item \code{scale} (when present inside an axis) must be
+#'         \code{"linear"} or \code{"log"}.
 #' }
 #'
 #' @param axes Axes list to validate (or NULL)
@@ -834,6 +841,13 @@ validate_axes <- function(axes, context = "") {
     if (!is.null(cfg$format) && !is.list(cfg$format)) {
       stop(prefix,
         "axes$", key, "$format must be a list (AxisFormat)",
+        call. = FALSE
+      )
+    }
+    if (!is.null(cfg$scale) &&
+      !(identical(cfg$scale, "linear") || identical(cfg$scale, "log"))) {
+      stop(prefix,
+        "axes$", key, "$scale must be \"linear\" or \"log\"",
         call. = FALSE
       )
     }
