@@ -146,11 +146,18 @@ visnetwork_layer <- function(nodes, edges, arrows = NULL) {
   # The source networks also contain layout, style and HTML tooltip
   # columns. Only carry scalar data attributes the reader can use.
   fields <- c(
-    "group", "cluster", "value", "deg", "degree", "year", "year_med", "years",
+    "group", "cluster", "community", "value", "deg", "degree", "year", "year_med", "years",
     "freq", "GCS", "LCS", "DOI", "title_orig", "primary_section", "connections"
   )
   if (is.data.frame(nodes)) fields <- intersect(fields, names(nodes))
   attributes <- lapply(stats::setNames(fields, fields), column)
+  # hist2vis splits each paper title over two lines for the hover tooltip.
+  if ("title_orig" %in% fields) {
+    attributes$title_orig <- gsub(
+      "[[:space:]]*<br[[:space:]]*/?>[[:space:]]*", " ", attributes$title_orig,
+      ignore.case = TRUE
+    )
+  }
   data <- lapply(seq_along(visible), function(i) {
     row <- visible[i]
     slots <- incoming[[i]]

@@ -109,3 +109,23 @@ test_that("each Biblioshiny session gets a private scratch directory", {
   session$close()
   expect_false(dir.exists(path))
 })
+
+test_that("map frequencies follow the drawn positions without changing marker sizes", {
+  points <- data.frame(rcentrality = c(1, 2), rdensity = c(1.5, 1.5), freq = c(53, 12))
+  plot <- list(data = points)
+  convert <- function(g, ...) list(x = list(data = list(
+    list(mode = "markers", x = c(1, 2), y = c(1.5, 1.5), marker = list(size = c(171, 57)),
+         text = c("Libraries", "Data")),
+    list(mode = "lines", x = c(1, 2), y = c(1.5, 1.5))
+  )))
+  render <- maidr:::biblioshiny_plotly(convert)
+  output <- render(plot)$x$data
+  expect_identical(output[[1]]$text, c("Cluster frequency: 53<br>Libraries",
+                                      "Cluster frequency: 12<br>Data"))
+  expect_identical(output[[1]]$marker, convert(plot)$x$data[[1]]$marker)
+  expect_identical(output[[2]], convert(plot)$x$data[[2]])
+  names(plot$data)[2] <- "rimpact"
+  expect_identical(render(plot)$x$data, output)
+  plot$data <- plot$data[2:1, ]
+  expect_identical(render(plot), convert(plot))
+})

@@ -103,8 +103,10 @@ htmltools::save_html(page, "bibliometrics.html")
 
 The dashboard reads rankings, time series, productivity laws, trend topics,
 thematic and conceptual maps, flow diagrams, networks, dendrograms, country
-maps, treemaps, word clouds, heatmaps, missing-data trends and reference
-matching charts. The PRISMA diagram includes each exclusion and the number
+maps, treemaps, word clouds, heatmaps, missing-data trends, author profiles and reference
+matching charts. On an author profile, tab to the publication trend or the
+weighted topics and keywords. Topic links remain available separately.
+The PRISMA diagram includes each exclusion and the number
 of records remaining. Canvas charts and some composite plots have no
 individual SVG marks to highlight. The dashboard's PNG downloads are static.
 

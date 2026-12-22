@@ -606,12 +606,30 @@ MAIDR_HTMLWIDGET_BIND_JS <- "function (el, x, data) {
   }
 
   if (data.adapter === 'visNetwork' || data.adapter === 'wordcloud2') {
+    // Shiny bypasses onRender for a null value, a failed output or a
+    // removed modal. Release the old reading in those cases only.
+    var output = window.Shiny && window.jQuery && window.jQuery(el);
+    function release() {
+      if (output) output.off('.maidrCanvas');
+      document.dispatchEvent(new CustomEvent('maidr:unbindchart', { detail: el }));
+      el.removeAttribute('data-maidr-value');
+    }
     // Bind the containing widget. wordcloud2 needs its canvas to stay
     // the first child, and visNetwork replaces its children on redraw.
     if (!data.chart) {
-      document.dispatchEvent(new CustomEvent('maidr:unbindchart', { detail: el }));
+      release();
       warn('no readable ' + data.adapter + ' data');
       return;
+    }
+    if (output) {
+      output.off('.maidrCanvas').on(
+        'shiny:value.maidrCanvas shiny:error.maidrCanvas shiny:unbound.maidrCanvas',
+        function (event) {
+          if (event.target !== el) return;
+          if (event.type === 'shiny:value' && event.value && event.value.x != null) return;
+          release();
+        }
+      );
     }
     var reading = data.chart;
     reading.id = 'canvas-' + el.id;

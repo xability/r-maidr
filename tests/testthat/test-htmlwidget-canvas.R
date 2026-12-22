@@ -33,7 +33,8 @@ test_that("undirected visNetwork keeps both traversals, edge weights and isolate
     main = list(text = "Co-citation"),
     nodes = data.frame(
       id = c("X", "Y", "Z", "hidden"), label = c("Author", "", "Author", ""),
-      year_med = c(2018, NA, 2020, NA), hidden = c(FALSE, FALSE, FALSE, TRUE)
+      year_med = c(2018, NA, 2020, NA), community = c(1, 2, NA, 1),
+      hidden = c(FALSE, FALSE, FALSE, TRUE)
     ),
     edges = data.frame(
       from = c("X", "Z", "Y", "Z"), to = c("Y", "hidden", "unknown", "X"),
@@ -50,6 +51,8 @@ test_that("undirected visNetwork keeps both traversals, edge weights and isolate
   nodes <- layer$data
   expect_length(nodes, 3)
   expect_identical(nodes[[1]]$attributes$year_med, "2018")
+  expect_identical(nodes[[2]]$attributes$community, "2")
+  expect_null(nodes[[3]]$attributes$community)
   expect_identical(nodes[[2]]$label, "Y")
   expect_identical(nodes[[1]]$inputs, list("Y"))
   expect_identical(nodes[[2]]$inputs, list("X"))
@@ -62,7 +65,10 @@ test_that("undirected visNetwork keeps both traversals, edge weights and isolate
 test_that("historiograph arrows and per-edge overrides preserve citation direction", {
   graph <- canvas_widget(
     "visNetwork",
-    nodes = list(list(id = 0L, GCS = 12), list(id = 1L), list(id = 2L)),
+    nodes = list(
+      list(id = 0L, GCS = 12, title_orig = "A paper<br>about accessible charts"),
+      list(id = 1L), list(id = 2L)
+    ),
     edges = list(
       list(from = 0L, to = 1L, label = "cites"),
       list(from = 2L, to = 1L, arrows = "from", value = 7)
@@ -71,6 +77,8 @@ test_that("historiograph arrows and per-edge overrides preserve citation directi
   )
   w <- maidr_htmlwidget(graph)
   nodes <- canvas_layer(w)$data
+  expect_identical(nodes[[1]]$attributes$title_orig, "A paper about accessible charts")
+  expect_null(nodes[[2]]$attributes$title_orig)
   expect_identical(nodes[[1]]$inputs, list())
   expect_identical(nodes[[2]]$inputs, list("0"))
   expect_identical(nodes[[2]]$inputLabels, list("cites"))
@@ -136,4 +144,13 @@ test_that("empty redraws drop the previous reading", {
     expect_match(hook$code, "maidr:unbindchart", fixed = TRUE)
     expect_match(hook$code, "maidrLive.setData", fixed = TRUE)
   }
+})
+
+test_that("the canvas hook handles Shiny updates that bypass onRender", {
+  hook <- maidr_htmlwidget(canvas_widget("wordcloud2", word = "term", freq = 2))$jsHooks$render[[1]]
+  for (event in c("shiny:value", "shiny:error", "shiny:unbound")) {
+    expect_match(hook$code, paste0(event, ".maidrCanvas"), fixed = TRUE)
+  }
+  expect_match(hook$code, "event.value.x != null", fixed = TRUE)
+  expect_match(hook$code, "output.off('.maidrCanvas')", fixed = TRUE)
 })

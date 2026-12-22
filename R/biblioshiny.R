@@ -68,6 +68,9 @@ biblioshiny_app <- function(use_cdn, max_upload, max_rows) {
   # Biblioshiny 5.6 clears getWD() recursively at session startup.
   # Keep its reports and temporary files in a fresh session directory.
   server_env$getWD <- biblioshiny_workdir
+  if (is.function(server_env$plot.ly)) {
+    server_env$plot.ly <- biblioshiny_plotly(server_env$plot.ly)
+  }
   renderer <- function(name) {
     draw <- get0(name, envir = server_env, mode = "function")
     if (is.null(draw)) {
