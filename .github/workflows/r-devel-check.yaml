@@ -96,6 +96,15 @@ jobs:
           extra-packages: any::rcmdcheck
           needs: check
 
+      # Each run gets a new Windows machine, on which the first font lookup
+      # takes seconds, up to 15 in some runs. The first example to save a
+      # chart was charged with it, and exceeded the check's five seconds
+      # (#496). A machine that has looked a font up before does not wait.
+      - name: Look a font up once, so that no example is timed doing it
+        if: runner.os == 'Windows'
+        shell: Rscript {0}
+        run: print(system.time(systemfonts::font_info("sans")))
+
       - uses: r-lib/actions/check-r-package@v2
         with:
           args: 'c("--as-cran")'

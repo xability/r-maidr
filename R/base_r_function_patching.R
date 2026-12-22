@@ -480,6 +480,80 @@ muffle_promise_restart <- function(expr) {
   )
 }
 
+#' Whether a formula call must be made from the caller's own frame
+#'
+#' R's formula methods read the arguments beside the formula within `data`:
+#' `subset` in all of them, and `cex`, `col` and the rest too in `plot()`,
+#' `points()`, `lines()` and `text()`. They read them as written, which a
+#' wrapper's `...` hides from them: what they find is a promise, evaluated
+#' where the caller is. With no such name there the call failed and was made
+#' again (see `retry_call_in_caller_frame()`), but a variable of the caller's
+#' with a column's name was taken in the column's place, silently:
+#'
+#' \preformatted{
+#' x <- c(9, 9, 0, 0, 9)
+#' d <- data.frame(x = 1:5, y = 5:1)
+#' plot(y ~ x, data = d, subset = x > 1) # drew rows 1, 2 and 5
+#' }
+#'
+#' So a call that gives a `subset`, or names a column of `data` in another
+#' argument, is made from the caller's frame to begin with, and recorded as
+#' written.
+#'
+#' Only the arguments every such method evaluates itself are forced: the
+#' formula and `data`, and those only once the arguments as written may need
+#' it. One that cannot be evaluated is left for the original to report.
+#'
+#' @param .function_name Name of the wrapped function. Dotted, as is the next,
+#'   so that no argument of the call, `fun = max` say, matches it in part.
+#' @param .original_function The unwrapped function
+#' @param ... The call's arguments, passed on as promises
+#' @return TRUE when the call is to be made from the caller's frame
+#' @keywords internal
+reads_within_data <- function(.function_name, .original_function, ...) {
+  written <- as.list(substitute(list(...)))[-1L]
+  tags <- names(written) %||% character(length(written))
+  unnamed <- which(!nzchar(tags))
+  formula_at <- c(which(tags %in% c("formula", "x")), unnamed)[1L]
+  others <- setdiff(seq_along(written), formula_at)
+  variables <- lapply(written[others], all.vars)
+  if (is.na(formula_at) || !length(unlist(variables))) {
+    return(FALSE)
+  }
+  if (!has_formula_method(.function_name, .original_function)) {
+    return(FALSE)
+  }
+
+  given <- function(at) tryCatch(...elt(at), error = function(e) NULL)
+  if (!inherits(given(formula_at), "formula")) {
+    return(FALSE)
+  }
+  if ("subset" %in% tags) {
+    return(TRUE)
+  }
+  data_at <- c(which(tags == "data"), setdiff(unnamed, formula_at))[1L]
+  if (is.na(data_at)) {
+    return(FALSE)
+  }
+  data <- given(data_at)
+  columns <- if (is.matrix(data)) colnames(data) else names(data)
+  any(unlist(variables[others != data_at]) %in% columns)
+}
+
+#' Whether a plotting function has a method for formulas
+#'
+#' @param function_name Name of the function
+#' @param original_function The unwrapped function
+#' @return TRUE or FALSE
+#' @keywords internal
+has_formula_method <- function(function_name, original_function) {
+  !is.null(utils::getS3method(
+    function_name, "formula",
+    optional = TRUE,
+    envir = environment(original_function) %||% asNamespace("graphics")
+  ))
+}
+
 #' Retry a failed plot call from the caller's own frame
 #'
 #' The formula methods resolve non-standard arguments relative to
@@ -526,6 +600,23 @@ retry_call_in_caller_frame <- function(original_function,
                                        caller_env,
                                        original_error,
                                        drawn = NULL) {
+  tryCatch(
+    muffle_promise_restart(
+      call_in_caller_frame(original_function, recorded_call, caller_env, drawn)
+    ),
+    # The retry is a fallback, not a diagnosis: if it fails too, report the
+    # error the user's actual call produced.
+    error = function(e) stop(original_error)
+  )
+}
+
+#' Make a wrapped call from the caller's own frame
+#'
+#' @inheritParams retry_call_in_caller_frame
+#' @return Result of the call
+#' @keywords internal
+call_in_caller_frame <- function(original_function, recorded_call, caller_env,
+                                 drawn = NULL) {
   args <- as.list(recorded_call)[-1L]
   if (is.environment(drawn)) {
     for (name in intersect(base_r_title_names, names(args))) {
@@ -534,14 +625,7 @@ retry_call_in_caller_frame <- function(original_function,
       }
     }
   }
-  rebuilt_call <- as.call(c(list(original_function), args))
-
-  tryCatch(
-    muffle_promise_restart(eval(rebuilt_call, caller_env)),
-    # The retry is a fallback, not a diagnosis: if it fails too, report the
-    # error the user's actual call produced.
-    error = function(e) stop(original_error)
-  )
+  eval(as.call(c(list(original_function), args)), caller_env)
 }
 
 # The titles R draws a chart with, which a call recorded as written records
@@ -775,122 +859,12 @@ wrap_function <- function(function_name) {
 
 #' Wrap S3 generic functions (lines and points)
 #'
-#' Special handling for S3 generics that can't be traced normally.
-#' Only called once during .onLoad when namespace is still open.
+#' They take the wrapper every other function does, which calls the generic,
+#' so that S3 dispatch is R's own.
+#' @return TRUE (invisible)
 #' @keywords internal
 wrap_s3_generics <- function() {
-  ns <- asNamespace("maidr")
-
-  # Wrap lines() function
-  if (is.null(.maidr_patching_env$.saved_graphics_fns[["lines"]])) {
-    .maidr_patching_env$.saved_graphics_fns[["lines"]] <- graphics::lines
-  }
-
-  lines_wrapper <- function(x, ...) {
-    # If patching is disabled, pass through to original
-    if (!is_patching_enabled()) {
-      original_lines <- .maidr_patching_env$.saved_graphics_fns[["lines"]]
-      return(original_lines(x, ...))
-    }
-
-    # Prepare for logging
-    this_call <- match.call()
-    caller_env <- parent.frame()
-
-    # Ensure a device is open to suppress default graphics window
-    ensure_maidr_device()
-
-    # Call the original lines function and let S3 dispatch handle it
-    original_lines <- .maidr_patching_env$.saved_graphics_fns[["lines"]]
-    result <- original_lines(x, ...)
-
-    # Force args only after the original call succeeded (NSE safety)
-    args <- tryCatch(list(x, ...), error = function(e) NULL)
-    call_env <- NULL
-    if (is.null(args)) {
-      args <- as.list(this_call)[-1L]
-      call_env <- snapshot_call_env(args, caller_env)
-    }
-
-    device_id <- grDevices::dev.cur()
-    # Log the call
-    log_plot_call_to_device("lines", this_call, args, device_id, call_env = call_env)
-
-    invisible(result)
-  }
-
-  tryCatch(
-    assign("lines", lines_wrapper, envir = ns),
-    error = function(e) NULL  # Already installed during .onLoad
-  )
-
-  # Also update the package environment on the search path (if attached)
-  pkg_env_name <- "package:maidr"
-  if (pkg_env_name %in% search()) {
-    pkg_env <- as.environment(pkg_env_name)
-    tryCatch(
-      assign("lines", lines_wrapper, envir = pkg_env),
-      error = function(e) NULL
-    )
-  }
-
-  # Wrap points() function
-  if (is.null(.maidr_patching_env$.saved_graphics_fns[["points"]])) {
-    .maidr_patching_env$.saved_graphics_fns[["points"]] <- graphics::points
-  }
-
-  points_wrapper <- function(x, ...) {
-    # If patching is disabled, pass through to original
-    if (!is_patching_enabled()) {
-      original_points <- .maidr_patching_env$.saved_graphics_fns[["points"]]
-      return(original_points(x, ...))
-    }
-
-    # Prepare for logging
-    this_call <- match.call()
-    caller_env <- parent.frame()
-
-    # Ensure a device is open to suppress default graphics window
-    ensure_maidr_device()
-
-    # Call the original generic so S3 dispatch works
-    # (e.g. points(y ~ x), points(density_obj))
-    original_points <- .maidr_patching_env$.saved_graphics_fns[["points"]]
-    result <- original_points(x, ...)
-
-    # Force args only after the original call succeeded (NSE safety)
-    args <- tryCatch(list(x, ...), error = function(e) NULL)
-    call_env <- NULL
-    if (is.null(args)) {
-      args <- as.list(this_call)[-1L]
-      call_env <- snapshot_call_env(args, caller_env)
-    }
-
-    device_id <- grDevices::dev.cur()
-    # Log the call
-    log_plot_call_to_device(
-      "points", this_call, args, device_id,
-      call_env = call_env,
-      clusters = written_clusters(this_call, caller_env)
-    )
-
-    invisible(result)
-  }
-
-  tryCatch(
-    assign("points", points_wrapper, envir = ns),
-    error = function(e) NULL  # Already installed during .onLoad
-  )
-
-  # Also update the package environment on the search path (if attached)
-  if (pkg_env_name %in% search()) {
-    pkg_env <- as.environment(pkg_env_name)
-    tryCatch(
-      assign("points", points_wrapper, envir = pkg_env),
-      error = function(e) NULL
-    )
-  }
-
+  lapply(c("lines", "points"), wrap_function)
   invisible(TRUE)
 }
 
@@ -968,6 +942,9 @@ create_function_wrapper <- function(function_name, original_function) {
     function(...) {
       # If patching is disabled, pass through to original function
       if (!is_patching_enabled()) {
+        if (reads_within_data(FNAME, ORIG, ...)) {
+          return(call_in_caller_frame(ORIG, match.call(), parent.frame()))
+        }
         return(ORIG(...))
       }
 
@@ -1020,17 +997,25 @@ create_function_wrapper <- function(function_name, original_function) {
       # original's own answer about printing: `par("mar")` and
       # `boxplot(x, plot = FALSE)` print their value at the console, and
       # `hist(x)` does not.
+      #
+      # A formula call whose arguments are read within its `data` is made
+      # from the caller's frame instead; see reads_within_data().
+      # The titles a call made there draws, kept as it draws them.
+      retried <- new.env(parent = emptyenv())
+      within_data <- reads_within_data(FNAME, ORIG, ...)
       call_failed <- FALSE
-      result <- tryCatch(
-        withVisible(ORIG(...)),
-        error = function(e) {
-          call_failed <<- TRUE
-          e
-        }
-      )
+      result <- if (within_data) {
+        withVisible(call_in_caller_frame(ORIG, this_call, caller_env, retried))
+      } else {
+        tryCatch(
+          withVisible(ORIG(...)),
+          error = function(e) {
+            call_failed <<- TRUE
+            e
+          }
+        )
+      }
       if (call_failed) {
-        # The titles the retried call draws, kept as it draws them.
-        retried <- new.env(parent = emptyenv())
         result <- withVisible(
           retry_call_in_caller_frame(ORIG, this_call, caller_env, result, retried)
         )
@@ -1043,9 +1028,11 @@ create_function_wrapper <- function(function_name, original_function) {
       # The snapshot rather than the caller frame itself: R reuses one frame
       # across loop iterations, so storing it by reference would make every
       # iteration replay the last one's values.
-      args_list <- muffle_promise_restart(
-        tryCatch(list(...), error = function(e) NULL)
-      )
+      args_list <- if (!within_data) {
+        muffle_promise_restart(
+          tryCatch(list(...), error = function(e) NULL)
+        )
+      }
       # `layout(m, , c(1, 3))` leaves an argument empty, which `list(...)`
       # cannot take. `layout()` has evaluated every other one, so their
       # values are read as it was given them; see given_argument_values().
@@ -1061,7 +1048,7 @@ create_function_wrapper <- function(function_name, original_function) {
         # The titles as R drew them, read without evaluating them again.
         args_list <- with_drawn_titles(
           args_list,
-          if (call_failed) as.list(retried) else forced_titles(...)
+          if (call_failed || within_data) as.list(retried) else forced_titles(...)
         )
       } else {
         # Give positionally supplied arguments the names R matched them to,
@@ -1447,7 +1434,11 @@ drawn_values_function <- function(y) {
 create_barplot_wrapper <- function(original_function) {
   wrapper <- function(...) {
     # If patching is disabled, pass through to original function
+    within_data <- reads_within_data("barplot", original_function, ...)
     if (!is_patching_enabled()) {
+      if (within_data) {
+        return(call_in_caller_frame(original_function, match.call(), parent.frame()))
+      }
       return(original_function(...))
     }
 
@@ -1459,19 +1450,27 @@ create_barplot_wrapper <- function(original_function) {
 
     # Force args defensively: barplot(y ~ x, subset = ...) style NSE
     # arguments cannot be forced outside the original call.
-    args <- tryCatch(list(...), error = function(e) NULL)
+    args <- if (!within_data) tryCatch(list(...), error = function(e) NULL)
 
     if (is.null(args)) {
       # NSE arguments: record expressions + a snapshot of the caller
       # bindings they name so replay evaluates them in the right context,
       # with the values they had when the call was made.
-      result <- original_function(...)
+      drawn <- new.env(parent = emptyenv())
+      result <- if (within_data) {
+        call_in_caller_frame(original_function, this_call, caller_env, drawn)
+      } else {
+        original_function(...)
+      }
       recorded_args <- as.list(this_call)[-1L]
       call_env <- snapshot_call_env(recorded_args, caller_env)
       log_plot_call_to_device(
         "barplot",
         this_call,
-        with_drawn_titles(recorded_args, forced_titles(...)),
+        with_drawn_titles(
+          recorded_args,
+          if (within_data) as.list(drawn) else forced_titles(...)
+        ),
         grDevices::dev.cur(),
         call_env = call_env
       )

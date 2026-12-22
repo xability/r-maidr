@@ -6,8 +6,11 @@
 \usage{
 wrap_s3_generics()
 }
+\value{
+TRUE (invisible)
+}
 \description{
-Special handling for S3 generics that can't be traced normally.
-Only called once during .onLoad when namespace is still open.
+They take the wrapper every other function does, which calls the generic,
+so that S3 dispatch is R's own.
 }
 \keyword{internal}
