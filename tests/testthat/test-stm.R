@@ -395,3 +395,27 @@ test_that("charts of stm share a page with others", {
   )
   expect_match(panels[[1]][[1]]$selectors[[1]], "graphics-plot-1-lines")
 })
+
+test_that("every function stm exports to draw with has a copy in maidr", {
+  skip_if_not_installed("codetools")
+  ns <- asNamespace("stm")
+  functions <- Filter(is.function, mget(ls(ns), envir = ns))
+  called <- lapply(functions, function(f) {
+    # `wordcloud::wordcloud()` and `igraph::plot.igraph()` are called by name.
+    qualified <- intersect(c("wordcloud", "plot.igraph"), all.names(body(f)))
+    c(codetools::findGlobals(f, merge = FALSE)$functions, qualified)
+  })
+  # Each draws what the others are called on: through graphics, or a function
+  # of stm's that is.
+  drawing <- c(ls(asNamespace("graphics")), "wordcloud", "plot.igraph")
+  drawing <- setdiff(drawing, names(functions))
+  repeat {
+    more <- names(functions)[vapply(called, function(f) any(f %in% drawing), NA)]
+    if (all(more %in% drawing)) break
+    drawing <- union(drawing, more)
+  }
+  exported <- intersect(getNamespaceExports("stm"), drawing)
+  expect_setequal(
+    setdiff(exported, maidr:::STM_PLOT_METHODS), maidr:::STM_FUNCTIONS
+  )
+})

@@ -44,7 +44,8 @@ it and nothing more.
 stm is a suggested package. Attach it \emph{before} maidr, so that a bare
 \code{topicQuality()} or \code{cloud()} is maidr's; attached after it, call
 \code{maidr::topicQuality()}. \code{plot()} is recorded in either order. A call that
-names stm, as \code{stm::topicQuality()}, is not recorded.
+names stm, as \code{stm::topicQuality()}, is not recorded, nor is one of a
+\code{plot()} method by its own name, as \code{plot.STM(fit)}: call \code{plot(fit)}.
 
 What each chart is read as:
 \itemize{

@@ -18,7 +18,8 @@
 #' `dotchart()`, `stripchart()`, `stem()`, `pie()`, `mosaicplot()`,
 #' `assocplot()`, `pairs()`, `coplot()`, `persp()`, `sunflowerplot()`,
 #' `fourfoldplot()`, `spineplot()`, `cdplot()`, `filled.contour()`, `bxp()`,
-#' `stars()` and `smoothScatter()`; the low-level additions `lines()`, `points()`, `text()`,
+#' `stars()` and `smoothScatter()`; the low-level additions `lines()`,
+#' `points()`, `text()`,
 #' `mtext()`, `abline()`, `segments()`, `arrows()`, `polygon()`, `rect()`,
 #' `symbols()`, `legend()`, `axis()`, `title()` and `grid()`; and the layout
 #' functions `par()`, `layout()` and `split.screen()`.

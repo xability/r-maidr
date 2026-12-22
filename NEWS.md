@@ -8,6 +8,8 @@
   `topicLasso()` and `cloud()`: attach stm before maidr. Topic proportions
   are read as bars, effects as estimates with their intervals, and words,
   topics and quotes by name. See `?"stm-charts"`.
+* maidr now exports `cloud()`, which masks lattice's when lattice is attached
+  before it. Given anything but an stm model it calls `lattice::cloud()`.
 * `maidr_ldavis()` draws the topic browser `stm::toLDAvis()` opens, or any
   LDAvis JSON, as accessible charts on one page: the map of the topics and
   the most relevant terms of each.

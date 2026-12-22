@@ -208,7 +208,8 @@ From graphics: the high-level plotting functions \code{barplot()}, \code{plot()}
 \code{dotchart()}, \code{stripchart()}, \code{stem()}, \code{pie()}, \code{mosaicplot()},
 \code{assocplot()}, \code{pairs()}, \code{coplot()}, \code{persp()}, \code{sunflowerplot()},
 \code{fourfoldplot()}, \code{spineplot()}, \code{cdplot()}, \code{filled.contour()}, \code{bxp()},
-\code{stars()} and \code{smoothScatter()}; the low-level additions \code{lines()}, \code{points()}, \code{text()},
+\code{stars()} and \code{smoothScatter()}; the low-level additions \code{lines()},
+\code{points()}, \code{text()},
 \code{mtext()}, \code{abline()}, \code{segments()}, \code{arrows()}, \code{polygon()}, \code{rect()},
 \code{symbols()}, \code{legend()}, \code{axis()}, \code{title()} and \code{grid()}; and the layout
 functions \code{par()}, \code{layout()} and \code{split.screen()}.

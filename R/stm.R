@@ -728,7 +728,8 @@ stm_selectors <- function(gt, marks, plot, n) {
 #' stm is a suggested package. Attach it *before* maidr, so that a bare
 #' `topicQuality()` or `cloud()` is maidr's; attached after it, call
 #' `maidr::topicQuality()`. `plot()` is recorded in either order. A call that
-#' names stm, as `stm::topicQuality()`, is not recorded.
+#' names stm, as `stm::topicQuality()`, is not recorded, nor is one of a
+#' `plot()` method by its own name, as `plot.STM(fit)`: call `plot(fit)`.
 #'
 #' What each chart is read as:
 #'
