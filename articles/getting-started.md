@@ -157,8 +157,8 @@ show()
   [`methods::show()`](https://rdrr.io/r/methods/show.html). In a script
   or a package call
   [`maidr::show()`](https://r.maidr.ai/reference/show.md) by name, and
-  attach vioplot, wordcloud, quantmod or ROCR *before* maidr, or their
-  own functions mask the wrappers and their charts go unrecorded –
+  attach vioplot, wordcloud, quantmod, stm or ROCR *before* maidr, or
+  their own functions mask the wrappers and their charts go unrecorded –
   ROCR’s [`plot()`](https://r.maidr.ai/reference/base-r-wrappers.md)
   masks maidr’s for every chart, not only its own. See
   [`?"base-r-wrappers"`](https://r.maidr.ai/reference/base-r-wrappers.html).
@@ -274,7 +274,7 @@ one it prints with `print(p)`, as in a loop, are both accessible charts,
 each in place of its own figure. A print that shares its page with other
 charts (`split`, `position`, `more = TRUE`) stays lattice’s figure. A
 chart maidr cannot read, such as
-[`cloud()`](https://rdrr.io/pkg/lattice/man/cloud.html),
+[`cloud()`](https://r.maidr.ai/reference/stm-charts.md),
 [`splom()`](https://rdrr.io/pkg/lattice/man/splom.html) or one drawn
 with a panel function of your own, is drawn by lattice as before, and
 [`save_html()`](https://r.maidr.ai/reference/save_html.md) saves it as a
@@ -613,8 +613,9 @@ with no mark is stable. Among them:
   [`stars()`](https://r.maidr.ai/reference/base-r-wrappers.md)
   \[experimental\], mosaic plots \[experimental\], violin plots via
   [`vioplot::vioplot()`](https://rdrr.io/pkg/vioplot/man/vioplot.html)
-  \[experimental\], word clouds \[experimental\] and precision-recall
-  curves, a line titled Recall and Precision or ROCR’s
+  \[experimental\], word clouds \[experimental\], the topic model charts
+  of the stm package \[experimental\] and precision-recall curves, a
+  line titled Recall and Precision or ROCR’s
   `plot(performance(pred, "prec", "rec"))` \[experimental\]
 - lattice, where every reading is experimental: bar charts via
   [`barchart()`](https://rdrr.io/pkg/lattice/man/xyplot.html)

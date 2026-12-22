@@ -164,7 +164,7 @@ Each group contains one HIGH-level call, or a LOW-level one that started
 a plot of its own (<code>starts_base_r_plot()</code>), and the LOW-level calls drawn
 on its plot. A LOW-level call drawn on a plot no recorded call started – a
 panel <code><a href="https://rdrr.io/r/graphics/frame.html" class="external-link">plot.new()</a></code> or <code><a href="https://rdrr.io/r/graphics/frame.html" class="external-link">frame()</a></code> took, as for a legend of its own, or a
-plot maidr does not record, such as <code><a href="https://rdrr.io/r/graphics/smoothScatter.html" class="external-link">smoothScatter()</a></code> – is not one of
+plot maidr does not record, such as <code><a href="base-r-wrappers.html">smoothScatter()</a></code> – is not one of
 them: it is kept, to be drawn where R drew it, with the group drawn after
 it (<code>before_calls</code>), or, after the last, with the last (<code>after_calls</code>).
 One drawn on a plot started over the group's own, in its panel, after

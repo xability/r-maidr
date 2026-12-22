@@ -128,9 +128,9 @@ sends R back to the panel or screen of an earlier plot, to that plot.
 Drawn on a panel [`plot.new()`](https://rdrr.io/r/graphics/frame.html)
 or [`frame()`](https://rdrr.io/r/graphics/frame.html) took, as a legend
 of its own is, or on a plot maidr does not record, such as
-[`smoothScatter()`](https://rdrr.io/r/graphics/smoothScatter.html), they
-are drawn there, and read as part of no plot. Drawn over a plot after
-`par(new = TRUE)` and
+[`smoothScatter()`](https://r.maidr.ai/reference/base-r-wrappers.md),
+they are drawn there, and read as part of no plot. Drawn over a plot
+after `par(new = TRUE)` and
 [`plot.new()`](https://rdrr.io/r/graphics/frame.html), as a second
 series with an axis of its own is – also over the plot of an earlier
 panel or screen `par(mfg = )` or

@@ -2,6 +2,50 @@
 
 ## maidr (development version)
 
+- Every chart of the stm package (Structural Topic Models) is read.
+  [`plot()`](https://r.maidr.ai/reference/base-r-wrappers.md) of a
+  model, an
+  [`estimateEffect()`](https://rdrr.io/pkg/stm/man/estimateEffect.html),
+  a [`searchK()`](https://rdrr.io/pkg/stm/man/searchK.html), a
+  [`topicCorr()`](https://rdrr.io/pkg/stm/man/topicCorr.html), a
+  [`permutationTest()`](https://rdrr.io/pkg/stm/man/permutationTest.html),
+  a [`multiSTM()`](https://rdrr.io/pkg/stm/man/multiSTM.html) or a
+  [`findThoughts()`](https://rdrr.io/pkg/stm/man/findThoughts.html) is
+  recorded as any
+  [`plot()`](https://r.maidr.ai/reference/base-r-wrappers.md) is, and
+  maidr has recording copies of
+  [`plotQuote()`](https://r.maidr.ai/reference/stm-charts.md),
+  [`plotModels()`](https://r.maidr.ai/reference/stm-charts.md),
+  [`plotRemoved()`](https://r.maidr.ai/reference/stm-charts.md),
+  [`plotTopicLoess()`](https://r.maidr.ai/reference/stm-charts.md),
+  [`topicQuality()`](https://r.maidr.ai/reference/stm-charts.md),
+  [`topicLasso()`](https://r.maidr.ai/reference/stm-charts.md) and
+  [`cloud()`](https://r.maidr.ai/reference/stm-charts.md): attach stm
+  before maidr. Topic proportions are read as bars, effects as estimates
+  with their intervals, and words, topics and quotes by name. See
+  [`?"stm-charts"`](https://r.maidr.ai/reference/stm-charts.md).
+
+- maidr now exports
+  [`cloud()`](https://r.maidr.ai/reference/stm-charts.md), which masks
+  lattice’s when lattice is attached before it. Given anything but an
+  stm model it calls
+  [`lattice::cloud()`](https://rdrr.io/pkg/lattice/man/cloud.html).
+
+- [`maidr_ldavis()`](https://r.maidr.ai/reference/maidr_ldavis.md) draws
+  the topic browser
+  [`stm::toLDAvis()`](https://rdrr.io/pkg/stm/man/toLDAvis.html) opens,
+  or any LDAvis JSON, as accessible charts on one page: the map of the
+  topics and the most relevant terms of each.
+
+- Base R
+  [`smoothScatter()`](https://r.maidr.ai/reference/base-r-wrappers.md)
+  is read as the scatter plot it stands for.
+
+- A vertical
+  [`abline()`](https://r.maidr.ai/reference/base-r-wrappers.md) over a
+  [`hist()`](https://r.maidr.ai/reference/base-r-wrappers.md) is read as
+  the line it draws. It was a line of no points.
+
 - A clustered heat map tells the reader which cluster each cell is in,
   experimentally, when its rows or columns are drawn in groups. For
   pheatmap these are the groups between the gaps, from `cutree_rows` and
@@ -339,7 +383,7 @@ CRAN release: 2026-12-19
 
 - A chart the reading does not cover is shown as a static image rather
   than read wrongly:
-  [`cloud()`](https://rdrr.io/pkg/lattice/man/cloud.html),
+  [`cloud()`](https://r.maidr.ai/reference/stm-charts.md),
   [`wireframe()`](https://rdrr.io/pkg/lattice/man/cloud.html),
   [`splom()`](https://rdrr.io/pkg/lattice/man/splom.html),
   [`parallelplot()`](https://rdrr.io/pkg/lattice/man/splom.html), a
@@ -2123,10 +2167,10 @@ CRAN release: 2026-12-19
   [`text()`](https://r.maidr.ai/reference/base-r-wrappers.md) or
   [`lines()`](https://r.maidr.ai/reference/base-r-wrappers.md) drawn on
   such a panel, or on a plot maidr does not record such as
-  [`smoothScatter()`](https://rdrr.io/r/graphics/smoothScatter.html), is
-  drawn there, where maidr drew it over the plot before and read it as
-  part of that plot; one drawn over a plot after `par(new = TRUE)` and
-  [`plot.new()`](https://rdrr.io/r/graphics/frame.html), as a second
+  [`smoothScatter()`](https://r.maidr.ai/reference/base-r-wrappers.md),
+  is drawn there, where maidr drew it over the plot before and read it
+  as part of that plot; one drawn over a plot after `par(new = TRUE)`
+  and [`plot.new()`](https://rdrr.io/r/graphics/frame.html), as a second
   series with an axis of its own is, is drawn in the coordinates it was
   drawn in, where maidr drew it in the plot’s, and is read with that
   plot also in an earlier panel or screen `par(mfg = )` or

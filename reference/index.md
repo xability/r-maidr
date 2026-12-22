@@ -23,6 +23,21 @@ highcharter, echarts4r, visNetwork and wordcloud2
 - [`maidr_ena()`](https://r.maidr.ai/reference/maidr_ena.md) : Explore
   epistemic network analysis plots with MAIDR
 
+## Structural topic models
+
+The charts of the stm package and the LDAvis topic browser
+
+- [`plotQuote()`](https://r.maidr.ai/reference/stm-charts.md)
+  [`plotModels()`](https://r.maidr.ai/reference/stm-charts.md)
+  [`plotRemoved()`](https://r.maidr.ai/reference/stm-charts.md)
+  [`plotTopicLoess()`](https://r.maidr.ai/reference/stm-charts.md)
+  [`topicQuality()`](https://r.maidr.ai/reference/stm-charts.md)
+  [`topicLasso()`](https://r.maidr.ai/reference/stm-charts.md)
+  [`cloud()`](https://r.maidr.ai/reference/stm-charts.md) : Draw the
+  charts of the stm package accessibly
+- [`maidr_ldavis()`](https://r.maidr.ai/reference/maidr_ldavis.md) :
+  Explore an LDAvis topic browser with MAIDR
+
 ## Declaring what a layer means
 
 Functions an author adds to a plot to say what a layer is, where the
@@ -103,6 +118,7 @@ draws
   [`interaction.plot()`](https://r.maidr.ai/reference/base-r-wrappers.md)
   [`bxp()`](https://r.maidr.ai/reference/base-r-wrappers.md)
   [`stars()`](https://r.maidr.ai/reference/base-r-wrappers.md)
+  [`smoothScatter()`](https://r.maidr.ai/reference/base-r-wrappers.md)
   [`vioplot()`](https://r.maidr.ai/reference/base-r-wrappers.md)
   [`wordcloud()`](https://r.maidr.ai/reference/base-r-wrappers.md)
   [`chartSeries()`](https://r.maidr.ai/reference/base-r-wrappers.md)

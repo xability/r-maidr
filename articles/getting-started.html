@@ -294,8 +294,8 @@ copies of the Base R plotting functions, and of
 the original, and <code><a href="../reference/show.html">show()</a></code> hands anything that is not a plot
 back to <code><a href="https://rdrr.io/r/methods/show.html" class="external-link">methods::show()</a></code>. In a script or a package call
 <code><a href="../reference/show.html">maidr::show()</a></code> by name, and attach vioplot, wordcloud,
-quantmod or ROCR <em>before</em> maidr, or their own functions mask the
-wrappers and their charts go unrecorded – ROCR’s <code><a href="../reference/base-r-wrappers.html">plot()</a></code>
+quantmod, stm or ROCR <em>before</em> maidr, or their own functions mask
+the wrappers and their charts go unrecorded – ROCR’s <code><a href="../reference/base-r-wrappers.html">plot()</a></code>
 masks maidr’s for every chart, not only its own. See <a href="https://r.maidr.ai/reference/base-r-wrappers.html"><code>?"base-r-wrappers"</code></a>.</li>
 </ul>
 </div>
@@ -391,7 +391,7 @@ and one it prints with <code>print(p)</code>, as in a loop, are both
 accessible charts, each in place of its own figure. A print that shares
 its page with other charts (<code>split</code>, <code>position</code>,
 <code>more = TRUE</code>) stays lattice’s figure. A chart maidr cannot
-read, such as <code><a href="https://rdrr.io/pkg/lattice/man/cloud.html" class="external-link">cloud()</a></code>, <code><a href="https://rdrr.io/pkg/lattice/man/splom.html" class="external-link">splom()</a></code> or one drawn
+read, such as <code><a href="../reference/stm-charts.html">cloud()</a></code>, <code><a href="https://rdrr.io/pkg/lattice/man/splom.html" class="external-link">splom()</a></code> or one drawn
 with a panel function of your own, is drawn by lattice as before, and
 <code><a href="../reference/save_html.html">save_html()</a></code> saves it as a static image. The <a href="https://r.maidr.ai/articles/examples-lattice.html">lattice
 examples</a> show every chart maidr reads from lattice.</p>
@@ -746,8 +746,9 @@ via <code><a href="https://ggraph.data-imaginist.com/reference/ggraph.html" clas
 <li>Base R: correlograms [experimental], Q-Q plots [experimental], radar
 charts via <code><a href="../reference/base-r-wrappers.html">stars()</a></code> [experimental], mosaic plots
 [experimental], violin plots via <code><a href="https://rdrr.io/pkg/vioplot/man/vioplot.html" class="external-link">vioplot::vioplot()</a></code>
-[experimental], word clouds [experimental] and precision-recall curves,
-a line titled Recall and Precision or ROCR’s
+[experimental], word clouds [experimental], the topic model charts of
+the stm package [experimental] and precision-recall curves, a line
+titled Recall and Precision or ROCR’s
 <code>plot(performance(pred, "prec", "rec"))</code> [experimental]</li>
 <li>lattice, where every reading is experimental: bar charts via
 <code><a href="https://rdrr.io/pkg/lattice/man/xyplot.html" class="external-link">barchart()</a></code> [experimental], histograms via

@@ -37,6 +37,7 @@
 <url><loc>https://r.maidr.ai/reference/maidr_gantt.html</loc></url>
 <url><loc>https://r.maidr.ai/reference/maidr_get_fallback.html</loc></url>
 <url><loc>https://r.maidr.ai/reference/maidr_htmlwidget.html</loc></url>
+<url><loc>https://r.maidr.ai/reference/maidr_ldavis.html</loc></url>
 <url><loc>https://r.maidr.ai/reference/maidr_manhattan.html</loc></url>
 <url><loc>https://r.maidr.ai/reference/maidr_off.html</loc></url>
 <url><loc>https://r.maidr.ai/reference/maidr_on.html</loc></url>
@@ -57,4 +58,5 @@
 <url><loc>https://r.maidr.ai/reference/run_example.html</loc></url>
 <url><loc>https://r.maidr.ai/reference/save_html.html</loc></url>
 <url><loc>https://r.maidr.ai/reference/show.html</loc></url>
+<url><loc>https://r.maidr.ai/reference/stm-charts.html</loc></url>
 </urlset>

@@ -10,9 +10,9 @@ drawn on its plot. A LOW-level call drawn on a plot no recorded call
 started – a panel [`plot.new()`](https://rdrr.io/r/graphics/frame.html)
 or [`frame()`](https://rdrr.io/r/graphics/frame.html) took, as for a
 legend of its own, or a plot maidr does not record, such as
-[`smoothScatter()`](https://rdrr.io/r/graphics/smoothScatter.html) – is
-not one of them: it is kept, to be drawn where R drew it, with the group
-drawn after it (`before_calls`), or, after the last, with the last
+[`smoothScatter()`](https://r.maidr.ai/reference/base-r-wrappers.md) –
+is not one of them: it is kept, to be drawn where R drew it, with the
+group drawn after it (`before_calls`), or, after the last, with the last
 (`after_calls`). One drawn on a plot started over the group's own, in
 its panel, after `par(new = TRUE)`, is one of them, marked `overlay`: it
 is drawn on that plot, in the coordinates it was drawn in

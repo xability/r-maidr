@@ -90,6 +90,8 @@ bxp(...)
 
 stars(...)
 
+smoothScatter(...)
+
 vioplot(...)
 
 wordcloud(...)
@@ -156,11 +158,12 @@ From graphics: the high-level plotting functions `barplot()`, `plot()`,
 `hist()`, `boxplot()`, `image()`, `contour()`, `matplot()`, `curve()`,
 `dotchart()`, `stripchart()`, `stem()`, `pie()`, `mosaicplot()`,
 `assocplot()`, `pairs()`, `coplot()`, `persp()`, `sunflowerplot()`,
-`fourfoldplot()`, `spineplot()`, `cdplot()`, `filled.contour()`, `bxp()`
-and `stars()`; the low-level additions `lines()`, `points()`, `text()`,
-`mtext()`, `abline()`, `segments()`, `arrows()`, `polygon()`, `rect()`,
-`symbols()`, `legend()`, `axis()`, `title()` and `grid()`; and the
-layout functions `par()`, `layout()` and `split.screen()`.
+`fourfoldplot()`, `spineplot()`, `cdplot()`, `filled.contour()`,
+`bxp()`, `stars()` and `smoothScatter()`; the low-level additions
+`lines()`, `points()`, `text()`, `mtext()`, `abline()`, `segments()`,
+`arrows()`, `polygon()`, `rect()`, `symbols()`, `legend()`, `axis()`,
+`title()` and `grid()`; and the layout functions `par()`, `layout()` and
+`split.screen()`.
 
 From stats: `heatmap()`, `qqnorm()`, `qqplot()`, `qqline()`, `acf()`,
 `pacf()`, `ccf()`, `cpgram()`, `spectrum()`, `monthplot()`,
@@ -217,6 +220,15 @@ it draws. Attach ROCR before maidr, or call `maidr::plot()`; maidr says
 so when ROCR is attached after it. A precision-recall curve drawn as
 `plot(performance(pred, "prec", "rec"))` is then read as one, with the
 cutoff of each point.
+
+### Attach order for stm
+
+maidr has copies of seven stm functions, among them
+[`topicQuality()`](https://r.maidr.ai/reference/stm-charts.md) and
+[`cloud()`](https://r.maidr.ai/reference/stm-charts.md), which is also a
+lattice function; see
+[stm-charts](https://r.maidr.ai/reference/stm-charts.md). Attach stm
+before maidr for a bare call to reach them.
 
 ### Calling an original directly
 

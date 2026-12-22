@@ -47,7 +47,7 @@ the wrappers pass straight through.">
 <meta name="DC.format" content="text/html">
 <meta name="DC.language" content="en">
 <meta name="DC.rights" content="MIT">
-<meta name="DC.date" content="2026-10-16">
+<meta name="DC.date" content="2026-12-22">
 </head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -188,6 +188,8 @@ the wrappers pass straight through.</p>
 <span></span>
 <span><span class="fu">stars</span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span>
 <span></span>
+<span><span class="fu">smoothScatter</span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span>
+<span></span>
 <span><span class="fu">vioplot</span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">wordcloud</span><span class="op">(</span><span class="va">...</span><span class="op">)</span></span>
@@ -259,8 +261,9 @@ that the tick labels a chart is given can be recorded; passed on to
 <code>hist()</code>, <code>boxplot()</code>, <code>image()</code>, <code>contour()</code>, <code>matplot()</code>, <code>curve()</code>,
 <code>dotchart()</code>, <code>stripchart()</code>, <code>stem()</code>, <code>pie()</code>, <code>mosaicplot()</code>,
 <code>assocplot()</code>, <code>pairs()</code>, <code>coplot()</code>, <code>persp()</code>, <code>sunflowerplot()</code>,
-<code>fourfoldplot()</code>, <code>spineplot()</code>, <code>cdplot()</code>, <code>filled.contour()</code>, <code>bxp()</code>
-and <code>stars()</code>; the low-level additions <code>lines()</code>, <code>points()</code>, <code>text()</code>,
+<code>fourfoldplot()</code>, <code>spineplot()</code>, <code>cdplot()</code>, <code>filled.contour()</code>, <code>bxp()</code>,
+<code>stars()</code> and <code>smoothScatter()</code>; the low-level additions <code>lines()</code>,
+<code>points()</code>, <code>text()</code>,
 <code>mtext()</code>, <code>abline()</code>, <code>segments()</code>, <code>arrows()</code>, <code>polygon()</code>, <code>rect()</code>,
 <code>symbols()</code>, <code>legend()</code>, <code>axis()</code>, <code>title()</code> and <code>grid()</code>; and the layout
 functions <code>par()</code>, <code>layout()</code> and <code>split.screen()</code>.</p>
@@ -316,6 +319,15 @@ draws. Attach ROCR before maidr, or call <code>maidr::plot()</code>; maidr says 
 when ROCR is attached after it. A precision-recall curve drawn as
 <code>plot(performance(pred, "prec", "rec"))</code> is then read as one, with the
 cutoff of each point.</p>
+</div>
+
+<div class="section">
+<h3 id="attach-order-for-stm">Attach order for stm<a class="anchor" aria-label="anchor" href="#attach-order-for-stm"></a></h3>
+
+
+<p>maidr has copies of seven stm functions, among them <code><a href="stm-charts.html">topicQuality()</a></code> and
+<code><a href="stm-charts.html">cloud()</a></code>, which is also a lattice function; see <a href="stm-charts.html">stm-charts</a>. Attach stm
+before maidr for a bare call to reach them.</p>
 </div>
 
 <div class="section">
