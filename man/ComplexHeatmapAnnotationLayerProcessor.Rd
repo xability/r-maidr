@@ -17,7 +17,8 @@ track keeps the column.
 \itemize{
 \item A track mapped to a continuous colour scale is a 1-row \code{heat} layer:
 \code{y} is the track's name, \code{points} its values, exactly; a missing value
-is a hole (\code{null}).
+is a hole (\code{null}). Its cells carry the heat layer's clusters
+(\code{xClusters}).
 \item A track mapped to discrete colours (characters, factors, logicals, or
 numbers given discrete colours) is a \code{step} layer of one series, one
 point per cell: \code{x} its label, \code{y} the level's place among the colour

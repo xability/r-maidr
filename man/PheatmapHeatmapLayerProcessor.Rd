@@ -34,6 +34,11 @@ Every source is the matrix as drawn, so with \code{scale = "row"} or
 input, and with \code{kmeans_k} the cluster centres. A cell drawn in \code{na_col}
 is a hole (\code{null}).
 
+\strong{Clusters.} Rows or columns drawn in groups, with gaps between them
+(\code{cutree_rows}, \code{cutree_cols}, \code{gaps_row}, \code{gaps_col}), carry the group
+each is in, \code{"Cluster 1"}, \code{"Cluster 2"}, ... in drawn order, as
+\code{yClusters} and \code{xClusters}; see \code{\link[=pheatmap_clusters]{pheatmap_clusters()}}.
+
 \strong{Selectors.} The cells are one rect grob drawn column by column, each
 column top to bottom. Each is selected by its own id, in a grid whose rows
 run bottom first, as maidr.js's heat grid does.
@@ -134,7 +139,8 @@ run bottom first, as maidr.js's heat grid does.
     \if{html}{\out{</div>}}
   }
   \subsection{Returns}{
-    List with \code{x}, \code{y} and \code{points}, its \code{"source"} attribute
+    List with \code{x}, \code{y} and \code{points}, and \code{xClusters} and
+\code{yClusters} for a side drawn in clusters, its \code{"source"} attribute
 \code{"matrix"}, \code{"printed"} or \code{"legend"}; or NULL
   }
 }

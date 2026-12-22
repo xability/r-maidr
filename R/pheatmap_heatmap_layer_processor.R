@@ -285,6 +285,78 @@ pheatmap_axis_labels <- function(gt, name, dimnames, tree, count) {
   as.character(seq_len(count))
 }
 
+#' A heat layer's data with the cluster each column and row is in
+#'
+#' maidr.js reads `xClusters` and `yClusters` beside `x` and `y`, one name
+#' per column and per row in the same order, neighbours of one name being
+#' one cluster. A side with no clusters has no field.
+#'
+#' @param data The layer's data: `x`, `y` and `points`
+#' @param columns,rows The name of the cluster each is in, in drawn order,
+#'   or NULL
+#' @return `data`, with the fields of the sides that have clusters
+#' @keywords internal
+heat_with_clusters <- function(data, columns = NULL, rows = NULL) {
+  if (!is.null(columns)) {
+    data$xClusters <- as.list(columns)
+  }
+  if (!is.null(rows)) {
+    data$yClusters <- as.list(rows)
+  }
+  data
+}
+
+#' The cluster each row or column of a pheatmap is drawn in
+#'
+#' pheatmap draws a cluster as a run of rows or columns between two gaps:
+#' those `cutree_rows` and `cutree_cols` cut the tree into, or those
+#' `gaps_row` and `gaps_col` place in a side that is not clustered. The
+#' gaps are read from where the cells are drawn -- neighbours lie one cell
+#' apart, and 4 big points more for each gap between them -- so they are
+#' found whichever function drew the chart. pheatmap names no cluster; they
+#' are numbered in drawn order.
+#'
+#' With `kmeans_k` each row is a cluster's centre already, and the rows have
+#' no clusters here.
+#'
+#' @param plot The pheatmap object
+#' @param gt The gtable
+#' @param side `"row"` or `"col"`
+#' @return Character vector, one name per row (top first) or column drawn,
+#'   or NULL when the side has no gaps
+#' @keywords internal
+pheatmap_clusters <- function(plot, gt, side) {
+  rect <- pheatmap_child(pheatmap_grob(gt, "matrix"), "rect")
+  fill <- rect$gp$fill
+  if (!is.matrix(fill) || (identical(side, "row") && inherits(plot$kmeans, "kmeans"))) {
+    return(NULL)
+  }
+  # The cells run column by column, each column top to bottom.
+  if (identical(side, "row")) {
+    count <- nrow(fill)
+    units <- list(y = rect$y[seq_len(count)], y = rect$height)
+  } else {
+    count <- ncol(fill)
+    units <- list(x = rect$x[(seq_len(count) - 1L) * nrow(fill) + 1L], x = rect$width)
+  }
+  if (count < 2L) {
+    return(NULL)
+  }
+  measured <- tryCatch(pheatmap_measure_units(units), error = function(e) NULL)
+  if (is.null(measured)) {
+    return(NULL)
+  }
+  # Rows run down the page, against `y`.
+  step <- diff(measured[[1]][, 1]) * if (identical(side, "row")) -1 else 1
+  apart <- step - measured[[2]][1, 1]
+  # NA-safe: a position that cannot be measured marks no gap.
+  gaps <- apart > 2 & !is.na(apart)
+  if (!any(gaps)) {
+    return(NULL)
+  }
+  paste("Cluster", cumsum(c(1L, gaps)))
+}
+
 #' pheatmap Heatmap Layer Processor
 #'
 #' @description
@@ -316,6 +388,11 @@ pheatmap_axis_labels <- function(gt, name, dimnames, tree, count) {
 #' `"column"` it is the scaled value (a z-score) the legend shows, not the
 #' input, and with `kmeans_k` the cluster centres. A cell drawn in `na_col`
 #' is a hole (`null`).
+#'
+#' **Clusters.** Rows or columns drawn in groups, with gaps between them
+#' (`cutree_rows`, `cutree_cols`, `gaps_row`, `gaps_col`), carry the group
+#' each is in, `"Cluster 1"`, `"Cluster 2"`, ... in drawn order, as
+#' `yClusters` and `xClusters`; see [pheatmap_clusters()].
 #'
 #' **Selectors.** The cells are one rect grob drawn column by column, each
 #' column top to bottom. Each is selected by its own id, in a grid whose rows
@@ -373,7 +450,8 @@ PheatmapHeatmapLayerProcessor <- R6::R6Class(
     #' @description The cells' values and labels, rows top first
     #' @param plot The pheatmap object
     #' @param built The gtable, its cells named [PHEATMAP_CELLS_GROB]
-    #' @return List with `x`, `y` and `points`, its `"source"` attribute
+    #' @return List with `x`, `y` and `points`, and `xClusters` and
+    #'   `yClusters` for a side drawn in clusters, its `"source"` attribute
     #'   `"matrix"`, `"printed"` or `"legend"`; or NULL
     extract_data = function(plot, built = NULL) {
       gt <- built
@@ -414,13 +492,18 @@ PheatmapHeatmapLayerProcessor <- R6::R6Class(
       values <- unname(values)
       attributes(values) <- list(dim = c(n, m))
 
-      structure(
+      data <- structure(
         list(
           x = as.list(self$labels(gt, "col_names", colnames(fill), plot$tree_col, m)),
           y = as.list(self$labels(gt, "row_names", rownames(fill), plot$tree_row, n)),
           points = lapply(seq_len(n), function(i) as.list(values[i, ]))
         ),
         source = source
+      )
+      heat_with_clusters(
+        data,
+        columns = pheatmap_clusters(plot, gt, "col"),
+        rows = pheatmap_clusters(plot, gt, "row")
       )
     },
 

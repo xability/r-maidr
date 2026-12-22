@@ -89,6 +89,42 @@ axis(2,
 
 ---
 
+### Clustered heat maps [experimental]
+
+Clustered heat maps drawn by
+[pheatmap](https://cran.r-project.org/package=pheatmap) and
+[ComplexHeatmap](https://bioconductor.org/packages/ComplexHeatmap) are read
+in the order their dendrograms put the rows and columns in. When the chart
+draws its rows or columns in groups, with gaps between them, maidr also reads
+which cluster each cell is in:
+
+- pheatmap's `cutree_rows` and `cutree_cols`, or `gaps_row` and `gaps_col`
+  on a side that is not clustered. pheatmap names no group, so they are
+  "Cluster 1", "Cluster 2" and so on, in drawn order.
+- ComplexHeatmap's slices, from `row_split`, `column_split`, `row_km` or
+  `column_km`, named by the title drawn beside each slice, or by the split's
+  own level when there is none.
+
+Announcing the clusters needs a MAIDR.js release that reads them; an earlier
+one reads the same heat map without them.
+
+```{r, eval = FALSE}
+expression <- matrix(
+  rnorm(60),
+  nrow = 10,
+  dimnames = list(paste("Gene", 1:10), paste("Sample", 1:6))
+)
+
+p <- maidr::pheatmap(expression, cutree_rows = 3, cutree_cols = 2)
+show(p)
+
+ht <- ComplexHeatmap::Heatmap(
+  expression,
+  column_split = rep(c("Control", "Treated"), each = 3)
+)
+show(ht)
+```
+
 ## Candlestick (OHLC) Charts
 
 A candlestick chart visualizes Open-High-Low-Close (OHLC) financial data.
