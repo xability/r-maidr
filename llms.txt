@@ -640,6 +640,12 @@ named palette, a factor, or pass
 [`maidr_scatter()`](https://r.maidr.ai/reference/maidr_scatter.md). A
 character or factor `z` by itself supplies categories.
 
+Colours or symbols written as a clustering, such as
+`plot(x, y, col = km$cluster)`, name the clusters without a legend.
+maidr looks for a variable or element called `cluster`, `clusters`,
+`clustering` or `cluster_id`, also inside a palette (`pal[km$cluster]`),
+and calls dbscan’s cluster 0 “Noise”.
+
 #### Grouped scatter plots in lattice (experimental)
 
 ``` r

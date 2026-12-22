@@ -764,6 +764,7 @@
 <span>       title <span class="op">=</span> <span class="st">"Cylinders"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/save_html.html">save_html</a></span><span class="op">(</span>file <span class="op">=</span> <span class="st">"cars-base.html"</span><span class="op">)</span></span></code></pre></div>
 <p>Base R can also read groups directly from a legend that uniquely identifies the point colours, fills or symbols. Without a legend, use a named palette, a factor, or pass <code>group = factor(mtcars$cyl), group_label = "Cylinders"</code> to <code><a href="reference/maidr_scatter.html">maidr_scatter()</a></code>. A character or factor <code>z</code> by itself supplies categories.</p>
+<p>Colours or symbols written as a clustering, such as <code>plot(x, y, col = km$cluster)</code>, name the clusters without a legend. maidr looks for a variable or element called <code>cluster</code>, <code>clusters</code>, <code>clustering</code> or <code>cluster_id</code>, also inside a palette (<code>pal[km$cluster]</code>), and calls dbscan’s cluster 0 “Noise”.</p>
 </div>
 <div class="section level4">
 <h4 id="grouped-scatter-plots-in-lattice-experimental">Grouped scatter plots in lattice (experimental)<a class="anchor" aria-label="anchor" href="#grouped-scatter-plots-in-lattice-experimental"></a>

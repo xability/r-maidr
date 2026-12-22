@@ -30,7 +30,7 @@
 <meta name="DC.format" content="text/html">
 <meta name="DC.language" content="en">
 <meta name="DC.rights" content="MIT">
-<meta name="DC.date" content="2026-10-04">
+<meta name="DC.date" content="2026-12-22">
 </head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -96,7 +96,8 @@
 <span>  device_id <span class="op">=</span> <span class="fu">grDevices</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/grDevices/dev.html" class="external-link">dev.cur</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  call_env <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  arg_text <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  rng_state <span class="op">=</span> <span class="va">.maidr_call_start</span><span class="op">$</span><span class="va">rng_state</span></span>
+<span>  rng_state <span class="op">=</span> <span class="va">.maidr_call_start</span><span class="op">$</span><span class="va">rng_state</span>,</span>
+<span>  clusters <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -136,6 +137,11 @@ after</p></dd>
 replay draws from, so a chart that draws random numbers comes out as
 the reader was shown it; by default the state the recording wrapper
 noted before it drew (<code><a href="ensure_maidr_device.html">ensure_maidr_device()</a></code>)</p></dd>
+
+
+<dt id="arg-clusters">clusters<a class="anchor" aria-label="anchor" href="#arg-clusters"></a></dt>
+<dd><p>Optional clusters a scatter is coloured or shaped by, from
+<code><a href="written_clusters.html">written_clusters()</a></code></p></dd>
 
 </dl></div>
     <div class="section level2">

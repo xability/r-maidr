@@ -12,7 +12,8 @@ log_plot_call_to_device(
   device_id = grDevices::dev.cur(),
   call_env = NULL,
   arg_text = NULL,
-  rng_state = .maidr_call_start$rng_state
+  rng_state = .maidr_call_start$rng_state,
+  clusters = NULL
 )
 ```
 
@@ -51,6 +52,11 @@ log_plot_call_to_device(
   so a chart that draws random numbers comes out as the reader was shown
   it; by default the state the recording wrapper noted before it drew
   ([`ensure_maidr_device()`](https://r.maidr.ai/reference/ensure_maidr_device.md))
+
+- clusters:
+
+  Optional clusters a scatter is coloured or shaped by, from
+  [`written_clusters()`](https://r.maidr.ai/reference/written_clusters.md)
 
 ## Value
 
