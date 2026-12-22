@@ -173,32 +173,41 @@ working everywhere an htmlwidget does: the viewer,
 [`htmlwidgets::saveWidget()`](https://rdrr.io/pkg/htmlwidgets/man/saveWidget.html),
 this document, and Shiny, where a re-rendered chart is read again.
 
+In these examples, heavier cars sound farther to the right. More miles
+per gallon raises the pitch, and more horsepower increases the apparent
+distance. Each cylinder count has its own instrument. Press Page Up or
+Page Down to compare groups. Press Enter to hear the values of
+individual points that overlap, then Escape to return.
+
 ``` r
 
 library(maidr)
 
 # plotly, including ggplotly()
 plotly::plot_ly(mtcars, x = ~wt, y = ~mpg, type = "scatter", mode = "markers") |>
-  maidr_htmlwidget()
+  maidr_htmlwidget(z = ~hp, group = ~cyl,
+                   z_label = "Horsepower", group_label = "Cylinders")
 
 # highcharter
-highcharter::hchart(mtcars, "scatter", highcharter::hcaes(wt, mpg)) |>
-  maidr_htmlwidget()
+highcharter::hchart(
+  mtcars, "bubble", highcharter::hcaes(x = wt, y = mpg, z = hp, group = cyl)
+) |> maidr_htmlwidget(z_label = "Horsepower", group_label = "Cylinders")
 
 # echarts4r
 mtcars |>
   echarts4r::e_charts(wt) |>
-  echarts4r::e_scatter(mpg) |>
-  maidr_htmlwidget()
+  echarts4r::e_scatter(mpg, hp) |>
+  maidr_htmlwidget(group = ~cyl, z_label = "Horsepower", group_label = "Cylinders")
 
 # In Shiny, wrap the widget inside its own render function
 # output$chart <- plotly::renderPlotly(maidr_htmlwidget(plotly::plot_ly(...)))
 ```
 
 An echarts4r chart is switched to ECharts’ SVG renderer, which MAIDR
-needs to highlight the mark being read. While an echarts4r chart shows
-its legend, the visual highlight is off; audio, text and braille are not
-affected.
+needs to highlight the mark being read. When a library sorts the rows or
+divides them into series, a column reference such as `~cyl` keeps the
+category with the point. The original measurement remains available in
+the table.
 
 A fan chart drawn in echarts4r – a median line, and each band an area of
 its width stacked on an invisible line at its lower edge – is read as a

@@ -3,11 +3,13 @@
 screen reader user can explore it with the keyboard, hear it as
 sonification, and read it as text and braille. The chart is read by the
 MAIDR JavaScript adapter for the library that draws it, once it has been
-drawn in the browser; nothing about it is recomputed in R."><meta property="og:description" content="Attaches MAIDR to an interactive chart drawn by another R package, so a
+drawn in the browser. For scatter plots, the widget also carries the
+original measurements and category names when available."><meta property="og:description" content="Attaches MAIDR to an interactive chart drawn by another R package, so a
 screen reader user can explore it with the keyboard, hear it as
 sonification, and read it as text and braille. The chart is read by the
 MAIDR JavaScript adapter for the library that draws it, once it has been
-drawn in the browser; nothing about it is recomputed in R."><meta property="og:image" content="https://raw.githubusercontent.com/xability/maidr/refs/heads/main/media/logo.jpg"><meta property="og:image:alt" content="maidr hex sticker logo - accessible data visualization for R"><meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@seo_jooyoung"><meta name="twitter:site" content="@seo_jooyoung"><meta property="og:type" content="website"><meta property="og:site_name" content="maidr"><meta property="og:locale" content="en_US"><meta name="twitter:image" content="https://raw.githubusercontent.com/xability/maidr/refs/heads/main/media/logo.jpg"><meta name="twitter:image:alt" content="maidr hex sticker logo - accessible data visualization for R"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.1.0/dist/cookieconsent.css" integrity="sha384-9KcNFt4axT+TNOVPHpwGHOm4Kv0UcMjdVya1kl+EPBQG+Vmqtz28cnx0f5PZYcnF" crossorigin="anonymous"><script defer src="https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.1.0/dist/cookieconsent.umd.js" integrity="sha384-xOY5eqzqHsjfa8YYAomICWjVJ3g9q1C1tWgRF09ut5PzRJjLFSpKH7gCsIN3hKcA" crossorigin="anonymous"></script><script type="text/plain" data-category="analytics">
+drawn in the browser. For scatter plots, the widget also carries the
+original measurements and category names when available."><meta property="og:image" content="https://raw.githubusercontent.com/xability/maidr/refs/heads/main/media/logo.jpg"><meta property="og:image:alt" content="maidr hex sticker logo - accessible data visualization for R"><meta name="twitter:card" content="summary"><meta name="twitter:creator" content="@seo_jooyoung"><meta name="twitter:site" content="@seo_jooyoung"><meta property="og:type" content="website"><meta property="og:site_name" content="maidr"><meta property="og:locale" content="en_US"><meta name="twitter:image" content="https://raw.githubusercontent.com/xability/maidr/refs/heads/main/media/logo.jpg"><meta name="twitter:image:alt" content="maidr hex sticker logo - accessible data visualization for R"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.1.0/dist/cookieconsent.css" integrity="sha384-9KcNFt4axT+TNOVPHpwGHOm4Kv0UcMjdVya1kl+EPBQG+Vmqtz28cnx0f5PZYcnF" crossorigin="anonymous"><script defer src="https://cdn.jsdelivr.net/gh/orestbida/cookieconsent@3.1.0/dist/cookieconsent.umd.js" integrity="sha384-xOY5eqzqHsjfa8YYAomICWjVJ3g9q1C1tWgRF09ut5PzRJjLFSpKH7gCsIN3hKcA" crossorigin="anonymous"></script><script type="text/plain" data-category="analytics">
   (function(){
     var s=document.createElement('script');
     s.async=true;
@@ -35,13 +37,14 @@ drawn in the browser; nothing about it is recomputed in R."><meta property="og:i
 screen reader user can explore it with the keyboard, hear it as
 sonification, and read it as text and braille. The chart is read by the
 MAIDR JavaScript adapter for the library that draws it, once it has been
-drawn in the browser; nothing about it is recomputed in R.">
+drawn in the browser. For scatter plots, the widget also carries the
+original measurements and category names when available.">
 <meta name="DC.identifier" content="https://r.maidr.ai/reference/maidr_htmlwidget.html">
 <meta name="DC.type" content="Text">
 <meta name="DC.format" content="text/html">
 <meta name="DC.language" content="en">
 <meta name="DC.rights" content="MIT">
-<meta name="DC.date" content="2026-10-13">
+<meta name="DC.date" content="2026-12-22">
 </head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -99,7 +102,8 @@ drawn in the browser; nothing about it is recomputed in R.">
 screen reader user can explore it with the keyboard, hear it as
 sonification, and read it as text and braille. The chart is read by the
 MAIDR JavaScript adapter for the library that draws it, once it has been
-drawn in the browser; nothing about it is recomputed in R.</p>
+drawn in the browser. For scatter plots, the widget also carries the
+original measurements and category names when available.</p>
     </div>
 
     <div class="section level2">
@@ -108,7 +112,11 @@ drawn in the browser; nothing about it is recomputed in R.</p>
 <span>  <span class="va">widget</span>,</span>
 <span>  use_cdn <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  percentile_bands <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  hover_mode <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  hover_mode <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  z <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  group <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  z_label <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  group_label <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -153,6 +161,20 @@ read by the MAIDR core itself, which takes no hover mode from R: an
 explicit <code>hover_mode</code> is refused for one, and the option is not
 applied to it.</p></dd>
 
+
+<dt id="arg-z">z<a class="anchor" aria-label="anchor" href="#arg-z"></a></dt>
+<dd><p>Optional numeric scatter measurement. A character vector or a
+factor supplies categories. Can also name one column with <code>~column</code>.</p></dd>
+
+
+<dt id="arg-group">group<a class="anchor" aria-label="anchor" href="#arg-group"></a></dt>
+<dd><p>Optional category vector or <code>~column</code> for scatter points.</p></dd>
+
+
+<dt id="arg-z-label-group-label">z_label, group_label<a class="anchor" aria-label="anchor" href="#arg-z-label-group-label"></a></dt>
+<dd><p>Optional names to announce for the measurement
+and category, such as <code>"Horsepower"</code> and <code>"Cylinders"</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -162,8 +184,8 @@ Shiny render function, or save it as you would the original.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Supported widgets:</p><ul><li><p><strong>plotly</strong>: <code><a href="https://rdrr.io/pkg/plotly/man/plot_ly.html" class="external-link">plotly::plot_ly()</a></code> and
-<code><a href="https://rdrr.io/pkg/plotly/man/ggplotly.html" class="external-link">plotly::ggplotly()</a></code>. MAIDR's core detects a Plotly chart on the
-page by itself, so no adapter is added.</p></li>
+<code><a href="https://rdrr.io/pkg/plotly/man/ggplotly.html" class="external-link">plotly::ggplotly()</a></code>. The scatter reader handles numeric marker
+plots. Other Plotly charts use MAIDR's automatic detection.</p></li>
 <li><p><strong>highcharter</strong>: <code><a href="https://jkunst.com/highcharter/reference/highchart.html" class="external-link">highcharter::highchart()</a></code>,
 <code><a href="https://jkunst.com/highcharter/reference/hchart.html" class="external-link">highcharter::hchart()</a></code> and the stock, map and gantt variants.</p></li>
 <li><p><strong>echarts4r</strong>: <code><a href="https://echarts4r.john-coene.com/reference/init.html" class="external-link">echarts4r::e_charts()</a></code>. The chart is
@@ -179,6 +201,29 @@ and Shiny (<code><a href="https://rdrr.io/pkg/plotly/man/plotly-shiny.html" clas
 <code><a href="https://jkunst.com/highcharter/reference/renderHighchart.html" class="external-link">highcharter::renderHighchart()</a></code>, <code><a href="https://echarts4r.john-coene.com/reference/echarts4r-shiny.html" class="external-link">echarts4r::renderEcharts4r()</a></code>),
 where the chart is read again each time the server re-renders it.</p>
 <p>Applying it twice returns the widget unchanged.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="scatter-plots">Scatter plots<a class="anchor" aria-label="anchor" href="#scatter-plots"></a></h2>
+
+
+<p>Larger measurements sound farther away. Each category has an instrument.
+Start with all points, then use Page Up and Page Down to compare groups.
+Press Enter to explore points at the same position one at a time.</p>
+<p>A numeric Plotly marker plot can use the original columns mapped to
+colour, size or opacity. A Highcharts bubble carries its own measurement,
+and an echarts4r scatter can use the size column before scaling. Named
+scatter series on the same axes supply groups. If only a varying marker
+size or opacity is available, it supplies a relative distance cue.</p>
+<p>Use a column reference such as <code>z = ~hp</code> to preserve the units of a
+measurement, including when a widget groups or sorts observations.
+Column references require the widget to retain those columns. A single
+series also accepts vectors in the series' own order. For echarts4r,
+<code><a href="https://echarts4r.john-coene.com/reference/init.html" class="external-link">e_charts()</a></code> sorts by x unless <code>reorder = FALSE</code>. For a single
+<code><a href="https://rdrr.io/pkg/plotly/man/plot_ly.html" class="external-link">plot_ly()</a></code> mapping use the original rows before the split into traces.
+Leave in rows with missing coordinates.</p>
+<p>The enriched Plotly reading applies to numeric Cartesian marker plots.
+Mixed Plotly figures, such as points with a fitted line, keep their
+usual reading. Scatter groups and distance require maidr.js 5.2.0 or later.</p>
     </div>
     <div class="section level2">
     <h2 id="fan-charts-in-echarts-r">Fan charts in echarts4r<a class="anchor" aria-label="anchor" href="#fan-charts-in-echarts-r"></a></h2>
@@ -217,11 +262,15 @@ the series read as they would be without it.</p>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># \dontrun{</span></span></span>
 <span class="r-in"><span><span class="co"># Pipe-friendly</span></span></span>
+<span class="r-in"><span><span class="fu">plotly</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/plotly/man/plot_ly.html" class="external-link">plot_ly</a></span><span class="op">(</span><span class="va">mtcars</span>, x <span class="op">=</span> <span class="op">~</span><span class="va">wt</span>, y <span class="op">=</span> <span class="op">~</span><span class="va">mpg</span>, type <span class="op">=</span> <span class="st">"scatter"</span>, mode <span class="op">=</span> <span class="st">"markers"</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">maidr_htmlwidget</span><span class="op">(</span>z <span class="op">=</span> <span class="op">~</span><span class="va">hp</span>, group <span class="op">=</span> <span class="op">~</span><span class="va">cyl</span>,</span></span>
+<span class="r-in"><span>                   z_label <span class="op">=</span> <span class="st">"Horsepower"</span>, group_label <span class="op">=</span> <span class="st">"Cylinders"</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://echarts4r.john-coene.com" class="external-link">echarts4r</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">mtcars</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://echarts4r.john-coene.com/reference/init.html" class="external-link">e_charts</a></span><span class="op">(</span><span class="va">wt</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://echarts4r.john-coene.com/reference/scatter.html" class="external-link">e_scatter</a></span><span class="op">(</span><span class="va">mpg</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu">maidr_htmlwidget</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://echarts4r.john-coene.com/reference/scatter.html" class="external-link">e_scatter</a></span><span class="op">(</span><span class="va">mpg</span>, <span class="va">hp</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">maidr_htmlwidget</span><span class="op">(</span>group <span class="op">=</span> <span class="op">~</span><span class="va">cyl</span>, z_label <span class="op">=</span> <span class="st">"Horsepower"</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A fan chart: a median and a 90% band drawn as a stacked area</span></span></span>
 <span class="r-in"><span><span class="va">fan</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>

@@ -4,7 +4,8 @@ Attaches MAIDR to an interactive chart drawn by another R package, so a
 screen reader user can explore it with the keyboard, hear it as
 sonification, and read it as text and braille. The chart is read by the
 MAIDR JavaScript adapter for the library that draws it, once it has been
-drawn in the browser; nothing about it is recomputed in R.
+drawn in the browser. For scatter plots, the widget also carries the
+original measurements and category names when available.
 
 ## Usage
 
@@ -13,7 +14,11 @@ maidr_htmlwidget(
   widget,
   use_cdn = FALSE,
   percentile_bands = NULL,
-  hover_mode = NULL
+  hover_mode = NULL,
+  z = NULL,
+  group = NULL,
+  z_label = NULL,
+  group_label = NULL
 )
 ```
 
@@ -64,6 +69,20 @@ maidr_htmlwidget(
   explicit `hover_mode` is refused for one, and the option is not
   applied to it.
 
+- z:
+
+  Optional numeric scatter measurement. A character vector or a factor
+  supplies categories. Can also name one column with `~column`.
+
+- group:
+
+  Optional category vector or `~column` for scatter points.
+
+- z_label, group_label:
+
+  Optional names to announce for the measurement and category, such as
+  `"Horsepower"` and `"Cylinders"`.
+
 ## Value
 
 The widget, with MAIDR attached. Print it, return it from a Shiny render
@@ -76,8 +95,8 @@ Supported widgets:
 - **plotly**:
   [`plotly::plot_ly()`](https://rdrr.io/pkg/plotly/man/plot_ly.html) and
   [`plotly::ggplotly()`](https://rdrr.io/pkg/plotly/man/ggplotly.html).
-  MAIDR's core detects a Plotly chart on the page by itself, so no
-  adapter is added.
+  The scatter reader handles numeric marker plots. Other Plotly charts
+  use MAIDR's automatic detection.
 
 - **highcharter**:
   [`highcharter::highchart()`](https://jkunst.com/highcharter/reference/highchart.html),
@@ -104,6 +123,34 @@ R Markdown and Quarto documents, and Shiny
 where the chart is read again each time the server re-renders it.
 
 Applying it twice returns the widget unchanged.
+
+## Scatter plots
+
+Larger measurements sound farther away. Each category has an instrument.
+Start with all points, then use Page Up and Page Down to compare groups.
+Press Enter to explore points at the same position one at a time.
+
+A numeric Plotly marker plot can use the original columns mapped to
+colour, size or opacity. A Highcharts bubble carries its own
+measurement, and an echarts4r scatter can use the size column before
+scaling. Named scatter series on the same axes supply groups. If only a
+varying marker size or opacity is available, it supplies a relative
+distance cue.
+
+Use a column reference such as `z = ~hp` to preserve the units of a
+measurement, including when a widget groups or sorts observations.
+Column references require the widget to retain those columns. A single
+series also accepts vectors in the series' own order. For echarts4r,
+[`e_charts()`](https://echarts4r.john-coene.com/reference/init.html)
+sorts by x unless `reorder = FALSE`. For a single
+[`plot_ly()`](https://rdrr.io/pkg/plotly/man/plot_ly.html) mapping use
+the original rows before the split into traces. Leave in rows with
+missing coordinates.
+
+The enriched Plotly reading applies to numeric Cartesian marker plots.
+Mixed Plotly figures, such as points with a fitted line, keep their
+usual reading. Scatter groups and distance require maidr.js 5.2.0 or
+later.
 
 ## Fan charts in echarts4r
 
@@ -146,11 +193,15 @@ if (requireNamespace("plotly", quietly = TRUE)) {
 }
 if (FALSE) { # \dontrun{
 # Pipe-friendly
+plotly::plot_ly(mtcars, x = ~wt, y = ~mpg, type = "scatter", mode = "markers") |>
+  maidr_htmlwidget(z = ~hp, group = ~cyl,
+                   z_label = "Horsepower", group_label = "Cylinders")
+
 library(echarts4r)
 mtcars |>
   e_charts(wt) |>
-  e_scatter(mpg) |>
-  maidr_htmlwidget()
+  e_scatter(mpg, hp) |>
+  maidr_htmlwidget(group = ~cyl, z_label = "Horsepower")
 
 # A fan chart: a median and a 90% band drawn as a stacked area
 fan <- data.frame(

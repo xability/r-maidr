@@ -20,6 +20,11 @@
   colour, fill, size or alpha. For example, cars grouped by cylinder
   count and sized by horsepower retain both values. The plot uses the
   layer’s own data and mappings, including within facets.
+- [`maidr_htmlwidget()`](https://r.maidr.ai/reference/maidr_htmlwidget.md)
+  adds distance and group instruments to scatter plots in plotly,
+  ggplotly, highcharter and echarts4r. Use `z = ~hp` and `group = ~cyl`
+  to name source columns. Page Up and Page Down switch between all
+  points and individual groups.
 
 ## maidr 0.6.1
 

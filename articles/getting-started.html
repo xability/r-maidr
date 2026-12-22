@@ -60,7 +60,7 @@
 <meta name="DC.format" content="text/html">
 <meta name="DC.language" content="en">
 <meta name="DC.rights" content="MIT">
-<meta name="DC.date" content="2026-12-11">
+<meta name="DC.date" content="2026-12-22">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -308,29 +308,37 @@ MAIDR reads the chart in the browser, through the adapter for the
 library that draws it, so the widget keeps working everywhere an
 htmlwidget does: the viewer, <code><a href="https://rdrr.io/pkg/htmlwidgets/man/saveWidget.html" class="external-link">htmlwidgets::saveWidget()</a></code>,
 this document, and Shiny, where a re-rendered chart is read again.</p>
+<p>In these examples, heavier cars sound farther to the right. More
+miles per gallon raises the pitch, and more horsepower increases the
+apparent distance. Each cylinder count has its own instrument. Press
+Page Up or Page Down to compare groups. Press Enter to hear the values
+of individual points that overlap, then Escape to return.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/xability/r-maidr" class="external-link">maidr</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># plotly, including ggplotly()</span></span>
 <span><span class="fu">plotly</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/plotly/man/plot_ly.html" class="external-link">plot_ly</a></span><span class="op">(</span><span class="va">mtcars</span>, x <span class="op">=</span> <span class="op">~</span><span class="va">wt</span>, y <span class="op">=</span> <span class="op">~</span><span class="va">mpg</span>, type <span class="op">=</span> <span class="st">"scatter"</span>, mode <span class="op">=</span> <span class="st">"markers"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/maidr_htmlwidget.html">maidr_htmlwidget</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="../reference/maidr_htmlwidget.html">maidr_htmlwidget</a></span><span class="op">(</span>z <span class="op">=</span> <span class="op">~</span><span class="va">hp</span>, group <span class="op">=</span> <span class="op">~</span><span class="va">cyl</span>,</span>
+<span>                   z_label <span class="op">=</span> <span class="st">"Horsepower"</span>, group_label <span class="op">=</span> <span class="st">"Cylinders"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># highcharter</span></span>
-<span><span class="fu">highcharter</span><span class="fu">::</span><span class="fu"><a href="https://jkunst.com/highcharter/reference/hchart.html" class="external-link">hchart</a></span><span class="op">(</span><span class="va">mtcars</span>, <span class="st">"scatter"</span>, <span class="fu">highcharter</span><span class="fu">::</span><span class="fu"><a href="https://jkunst.com/highcharter/reference/hcaes.html" class="external-link">hcaes</a></span><span class="op">(</span><span class="va">wt</span>, <span class="va">mpg</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/maidr_htmlwidget.html">maidr_htmlwidget</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu">highcharter</span><span class="fu">::</span><span class="fu"><a href="https://jkunst.com/highcharter/reference/hchart.html" class="external-link">hchart</a></span><span class="op">(</span></span>
+<span>  <span class="va">mtcars</span>, <span class="st">"bubble"</span>, <span class="fu">highcharter</span><span class="fu">::</span><span class="fu"><a href="https://jkunst.com/highcharter/reference/hcaes.html" class="external-link">hcaes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">wt</span>, y <span class="op">=</span> <span class="va">mpg</span>, z <span class="op">=</span> <span class="va">hp</span>, group <span class="op">=</span> <span class="va">cyl</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/maidr_htmlwidget.html">maidr_htmlwidget</a></span><span class="op">(</span>z_label <span class="op">=</span> <span class="st">"Horsepower"</span>, group_label <span class="op">=</span> <span class="st">"Cylinders"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># echarts4r</span></span>
 <span><span class="va">mtcars</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">echarts4r</span><span class="fu">::</span><span class="fu"><a href="https://echarts4r.john-coene.com/reference/init.html" class="external-link">e_charts</a></span><span class="op">(</span><span class="va">wt</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">echarts4r</span><span class="fu">::</span><span class="fu"><a href="https://echarts4r.john-coene.com/reference/scatter.html" class="external-link">e_scatter</a></span><span class="op">(</span><span class="va">mpg</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/maidr_htmlwidget.html">maidr_htmlwidget</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="fu">echarts4r</span><span class="fu">::</span><span class="fu"><a href="https://echarts4r.john-coene.com/reference/scatter.html" class="external-link">e_scatter</a></span><span class="op">(</span><span class="va">mpg</span>, <span class="va">hp</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/maidr_htmlwidget.html">maidr_htmlwidget</a></span><span class="op">(</span>group <span class="op">=</span> <span class="op">~</span><span class="va">cyl</span>, z_label <span class="op">=</span> <span class="st">"Horsepower"</span>, group_label <span class="op">=</span> <span class="st">"Cylinders"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># In Shiny, wrap the widget inside its own render function</span></span>
 <span><span class="co"># output$chart &lt;- plotly::renderPlotly(maidr_htmlwidget(plotly::plot_ly(...)))</span></span></code></pre></div>
 <p>An echarts4r chart is switched to ECharts’ SVG renderer, which MAIDR
-needs to highlight the mark being read. While an echarts4r chart shows
-its legend, the visual highlight is off; audio, text and braille are not
-affected.</p>
+needs to highlight the mark being read. When a library sorts the rows or
+divides them into series, a column reference such as <code>~cyl</code>
+keeps the category with the point. The original measurement remains
+available in the table.</p>
 <p>A fan chart drawn in echarts4r – a median line, and each band an area
 of its width stacked on an invisible line at its lower edge – is read as
 a percentile band once
