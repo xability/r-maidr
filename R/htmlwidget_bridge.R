@@ -1,11 +1,12 @@
-#' Make a plotly, highcharter or echarts4r htmlwidget accessible
+#' Make an interactive chart htmlwidget accessible
 #'
 #' Attaches MAIDR to an interactive chart drawn by another R package, so a
 #' screen reader user can explore it with the keyboard, hear it as
-#' sonification, and read it as text and braille. The chart is read by the
-#' MAIDR JavaScript adapter for the library that draws it, once it has been
-#' drawn in the browser. For scatter plots, the widget also carries the
-#' original measurements and category names when available.
+#' sonification, and read it as text and braille. MAIDR reads the chart in
+#' the browser or, for visNetwork and wordcloud2, uses the data supplied to
+#' the canvas widget in R.
+#' For scatter plots, the widget also carries the original measurements
+#' and category names when available.
 #'
 #' Supported widgets:
 #' \itemize{
@@ -18,6 +19,13 @@
 #'     switched to ECharts' SVG renderer, since MAIDR highlights the mark
 #'     being read by finding it among the drawn SVG elements, and the
 #'     default canvas renderer draws none.
+#'   \item \strong{visNetwork}: networks supplied as nodes and edges.
+#'     Follow links in either direction for undirected links, or along the
+#'     arrows for directed links. Edge labels, weights and node attributes
+#'     are read with the nodes. DOT and Gephi imports are unsupported.
+#'   \item \strong{wordcloud2}: terms with their original positive weights,
+#'     including terms too large to fit on the canvas. Both canvas widgets
+#'     support keyboard exploration without individual mark highlighting.
 #' }
 #'
 #' Which chart types each library supports is decided by its MAIDR adapter;
@@ -27,12 +35,16 @@
 #' The widget keeps working everywhere an htmlwidget does: the RStudio
 #' viewer, \code{htmlwidgets::saveWidget()}, R Markdown and Quarto documents,
 #' and Shiny (\code{plotly::renderPlotly()},
-#' \code{highcharter::renderHighchart()}, \code{echarts4r::renderEcharts4r()}),
+#' \code{highcharter::renderHighchart()}, \code{echarts4r::renderEcharts4r()},
+#' \code{visNetwork::renderVisNetwork()}, \code{wordcloud2::renderWordcloud2()}),
 #' where the chart is read again each time the server re-renders it.
 #'
 #' Applying it twice returns the widget unchanged.
 #'
 #' @section Scatter plots:
+#' Scatter mappings apply to Plotly, highcharter and echarts4r.
+#' visNetwork and wordcloud2 reject these arguments.
+#'
 #' Larger measurements sound farther away. Each category has an instrument.
 #' Start with all points, then use Page Up and Page Down to compare groups.
 #' Press Enter to explore points at the same position one at a time.
@@ -79,7 +91,8 @@
 #' 4.15.0, `percentile_bands` is checked and then ignored with a warning, and
 #' the series read as they would be without it.
 #'
-#' @param widget An htmlwidget created by plotly, highcharter or echarts4r.
+#' @param widget An htmlwidget created by plotly, highcharter, echarts4r,
+#'   visNetwork or wordcloud2.
 #' @param use_cdn Logical. Where the MAIDR scripts are loaded from:
 #'   \itemize{
 #'     \item \code{FALSE} (default): the copy bundled with this package,
@@ -114,7 +127,8 @@
 #'   nothing, so maidr.js uses the reader's own setting. A plotly chart is
 #'   read by the MAIDR core itself, which takes no hover mode from R: an
 #'   explicit \code{hover_mode} is refused for one, and the option is not
-#'   applied to it.
+#'   applied to it. The two canvas widgets have no individual marks for
+#'   pointer navigation and also refuse an explicit \code{hover_mode}.
 #' @param z Optional numeric scatter measurement. A character vector or a
 #'   factor supplies categories. Can also name one column with `~column`.
 #' @param group Optional category vector or `~column` for scatter points.
@@ -172,12 +186,19 @@ maidr_htmlwidget <- function(widget, use_cdn = FALSE, percentile_bands = NULL,
   }
 
   # Plotly still uses automatic binding for charts outside the scatter path.
+  # The two canvas widgets have no individual marks to hover over.
   check_hover_mode(hover_mode)
-  if (identical(adapter, "plotly")) {
+  canvas <- adapter %in% c("visNetwork", "wordcloud2")
+  if (canvas && (!is.null(z) || !is.null(group) ||
+                 !is.null(z_label) || !is.null(group_label))) {
+    stop("Scatter mappings are not supported for visNetwork or wordcloud2.",
+         call. = FALSE)
+  }
+  if (identical(adapter, "plotly") || canvas) {
     if (!is.null(hover_mode)) {
       stop(
         "`hover_mode` is read only for a highcharter or echarts4r widget: ",
-        "MAIDR reads a plotly chart by itself.",
+        if (canvas) "the chart is drawn on a canvas." else "MAIDR reads a plotly chart by itself.",
         call. = FALSE
       )
     }
@@ -222,14 +243,34 @@ maidr_htmlwidget <- function(widget, use_cdn = FALSE, percentile_bands = NULL,
   if (identical(adapter, "echarts")) {
     widget$x$renderer <- "svg"
   }
+  if (identical(adapter, "wordcloud2")) {
+    # wordcloud2 0.2.1 appends this debug hook. The undeclared 'iii'
+    # throws before htmlwidgets can run any following hook, including
+    # MAIDR's. Keep all other hooks, including the author's own.
+    debug <- "function(el,x){console.log(123);if(!iii){window.location.reload();iii=False;}}"
+    widget$jsHooks$render <- Filter(function(hook) {
+      !identical(gsub("[[:space:]]", "", hook$code), debug)
+    }, widget$jsHooks$render)
+  }
 
   deps <- maidr_html_dependencies(use_cdn = use_cdn)
-  if (!identical(adapter, "plotly")) {
+  if (adapter %in% c("highcharts", "echarts")) {
     deps <- c(deps, list(maidr_adapter_dependency(adapter, use_cdn = use_cdn)))
+  } else if (canvas) {
+    # A percentage-width network measures its parent. The tab stop's
+    # default fit-content width otherwise collapses around an empty canvas.
+    deps <- c(deps, list(maidr_head_dependency("maidr-canvas-layout", "<style>
+figure[id^='maidr-figure-canvas-'] > div[tabindex]:has(.maidr-canvas-fluid) {
+  width: 100% !important;
+}
+figure[id^='maidr-figure-canvas-'] .wordcloud2 canvas { max-width: 100%; }
+</style>")))
   }
   data <- list(adapter = adapter)
   version <- maidr_widget_version(use_cdn)
-  if (identical(version, MAIDR_CDN_LATEST_TAG) ||
+  if (canvas) {
+    data$chart <- canvas_widget_schema(adapter, widget)
+  } else if (identical(version, MAIDR_CDN_LATEST_TAG) ||
       !maidr_is_older_than_bundled(version, "5.2.0")) {
     scatter <- widget_scatter_settings(widget, adapter, z, group, z_label, group_label)
     if (adapter == "plotly" && !is.null(widget$preRenderHook) &&
@@ -508,12 +549,13 @@ warn_unknown_echarts_series <- function(widget, fans) {
 #' Which MAIDR adapter reads a widget
 #'
 #' @param widget The object passed to [maidr_htmlwidget()].
-#' @return `"plotly"`, `"highcharts"` or `"echarts"`.
+#' @return `"plotly"`, `"highcharts"`, `"echarts"`, `"visNetwork"` or `"wordcloud2"`.
 #' @keywords internal
 maidr_htmlwidget_adapter <- function(widget) {
   if (!inherits(widget, "htmlwidget")) {
     stop(
-      "`widget` must be an htmlwidget from plotly, highcharter or echarts4r. ",
+      "`widget` must be an htmlwidget from plotly, highcharter or echarts4r, ",
+      "or a visNetwork or wordcloud2 widget. ",
       "For a ggplot2, lattice or Base R plot, use maidr::show() instead.",
       call. = FALSE
     )
@@ -528,10 +570,17 @@ maidr_htmlwidget_adapter <- function(widget) {
   if (inherits(widget, "echarts4r")) {
     return("echarts")
   }
+  if (inherits(widget, "visNetwork")) {
+    return("visNetwork")
+  }
+  if (inherits(widget, "wordcloud2")) {
+    return("wordcloud2")
+  }
 
   stop(
     sprintf(
-      "maidr cannot read a `%s` htmlwidget. Supported: plotly, highcharter and echarts4r.",
+      paste0("maidr cannot read a `%s` htmlwidget. Supported: plotly, highcharter, ",
+             "echarts4r, visNetwork and wordcloud2."),
       class(widget)[[1]]
     ),
     call. = FALSE
@@ -618,6 +667,45 @@ MAIDR_HTMLWIDGET_BIND_JS <- "function (el, x, data) {
       return;
     }
     el.removeAttribute('data-maidr-auto');
+    return;
+  }
+
+  if (data.adapter === 'visNetwork' || data.adapter === 'wordcloud2') {
+    // Shiny bypasses onRender for a null value, a failed output or a
+    // removed modal. Release the old reading in those cases only.
+    var output = window.Shiny && window.jQuery && window.jQuery(el);
+    function release() {
+      if (output) output.off('.maidrCanvas');
+      document.dispatchEvent(new CustomEvent('maidr:unbindchart', { detail: el }));
+      el.removeAttribute('data-maidr-value');
+    }
+    // Bind the containing widget. wordcloud2 needs its canvas to stay
+    // the first child, and visNetwork replaces its children on redraw.
+    if (!data.chart) {
+      release();
+      warn('no readable ' + data.adapter + ' data');
+      return;
+    }
+    if (output) {
+      output.off('.maidrCanvas').on(
+        'shiny:value.maidrCanvas shiny:error.maidrCanvas shiny:unbound.maidrCanvas',
+        function (event) {
+          if (event.target !== el) return;
+          if (event.type === 'shiny:value' && event.value && event.value.x != null) return;
+          release();
+        }
+      );
+    }
+    var reading = data.chart;
+    reading.id = 'canvas-' + el.id;
+    reading.live = !!window.Shiny;
+    el.classList.toggle('maidr-canvas-fluid', !el.style.width || /%$/.test(el.style.width));
+    var figure = document.getElementById('maidr-figure-' + reading.id);
+    if (figure && figure.contains(el) && window.maidrLive &&
+        window.maidrLive.setData && window.maidrLive.setData(reading)) {
+      return;
+    }
+    bind(el, reading);
     return;
   }
 

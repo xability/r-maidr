@@ -106,10 +106,12 @@ reference:
 
   - title: Interactive htmlwidgets
     desc: >
-      Charts drawn by plotly, highcharter and echarts4r, read by the MAIDR
-      JavaScript adapter for the library that draws them
+      Explore charts from bibliometrix, Biblioshiny, plotly, highcharter,
+      echarts4r, visNetwork and wordcloud2
     contents:
       - maidr_htmlwidget
+      - maidr_bibliometrix
+      - maidr_biblioshiny
 
   - title: Declaring what a layer means
     desc: >

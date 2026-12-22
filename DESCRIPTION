@@ -18,7 +18,8 @@ Description: Provides accessible, interactive visualizations through the 'MAIDR'
     charts, heat maps, density/smooth curves, faceted plots,
     multi-panel layouts (including patchwork), and multi-layered plot combinations.
     Also makes 'plotly', 'highcharter' and 'echarts4r' 'htmlwidgets' accessible
-    by attaching the matching 'MAIDR' JavaScript adapter. Enables
+    by attaching the matching 'MAIDR' JavaScript adapter. Reads 'visNetwork'
+    and 'wordcloud2' widgets and charts in 'bibliometrix' and 'Biblioshiny'. Enables
     data exploration for users with visual impairments through multiple sensory
     modalities. For more details see the 'MAIDR' project
     <https://maidr.ai/>.
@@ -70,6 +71,8 @@ Suggests:
     hexbin,
     vioplot,
     wordcloud,
+    wordcloud2,
+    visNetwork,
     sm,
     pROC,
     ROCR,
@@ -80,6 +83,7 @@ Suggests:
     ggdist,
     ggraph,
     igraph,
+    bibliometrix (>= 5.6.0),
     Hmisc,
     plotly,
     highcharter,

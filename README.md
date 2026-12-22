@@ -74,15 +74,50 @@ barplot(
 show()
 ```
 
-### plotly, highcharter and echarts4r widgets
+### Bibliometrix and Biblioshiny
+
+Use `maidr_biblioshiny()` to start the dashboard with chart navigation.
+Install **bibliometrix** first. Its normal startup checks may install additional
+packages. This integration uses the app layout in bibliometrix 5.6.
+The specialized Plotly readings for rankings, map overlays and thematic
+flows require the MAIDR core with [Plotly bibliometric support](https://github.com/xability/maidr/pull/1941).
+The 5.2.0 bundle uses the earlier Plotly reader until the next bundle refresh.
+
+```r
+maidr::maidr_biblioshiny()
+```
+
+To explore the figures from an analysis outside Shiny, pass the result
+to `maidr_bibliometrix()`. The returned HTML page has a heading for each
+chart. Tab to a chart and use the arrow keys to explore it. Page Up and
+Page Down change layers, for instance between the median year of a trend
+and its interquartile range.
+
+```r
+data(management, package = "bibliometrixData")
+analysis <- bibliometrix::biblioAnalysis(management)
+authors <- bibliometrix::authorProdOverTime(management, graph = FALSE)
+page <- maidr::maidr_bibliometrix(list(analysis, authors))
+htmltools::save_html(page, "bibliometrics.html")
+```
+
+The dashboard reads rankings, time series, productivity laws, trend topics,
+thematic and conceptual maps, flow diagrams, networks, dendrograms, country
+maps, treemaps, word clouds, heatmaps, missing-data trends, author profiles and reference
+matching charts. On an author profile, tab to the publication trend or the
+weighted topics and keywords. Topic links remain available separately.
+The PRISMA diagram includes each exclusion and the number
+of records remaining. Canvas charts and some composite plots have no
+individual SVG marks to highlight. The dashboard's PNG downloads are static.
+
+### Interactive widgets
 
 `maidr_htmlwidget()` makes an interactive chart from
 [plotly](https://plotly-r.com/) (`plot_ly()`, `ggplotly()`),
-[highcharter](https://jkunst.com/highcharter/) or
-[echarts4r](https://echarts4r.john-coene.com/) accessible. The chart is read
-in the browser by the MAIDR adapter for the library that draws it, so it works
-wherever the widget does: the viewer, `htmlwidgets::saveWidget()`, R Markdown,
-Quarto and Shiny.
+[highcharter](https://jkunst.com/highcharter/),
+[echarts4r](https://echarts4r.john-coene.com/), visNetwork or wordcloud2
+accessible. The widget works in the viewer, `htmlwidgets::saveWidget()`,
+R Markdown, Quarto and Shiny.
 
 ``` r
 library(maidr)
