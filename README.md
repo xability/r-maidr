@@ -124,16 +124,43 @@ library(maidr)
 library(plotly)
 
 plot_ly(mtcars, x = ~wt, y = ~mpg, type = "scatter", mode = "markers") |>
-  maidr_htmlwidget()
+  maidr_htmlwidget(z = ~hp, group = ~cyl,
+                   z_label = "Horsepower", group_label = "Cylinders")
 
 # ggplotly() keeps your ggplot2 code
 ggplotly(ggplot(mtcars, aes(wt, mpg)) + geom_point()) |>
   maidr_htmlwidget()
 ```
 
+In the first example, weight moves the sound left or right, fuel economy
+controls pitch, and cars with more horsepower sound farther away. Each
+cylinder count has its own instrument. Start with **All**, switch groups
+with **Page Up** and **Page Down**, and use **Enter** to inspect overlapping
+points. Press **Escape** to return to the group.
+
+You can also use the chart's own group and size mappings. These examples
+keep the original horsepower even when the library rescales its markers.
+
+```r
+highcharter::hchart(
+  mtcars, "bubble", highcharter::hcaes(x = wt, y = mpg, z = hp, group = cyl)
+) |> maidr_htmlwidget(z_label = "Horsepower", group_label = "Cylinders")
+
+mtcars |>
+  echarts4r::e_charts(wt) |>
+  echarts4r::e_scatter(mpg, hp) |>
+  maidr_htmlwidget(group = ~cyl, z_label = "Horsepower", group_label = "Cylinders")
+```
+
+Use `~column` when the library sorts or groups the data. A factor or
+character `z` supplies categories. Numeric Plotly marker charts, including
+`ggplotly()` scatters, use this reading. Mixed Plotly charts such as points
+with a fitted line retain the automatic reader. WebGL points support audio
+and text without an individual SVG highlight.
+
 An echarts4r chart is switched to ECharts' SVG renderer, which MAIDR needs to
-highlight the mark being read. While an echarts4r chart shows its legend, the
-visual highlight is off; audio, text and braille are not affected.
+highlight the mark being read. If the marks cannot be individually matched,
+audio, text and braille remain available.
 
 An echarts4r fan chart -- a median line with bands drawn as stacked areas --
 is read as a percentile band once `percentile_bands` names its series and the
