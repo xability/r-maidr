@@ -4,13 +4,14 @@
 #' screen reader user can explore it with the keyboard, hear it as
 #' sonification, and read it as text and braille. The chart is read by the
 #' MAIDR JavaScript adapter for the library that draws it, once it has been
-#' drawn in the browser; nothing about it is recomputed in R.
+#' drawn in the browser. For scatter plots, the widget also carries the
+#' original measurements and category names when available.
 #'
 #' Supported widgets:
 #' \itemize{
 #'   \item \strong{plotly}: \code{plotly::plot_ly()} and
-#'     \code{plotly::ggplotly()}. MAIDR's core detects a Plotly chart on the
-#'     page by itself, so no adapter is added.
+#'     \code{plotly::ggplotly()}. The scatter reader handles numeric marker
+#'     plots. Other Plotly charts use MAIDR's automatic detection.
 #'   \item \strong{highcharter}: \code{highcharter::highchart()},
 #'     \code{highcharter::hchart()} and the stock, map and gantt variants.
 #'   \item \strong{echarts4r}: \code{echarts4r::e_charts()}. The chart is
@@ -30,6 +31,29 @@
 #' where the chart is read again each time the server re-renders it.
 #'
 #' Applying it twice returns the widget unchanged.
+#'
+#' @section Scatter plots:
+#' Larger measurements sound farther away. Each category has an instrument.
+#' Start with all points, then use Page Up and Page Down to compare groups.
+#' Press Enter to explore points at the same position one at a time.
+#'
+#' A numeric Plotly marker plot can use the original columns mapped to
+#' colour, size or opacity. A Highcharts bubble carries its own measurement,
+#' and an echarts4r scatter can use the size column before scaling. Named
+#' scatter series on the same axes supply groups. If only a varying marker
+#' size or opacity is available, it supplies a relative distance cue.
+#'
+#' Use a column reference such as `z = ~hp` to preserve the units of a
+#' measurement, including when a widget groups or sorts observations.
+#' Column references require the widget to retain those columns. A single
+#' series also accepts vectors in the series' own order. For echarts4r,
+#' `e_charts()` sorts by x unless `reorder = FALSE`. For a single
+#' `plot_ly()` mapping use the original rows before the split into traces.
+#' Leave in rows with missing coordinates.
+#'
+#' The enriched Plotly reading applies to numeric Cartesian marker plots.
+#' Mixed Plotly figures, such as points with a fitted line, keep their
+#' usual reading. Scatter groups and distance require maidr.js 5.2.0 or later.
 #'
 #' @section Fan charts in echarts4r:
 #' ECharts has no series for a band: a fan chart is drawn as a median
@@ -86,6 +110,11 @@
 #'   read by the MAIDR core itself, which takes no hover mode from R: an
 #'   explicit \code{hover_mode} is refused for one, and the option is not
 #'   applied to it.
+#' @param z Optional numeric scatter measurement. A character vector or a
+#'   factor supplies categories. Can also name one column with `~column`.
+#' @param group Optional category vector or `~column` for scatter points.
+#' @param z_label,group_label Optional names to announce for the measurement
+#'   and category, such as `"Horsepower"` and `"Cylinders"`.
 #' @return The widget, with MAIDR attached. Print it, return it from a
 #'   Shiny render function, or save it as you would the original.
 #' @examples
@@ -97,11 +126,15 @@
 #' }
 #' \dontrun{
 #' # Pipe-friendly
+#' plotly::plot_ly(mtcars, x = ~wt, y = ~mpg, type = "scatter", mode = "markers") |>
+#'   maidr_htmlwidget(z = ~hp, group = ~cyl,
+#'                    z_label = "Horsepower", group_label = "Cylinders")
+#'
 #' library(echarts4r)
 #' mtcars |>
 #'   e_charts(wt) |>
-#'   e_scatter(mpg) |>
-#'   maidr_htmlwidget()
+#'   e_scatter(mpg, hp) |>
+#'   maidr_htmlwidget(group = ~cyl, z_label = "Horsepower")
 #'
 #' # A fan chart: a median and a 90% band drawn as a stacked area
 #' fan <- data.frame(
@@ -125,15 +158,15 @@
 #' }
 #' @export
 maidr_htmlwidget <- function(widget, use_cdn = FALSE, percentile_bands = NULL,
-                             hover_mode = NULL) {
+                             hover_mode = NULL, z = NULL, group = NULL,
+                             z_label = NULL, group_label = NULL) {
   adapter <- maidr_htmlwidget_adapter(widget)
 
   if (!is.logical(use_cdn) || length(use_cdn) != 1L || is.na(use_cdn)) {
     stop("`use_cdn` must be TRUE or FALSE.", call. = FALSE)
   }
 
-  # The core binds a plotly chart on its own, from a schema it builds itself,
-  # so there is nothing here to write a hover mode into.
+  # Plotly still uses automatic binding for charts outside the scatter path.
   check_hover_mode(hover_mode)
   if (identical(adapter, "plotly")) {
     if (!is.null(hover_mode)) {
@@ -189,9 +222,25 @@ maidr_htmlwidget <- function(widget, use_cdn = FALSE, percentile_bands = NULL,
   if (!identical(adapter, "plotly")) {
     deps <- c(deps, list(maidr_adapter_dependency(adapter, use_cdn = use_cdn)))
   }
-  widget$dependencies <- c(widget$dependencies, deps)
-
   data <- list(adapter = adapter)
+  version <- maidr_widget_version(use_cdn)
+  if (identical(version, MAIDR_CDN_LATEST_TAG) ||
+      !maidr_is_older_than_bundled(version, "5.2.0")) {
+    scatter <- widget_scatter_settings(widget, adapter, z, group, z_label, group_label)
+    if (adapter == "plotly" && !is.null(widget$preRenderHook) &&
+        requireNamespace("plotly", quietly = TRUE) &&
+        identical(widget$preRenderHook, plotly::plotly_build)) {
+      widget$preRenderHook <- widget_scatter_prerender
+    } else if (adapter == "plotly") {
+      scatter <- utils::modifyList(scatter, widget_scatter_arrays(scatter))
+    }
+    data$scatter <- scatter
+    deps <- c(deps, list(widget_scatter_dependency()))
+  } else if (!is.null(z) || !is.null(group) || !is.null(z_label) || !is.null(group_label)) {
+    warning("Scatter mappings need maidr.js 5.2.0 or later. Use the bundled version ",
+            "or update the CDN version. The mappings were ignored.", call. = FALSE)
+  }
+  widget$dependencies <- c(widget$dependencies, deps)
   if (length(options) > 0L) {
     data$options <- options
   }
@@ -521,11 +570,8 @@ maidr_adapter_dependency <- function(adapter, use_cdn = FALSE) {
 # Runs after each render of the widget (htmlwidgets calls `onRender` hooks
 # after every `renderValue`, so a Shiny re-render reads the new chart).
 #
-# A plotly chart is found by the core itself, which marks the graph div
-# `data-maidr-auto` once it has bound it and never looks at a marked div again.
-# A Shiny re-render draws the chart afresh into the same div, discarding what
-# MAIDR mounted, so the mark is cleared here: the core's observer runs after
-# this hook, sees the new drawing and binds it.
+# Numeric Plotly scatters with extra point data claim their own graph div
+# before the core scan. Other figures retain the core's automatic binding.
 #
 # An echarts4r widget's adapter options (`percentileBands`, from
 # `maidr_htmlwidget(percentile_bands = )`) arrive as `data.options`, and are
@@ -560,9 +606,51 @@ MAIDR_HTMLWIDGET_BIND_JS <- "function (el, x, data) {
     target.removeAttribute('maidr-data');
   }
 
+  var scatter = data.scatter && window.maidrWidgetScatter;
   if (data.adapter === 'plotly') {
+    if (scatter) {
+      scatter.plotly(el, data, bind);
+      return;
+    }
     el.removeAttribute('data-maidr-auto');
     return;
+  }
+
+  function attach(source, read) {
+    var original = read();
+    if (!scatter) {
+      bind(el, original);
+      return;
+    }
+    var enrich = scatter[data.adapter];
+    var schema = enrich(el, source, original, data.scatter);
+    var hasPoints = schema.subplots.some(function (row) {
+      return row.some(function (panel) {
+        return panel.layers.some(function (layer) { return layer.type === 'point'; });
+      });
+    });
+    if (hasPoints && scatter.follow) {
+      schema.live = true;
+      var mounted = true;
+      scatter.follow(el, source, data.adapter, function (visible) {
+        if (!visible) {
+          document.dispatchEvent(new CustomEvent('maidr:unbindchart', { detail: el }));
+          mounted = false;
+          return;
+        }
+        try {
+          var update = enrich(el, source, read(), data.scatter);
+          update.id = schema.id;
+          update.live = true;
+          if (data.hoverMode) update.hoverMode = data.hoverMode;
+          if (!mounted || !window.maidrLive || !window.maidrLive.setData(update)) bind(el, update);
+          mounted = true;
+        } catch (e) {
+          warn('could not refresh this scatter (' + e.message + ')');
+        }
+      });
+    }
+    bind(el, schema);
   }
 
   if (data.adapter === 'highcharts') {
@@ -579,7 +667,9 @@ MAIDR_HTMLWIDGET_BIND_JS <- "function (el, x, data) {
       return;
     }
     try {
-      bind(chart.renderTo, window.maidrHighcharts.highchartsToMaidr(chart, { id: el.id }));
+      attach(chart, function () {
+        return window.maidrHighcharts.highchartsToMaidr(chart, { id: el.id });
+      });
     } catch (e) {
       warn('the Highcharts chart could not be read (' + e.message + ')');
     }
@@ -592,15 +682,28 @@ MAIDR_HTMLWIDGET_BIND_JS <- "function (el, x, data) {
       warn('the ECharts adapter did not load');
       return;
     }
-    // The adapter finds the marks among the drawn elements, so it has to run
-    // once ECharts has drawn them, which is after this hook returns.
-    instance.on('finished', function once() {
+    // With animation disabled, ECharts can finish before onRender runs.
+    // Adopt that drawing too, without attaching twice on the next frame.
+    var done = false;
+    function once() {
+      if (done || instance.isDisposed()) return;
+      done = true;
       instance.off('finished', once);
       try {
-        bind(el, window.maidrECharts.createMaidrFromEChart(instance, el, data.options || {}));
+        attach(instance, function () {
+          return window.maidrECharts.createMaidrFromEChart(instance, el, data.options || {});
+        });
       } catch (e) {
         warn('the ECharts chart could not be read (' + e.message + ')');
       }
+    }
+    instance.on('finished', once);
+    window.requestAnimationFrame(function () {
+      // `animation.isFinished()` is ECharts' own, not its public API. If a
+      // release drops it, the `finished` event above still reads the chart.
+      try {
+        if (!done && !instance.isDisposed() && instance.getZr().animation.isFinished()) once();
+      } catch (e) {}
     });
   }
 }"
