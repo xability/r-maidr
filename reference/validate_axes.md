@@ -39,3 +39,5 @@ Rules:
 
 - `min`, `max`, `tickStep` (when present inside an axis) must be numeric
   scalars.
+
+- `scale` (when present inside an axis) must be `"linear"` or `"log"`.

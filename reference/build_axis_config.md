@@ -9,7 +9,13 @@ the axis key entirely.
 ## Usage
 
 ``` r
-build_axis_config(label = NULL, min = NULL, max = NULL, tickStep = NULL)
+build_axis_config(
+  label = NULL,
+  min = NULL,
+  max = NULL,
+  tickStep = NULL,
+  scale = NULL
+)
 ```
 
 ## Arguments
@@ -29,6 +35,12 @@ build_axis_config(label = NULL, min = NULL, max = NULL, tickStep = NULL)
 - tickStep:
 
   Distance between ticks, or NULL
+
+- scale:
+
+  `"log"` for a scatter's axis drawn on a logarithmic scale of any base,
+  or NULL. MAIDR.js then cuts the grid evenly along the axis as it is
+  drawn.
 
 ## Value
 

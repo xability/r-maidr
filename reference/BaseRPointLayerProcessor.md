@@ -23,6 +23,8 @@ Processes Base R scatter plot layers based on recorded plot calls
 
 - [`BaseRPointLayerProcessor$extract_axis_titles()`](#method-BaseRPointLayerProcessor-extract_axis_titles)
 
+- [`BaseRPointLayerProcessor$axis_grid()`](#method-BaseRPointLayerProcessor-axis_grid)
+
 - [`BaseRPointLayerProcessor$extract_base_r_axis_grid_info()`](#method-BaseRPointLayerProcessor-extract_base_r_axis_grid_info)
 
 - [`BaseRPointLayerProcessor$extract_main_title()`](#method-BaseRPointLayerProcessor-extract_main_title)
@@ -224,6 +226,40 @@ up with none of them is left out of the payload entirely.
 #### Returns
 
 Canonical axes list
+
+------------------------------------------------------------------------
+
+### `BaseRPointLayerProcessor$axis_grid()`
+
+The navigation grid of one axis of a call
+
+A logarithmic axis has no step in value to give, only its scale: its
+grid is then cut evenly along the axis as drawn. It is one where the
+call's own `log` says so, or where the plot it was drawn on is, as for
+[`points()`](https://r.maidr.ai/reference/base-r-wrappers.md) added to
+`plot(log = "x")`.
+
+#### Usage
+
+    BaseRPointLayerProcessor$axis_grid(plot_call, axis, data)
+
+#### Arguments
+
+- `plot_call`:
+
+  The recorded call
+
+- `axis`:
+
+  Either "x" or "y"
+
+- `data`:
+
+  Numeric vector of data values
+
+#### Returns
+
+List with min, max and tickStep, or with scale, or NULL
 
 ------------------------------------------------------------------------
 

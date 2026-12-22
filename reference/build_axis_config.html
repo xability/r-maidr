@@ -36,7 +36,7 @@ to build_axes(), that drops the axis key entirely.">
 <meta name="DC.format" content="text/html">
 <meta name="DC.language" content="en">
 <meta name="DC.rights" content="MIT">
-<meta name="DC.date" content="2026-08-09">
+<meta name="DC.date" content="2026-12-22">
 </head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
@@ -97,7 +97,13 @@ to <code><a href="build_axes.html">build_axes()</a></code>, that drops the axis 
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">build_axis_config</span><span class="op">(</span>label <span class="op">=</span> <span class="cn">NULL</span>, min <span class="op">=</span> <span class="cn">NULL</span>, max <span class="op">=</span> <span class="cn">NULL</span>, tickStep <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">build_axis_config</span><span class="op">(</span></span>
+<span>  label <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  min <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  max <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  tickStep <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  scale <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -118,6 +124,12 @@ to <code><a href="build_axes.html">build_axes()</a></code>, that drops the axis 
 
 <dt id="arg-tickstep">tickStep<a class="anchor" aria-label="anchor" href="#arg-tickstep"></a></dt>
 <dd><p>Distance between ticks, or NULL</p></dd>
+
+
+<dt id="arg-scale">scale<a class="anchor" aria-label="anchor" href="#arg-scale"></a></dt>
+<dd><p><code>"log"</code> for a scatter's axis drawn on a logarithmic scale of
+any base, or NULL. MAIDR.js then cuts the grid evenly along the axis as
+it is drawn.</p></dd>
 
 </dl></div>
     <div class="section level2">
