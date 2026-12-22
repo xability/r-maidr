@@ -1,0 +1,89 @@
+# A Base R scatter coloured by a clustering, with no legend to name it.
+
+skip_slow_file_on_cran()
+
+cluster_layers <- function(draw) {
+  grDevices::pdf(NULL)
+  device_id <- grDevices::dev.cur()
+  clear_base_r_device(device_id)
+  file <- tempfile(fileext = ".html")
+  on.exit({
+    clear_base_r_device(device_id)
+    if (device_id %in% grDevices::dev.list()) grDevices::dev.off(device_id)
+    unlink(file)
+  })
+  draw()
+  suppressWarnings(suppressMessages(save_html(file = file)))
+  layers_from(paste(readLines(file, warn = FALSE), collapse = "\n"))
+}
+zgroups <- function(layer) vapply(layer$data, function(p) p$zGroup %||% NA_character_, "")
+names_of <- function(layers) vapply(layers, function(l) l$name %||% "", "")
+
+x <- c(1, 2, 1.5, 7, 8, 7.5, 1, 2)
+y <- c(1, 1.2, 2, 1, 1.1, 2, 8, 9)
+km <- list(cluster = c(1L, 1L, 1L, 2L, 2L, 2L, 3L, 3L), size = 1:8)
+
+test_that("only what is called cluster is read, and nothing is run", {
+  refs <- function(expr) vapply(cluster_references(expr), deparse, "")
+  expect_equal(refs(quote(km$cluster)), "km$cluster")
+  expect_equal(refs(quote(pal[km$cluster])), "km$cluster")
+  expect_equal(refs(quote(factor(fit[["cluster_id"]]))), 'fit[["cluster_id"]]')
+  expect_equal(refs(quote(pam1$clustering + 1)), "pam1$clustering")
+  expect_length(cluster_references(quote(km$size)), 0)
+  expect_length(cluster_references(quote(cluster_size)), 0)
+  expect_length(cluster_references(quote(cluster(x))), 0)
+  expect_length(cluster_references(quote(kmeans(m, 3)$cluster)), 0)
+  expect_length(cluster_references("cluster"), 0)
+})
+
+test_that("points coloured by km$cluster are named by their clusters", {
+  skip_if_no_render()
+  layers <- cluster_layers(function() plot(x, y, col = km$cluster))
+
+  expect_equal(names_of(layers), c("All", "Cluster 1", "Cluster 2", "Cluster 3"))
+  expect_equal(layers[[1]]$scatterGroups$label, "Cluster")
+  expect_equal(zgroups(layers[[1]]), as.character(km$cluster))
+})
+
+test_that("a palette or an offset keeps the clusters' own numbers", {
+  skip_if_no_render()
+  pal <- c("red", "blue", "darkgreen")
+  for (draw in list(
+    function() plot(x, y, col = pal[km$cluster]),
+    function() plot(x, y, col = km$cluster + 1),
+    function() plot(x, y, pch = km$cluster)
+  )) {
+    expect_equal(zgroups(cluster_layers(draw)[[1]]), as.character(km$cluster))
+  }
+})
+
+test_that("a formula's clusters follow its data and subset", {
+  skip_if_no_render()
+  d <- data.frame(x = x, y = y, cluster = km$cluster)
+  layers <- cluster_layers(function() plot(y ~ x, data = d, col = cluster, subset = x != 2))
+  expect_equal(zgroups(layers[[1]]), as.character(km$cluster[x != 2]))
+})
+
+test_that("a legend's names win over the clusters' numbers", {
+  skip_if_no_render()
+  layers <- cluster_layers(function() {
+    plot(x, y, col = km$cluster)
+    legend("top", legend = c("Low", "Mid", "High"), col = 1:3, pch = 1, title = "Cluster")
+  })
+  expect_equal(unlist(layers[[1]]$scatterGroups$levels), c("Low", "Mid", "High"))
+})
+
+test_that("dbscan's cluster 0 is noise", {
+  skip_if_no_render()
+  db <- structure(list(cluster = c(1L, 1L, 1L, 2L, 2L, 2L, 0L, 0L)), class = "dbscan")
+  layers <- cluster_layers(function() plot(x, y, col = db$cluster + 1))
+  expect_equal(unlist(layers[[1]]$scatterGroups$levels), c("1", "2", "Noise"))
+})
+
+test_that("marks that do not follow the clusters are left alone", {
+  skip_if_no_render()
+  size <- c(1, 2, 1, 2, 1, 2, 1, 2)
+  layers <- cluster_layers(function() plot(x, y, col = km$cluster * size))
+  expect_length(layers, 1)
+  expect_null(layers[[1]]$scatterGroups)
+})

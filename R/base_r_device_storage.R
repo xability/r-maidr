@@ -164,6 +164,8 @@ device_plot_region <- function(device_id = grDevices::dev.cur()) {
 #'   replay draws from, so a chart that draws random numbers comes out as
 #'   the reader was shown it; by default the state the recording wrapper
 #'   noted before it drew (`ensure_maidr_device()`)
+#' @param clusters Optional clusters a scatter is coloured or shaped by, from
+#'   `written_clusters()`
 #' @return NULL (invisible)
 #' @keywords internal
 log_plot_call_to_device <- function(
@@ -173,7 +175,8 @@ log_plot_call_to_device <- function(
     device_id = grDevices::dev.cur(),
     call_env = NULL,
     arg_text = NULL,
-    rng_state = .maidr_call_start$rng_state) {
+    rng_state = .maidr_call_start$rng_state,
+    clusters = NULL) {
   # The first call a document records installs maidr into the running knit
   # (and drops calls recorded before it); every later one costs a lookup.
   if (isTRUE(getOption("knitr.in.progress"))) {
@@ -206,6 +209,7 @@ log_plot_call_to_device <- function(
     call_env = call_env,
     arg_text = arg_text,
     rng_state = rng_state,
+    clusters = clusters,
     # Resolved now rather than at render time. A formula is the one recorded
     # argument that is a reference rather than a value, so a reader that
     # resolved it later would read whatever the names are bound to *then* --

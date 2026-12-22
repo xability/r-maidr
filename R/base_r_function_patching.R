@@ -868,7 +868,11 @@ wrap_s3_generics <- function() {
 
     device_id <- grDevices::dev.cur()
     # Log the call
-    log_plot_call_to_device("points", this_call, args, device_id, call_env = call_env)
+    log_plot_call_to_device(
+      "points", this_call, args, device_id,
+      call_env = call_env,
+      clusters = written_clusters(this_call, caller_env)
+    )
 
     invisible(result)
   }
@@ -1108,7 +1112,8 @@ create_function_wrapper <- function(function_name, original_function) {
       log_plot_call_to_device(
         FNAME, this_call, args_list, device_id,
         call_env = call_env,
-        arg_text = arg_text
+        arg_text = arg_text,
+        clusters = if (identical(FNAME, "plot")) written_clusters(this_call, caller_env)
       )
 
       # NOTE: auto-show is deliberately NOT scheduled here. show() ends the
