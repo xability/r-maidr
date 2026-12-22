@@ -1,5 +1,21 @@
 # maidr (development version)
 
+* Every chart of the stm package (Structural Topic Models) is read. `plot()`
+  of a model, an `estimateEffect()`, a `searchK()`, a `topicCorr()`, a
+  `permutationTest()`, a `multiSTM()` or a `findThoughts()` is recorded as
+  any `plot()` is, and maidr has recording copies of `plotQuote()`,
+  `plotModels()`, `plotRemoved()`, `plotTopicLoess()`, `topicQuality()`,
+  `topicLasso()` and `cloud()`: attach stm before maidr. Topic proportions
+  are read as bars, effects as estimates with their intervals, and words,
+  topics and quotes by name. See `?"stm-charts"`.
+* maidr now exports `cloud()`, which masks lattice's when lattice is attached
+  before it. Given anything but an stm model it calls `lattice::cloud()`.
+* `maidr_ldavis()` draws the topic browser `stm::toLDAvis()` opens, or any
+  LDAvis JSON, as accessible charts on one page: the map of the topics and
+  the most relevant terms of each.
+* Base R `smoothScatter()` is read as the scatter plot it stands for.
+* A vertical `abline()` over a `hist()` is read as the line it draws. It was
+  a line of no points.
 * A clustered heat map tells the reader which cluster each cell is in,
   experimentally, when its rows or columns are drawn in groups. For
   pheatmap these are the groups between the gaps, from `cutree_rows` and

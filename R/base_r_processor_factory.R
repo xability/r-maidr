@@ -57,6 +57,7 @@ BaseRProcessorFactory <- R6::R6Class(
         # A scatter whose coordinates the call computed rather than took.
         # It emits a `point` layer; the separate name is what routes it here
         # instead of to the processor that would read the raw sample.
+        "smooth_scatter" = BaseRSmoothScatterLayerProcessor$new(layer_info),
         "qq" = BaseRQqLayerProcessor$new(layer_info),
         "qqline" = BaseRQqlineLayerProcessor$new(layer_info),
         # A scatter split into one layer per group. The separate name routes
@@ -119,6 +120,7 @@ BaseRProcessorFactory <- R6::R6Class(
         "pie" = BaseRPieLayerProcessor$new(layer_info),
         "heat" = BaseRHeatmapLayerProcessor$new(layer_info),
         "contour" = BaseRContourLayerProcessor$new(layer_info),
+        "stm" = BaseRStmLayerProcessor$new(layer_info),
         "candlestick" = BaseRCandlestickLayerProcessor$new(layer_info),
         # `plot()` of a directed igraph object.
         "directed_graph" = BaseRDirectedGraphLayerProcessor$new(layer_info),
@@ -146,6 +148,7 @@ BaseRProcessorFactory <- R6::R6Class(
         "lollipop",
         "correlogram",
         "point",
+        "smooth_scatter",
         "qq",
         "qqline",
         "strip",
@@ -183,6 +186,7 @@ BaseRProcessorFactory <- R6::R6Class(
         "violin",
         "pairs",
         "directed_graph",
+        "stm",
         "unknown"
       )
     },

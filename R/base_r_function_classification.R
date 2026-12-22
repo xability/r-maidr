@@ -23,6 +23,7 @@ NULL
     "contour",
     "matplot",
     "curve",
+    "smoothScatter",
     "dotchart",
     "stripchart",
     # `stem` is deliberately absent, though it lives in `package:graphics`.

@@ -507,6 +507,8 @@ BaseRPlotOrchestrator <- R6::R6Class(
         if (length(group$low_calls) > 0) {
           for (low_idx in seq_along(group$low_calls)) {
             low_call <- group$low_calls[[low_idx]]
+            # A mark of an stm chart, read with the rest of it (stm.R).
+            if (identical(low_call$maidr_stm, "part")) next
             low_layer_type <- private$.adapter$detect_layer_type(low_call)
 
             # Include ALL low-level calls, including "unknown" ones

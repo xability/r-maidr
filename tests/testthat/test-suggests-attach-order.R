@@ -138,3 +138,18 @@ test_that(".onAttach names every package attached ahead of maidr", {
     testthat::expect_match(msg, "'vioplot' is attached ahead of 'maidr'")
   })
 })
+
+# stm's plot() methods reach maidr's plot() whatever the order; what a late
+# library(stm) masks is maidr's copies of its other drawing functions.
+test_that("stm attached ahead of maidr is reported as masking its copies", {
+  previous <- options(maidr.startup_message = TRUE)
+  on.exit(options(previous), add = TRUE)
+
+  with_masking_by("stm", {
+    testthat::expect_true("stm" %in% maidr:::packages_masking_maidr())
+    msg <- startup_messages(attach_hook_for("stm")())
+    testthat::expect_match(msg, "'stm' is attached ahead of 'maidr'")
+    testthat::expect_match(msg, "topicLasso(), cloud()", fixed = TRUE)
+    testthat::expect_match(msg, "plot() is", fixed = TRUE)
+  })
+})
