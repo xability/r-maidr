@@ -11,7 +11,8 @@ log_plot_call_to_device(
   device_id = grDevices::dev.cur(),
   call_env = NULL,
   arg_text = NULL,
-  rng_state = .maidr_call_start$rng_state
+  rng_state = .maidr_call_start$rng_state,
+  clusters = NULL
 )
 }
 \arguments{
@@ -34,6 +35,9 @@ after}
 replay draws from, so a chart that draws random numbers comes out as
 the reader was shown it; by default the state the recording wrapper
 noted before it drew (\code{ensure_maidr_device()})}
+
+\item{clusters}{Optional clusters a scatter is coloured or shaped by, from
+\code{written_clusters()}}
 }
 \value{
 NULL (invisible)

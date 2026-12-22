@@ -55,6 +55,9 @@ base_scatter_groups <- function(layer_info, styles, rows, n) {
       if (!is.null(key)) return(key)
     }
   }
+  # Colours written as `km$cluster` name the clusters they stand for.
+  clusters <- base_scatter_clusters(layer_info$plot_call, styles, rows, n)
+  if (!is.null(clusters)) return(clusters)
   # A factor or a named palette such as colours[species] already carries
   # names. Never infer categories from arbitrary unlabelled paint values.
   args <- layer_info$plot_call$args

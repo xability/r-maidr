@@ -403,7 +403,7 @@ svg_gp_attrs <- function(eff, set) {
   if (is.null(alpha)) alpha <- 1
   out <- list()
   paint <- function(col) {
-    col <- first(col)
+    col <- svg_factor_codes(first(col))
     if (is.null(col) || is.na(col)) {
       return(list("none", 0))
     }
@@ -872,6 +872,12 @@ svg_prim_text <- function(x, st) {
 # gridSVG's (symbols in a 10-unit box, the `<use>` scaled to the point size,
 # the stroke scaled back), so the marks are the ones maidr always drew.
 
+# R paints a factor by its codes, as the numbers of palette colours, whatever
+# its labels are. col2rgb() refuses one that has a label "0".
+svg_factor_codes <- function(col) {
+  if (is.factor(col)) as.integer(col) else col
+}
+
 svg_col <- function(col) {
   # Palette index 0 is the background, which gridSVG's devColToSVG() wrote as
   # "transparent" (no paint) rather than col2rgb()'s white; kept for parity.
@@ -926,6 +932,8 @@ svg_prim_points <- function(x, st) {
   cur <- grid::get.gpar()
   col <- rep(if (is.null(gp$col)) cur$col else gp$col, length.out = n)
   fill <- rep(if (is.null(gp$fill)) cur$fill else gp$fill, length.out = n)
+  col <- svg_factor_codes(col)
+  fill <- svg_factor_codes(fill)
   lwd <- if (is.null(gp$lwd)) cur$lwd else gp$lwd
   if (!is.null(gp$lex)) lwd <- lwd * gp$lex
   # A viewport's own lex and alpha reach every point drawn in it. gridSVG
