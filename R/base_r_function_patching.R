@@ -859,122 +859,12 @@ wrap_function <- function(function_name) {
 
 #' Wrap S3 generic functions (lines and points)
 #'
-#' Special handling for S3 generics that can't be traced normally.
-#' Only called once during .onLoad when namespace is still open.
+#' They take the wrapper every other function does, which calls the generic,
+#' so that S3 dispatch is R's own.
+#' @return TRUE (invisible)
 #' @keywords internal
 wrap_s3_generics <- function() {
-  ns <- asNamespace("maidr")
-
-  # Wrap lines() function
-  if (is.null(.maidr_patching_env$.saved_graphics_fns[["lines"]])) {
-    .maidr_patching_env$.saved_graphics_fns[["lines"]] <- graphics::lines
-  }
-
-  lines_wrapper <- function(x, ...) {
-    # If patching is disabled, pass through to original
-    if (!is_patching_enabled()) {
-      original_lines <- .maidr_patching_env$.saved_graphics_fns[["lines"]]
-      return(original_lines(x, ...))
-    }
-
-    # Prepare for logging
-    this_call <- match.call()
-    caller_env <- parent.frame()
-
-    # Ensure a device is open to suppress default graphics window
-    ensure_maidr_device()
-
-    # Call the original lines function and let S3 dispatch handle it
-    original_lines <- .maidr_patching_env$.saved_graphics_fns[["lines"]]
-    result <- original_lines(x, ...)
-
-    # Force args only after the original call succeeded (NSE safety)
-    args <- tryCatch(list(x, ...), error = function(e) NULL)
-    call_env <- NULL
-    if (is.null(args)) {
-      args <- as.list(this_call)[-1L]
-      call_env <- snapshot_call_env(args, caller_env)
-    }
-
-    device_id <- grDevices::dev.cur()
-    # Log the call
-    log_plot_call_to_device("lines", this_call, args, device_id, call_env = call_env)
-
-    invisible(result)
-  }
-
-  tryCatch(
-    assign("lines", lines_wrapper, envir = ns),
-    error = function(e) NULL  # Already installed during .onLoad
-  )
-
-  # Also update the package environment on the search path (if attached)
-  pkg_env_name <- "package:maidr"
-  if (pkg_env_name %in% search()) {
-    pkg_env <- as.environment(pkg_env_name)
-    tryCatch(
-      assign("lines", lines_wrapper, envir = pkg_env),
-      error = function(e) NULL
-    )
-  }
-
-  # Wrap points() function
-  if (is.null(.maidr_patching_env$.saved_graphics_fns[["points"]])) {
-    .maidr_patching_env$.saved_graphics_fns[["points"]] <- graphics::points
-  }
-
-  points_wrapper <- function(x, ...) {
-    # If patching is disabled, pass through to original
-    if (!is_patching_enabled()) {
-      original_points <- .maidr_patching_env$.saved_graphics_fns[["points"]]
-      return(original_points(x, ...))
-    }
-
-    # Prepare for logging
-    this_call <- match.call()
-    caller_env <- parent.frame()
-
-    # Ensure a device is open to suppress default graphics window
-    ensure_maidr_device()
-
-    # Call the original generic so S3 dispatch works
-    # (e.g. points(y ~ x), points(density_obj))
-    original_points <- .maidr_patching_env$.saved_graphics_fns[["points"]]
-    result <- original_points(x, ...)
-
-    # Force args only after the original call succeeded (NSE safety)
-    args <- tryCatch(list(x, ...), error = function(e) NULL)
-    call_env <- NULL
-    if (is.null(args)) {
-      args <- as.list(this_call)[-1L]
-      call_env <- snapshot_call_env(args, caller_env)
-    }
-
-    device_id <- grDevices::dev.cur()
-    # Log the call
-    log_plot_call_to_device(
-      "points", this_call, args, device_id,
-      call_env = call_env,
-      clusters = written_clusters(this_call, caller_env)
-    )
-
-    invisible(result)
-  }
-
-  tryCatch(
-    assign("points", points_wrapper, envir = ns),
-    error = function(e) NULL  # Already installed during .onLoad
-  )
-
-  # Also update the package environment on the search path (if attached)
-  if (pkg_env_name %in% search()) {
-    pkg_env <- as.environment(pkg_env_name)
-    tryCatch(
-      assign("points", points_wrapper, envir = pkg_env),
-      error = function(e) NULL
-    )
-  }
-
+  lapply(c("lines", "points"), wrap_function)
   invisible(TRUE)
 }
 
